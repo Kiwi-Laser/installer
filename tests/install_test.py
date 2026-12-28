@@ -18,7 +18,7 @@ with tempfile.TemporaryDirectory(dir=C + '/build') as T:
     if sys.argv[1] == 'full':
         before = sums(o); go(); assert sums(o) == before; print('ok   original card unchanged')
         want = sums(BASE); got = sums(n); extra = set(got) - set(want); assert all(got[k] == v for k, v in want.items())
-        assert extra == {'kiwilaser_bios/md5.txt', 'kiwilaser_bios/checked'} | {f'{d}/{z}' for d in ('roms', 'kiwilaser_bios') for z in ('had.zip', 'hadc.zip', 'rade.zip')}, extra; print('ok   card = base + patched files,', len(got), 'files')
+        assert extra == {'kiwilaser_bios/md5.txt', 'kiwilaser_bios/checked', 'kiwilaser/packages.json'} | {f'{d}/{z}' for d in ('roms', 'kiwilaser_bios') for z in ('had.zip', 'hadc.zip', 'rade.zip')}, extra; print('ok   card = base + patched files,', len(got), 'files')
         for z in ('had.zip', 'hadc.zip', 'rade.zip'): assert got['roms/' + z] == got['kiwilaser_bios/' + z] == firmware.md5(f'{DONE}/{z}')
         [os.chmod(f'{n}/roms/{z}', 0o644) for z in ('had.zip', 'hadc.zip')]; shutil.copy(OWN + '/roms/had.zip', n + '/roms/had.zip'); os.remove(n + '/roms/hadc.zip'); open(n + '/roms/rade.zip.kwnew', 'w').write('x'); I.put_back(n)
         g2 = sums(n); assert {k: v for k, v in g2.items() if not k.endswith('kwnew')} == {k: v for k, v in got.items()}; print('ok   repair')

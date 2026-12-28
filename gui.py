@@ -5,7 +5,7 @@ sys.dont_write_bytecode = True; H = os.path.dirname(os.path.abspath(__file__)); 
 import tkinter as tk
 from tkinter import ttk, filedialog, messagebox
 import pathlib
-import cards, cores, erase, firmware, games, packs, raupdate, install as I
+import cards, cores, erase, firmware, games, packs, raupdate, updates, install as I
 if cards.WIN: import wsl
 KNOWN = (cards.CardError, firmware.FirmwareError, packs.BuildError, cores.BuildError)
 ART = os.environ.get('KIWILASER_ART') or os.path.join(H, 'art'); GREEN, DARK, LIGHT, GREY = '#4fc41f', '#000000', '#f5f8f3', '#566052'
@@ -39,8 +39,8 @@ class Checks(ttk.Frame):
     def every(self, v): [self.set(i, v) for i in self.on]; self.changed and self.changed()
     def chosen(self): return [i for i, v in self.on.items() if v]
 class App(tk.Tk):
-    STEPS = {'new': ('cards', 'crt', 'games', 'cores', 'recomps', 'check', 'work'), 'games': ('cards', 'games', 'work'), 'recomps': ('cards', 'recomps', 'work'), 'update': ('cards', 'update', 'work'), 'repair': ('cards', 'work')}
-    TITLES = {'start': 'Welcome', 'cards': 'Cards', 'crt': 'Screen', 'games': 'Games', 'cores': 'RetroArch', 'recomps': 'Recomps', 'update': 'Update', 'check': 'Check', 'work': 'Writing'}
+    STEPS = {'new': ('cards', 'crt', 'games', 'cores', 'ports', 'recomps', 'check', 'work'), 'games': ('cards', 'games', 'work'), 'recomps': ('cards', 'recomps', 'work'), 'packages': ('cards', 'packages', 'work'), 'update': ('cards', 'update', 'work'), 'repair': ('cards', 'work')}
+    TITLES = {'start': 'Welcome', 'cards': 'Cards', 'crt': 'Screen', 'games': 'Games', 'cores': 'RetroArch', 'ports': 'Ports', 'packages': 'Update', 'recomps': 'Recomps', 'update': 'Update', 'check': 'Check', 'work': 'Writing'}
     def __init__(self, base, kit, ra_kit, url, crt_files=None):
         super().__init__(); self.base, self.kit, self.ra_kit, self.url = base, kit, ra_kit, url; self.crt_files = crt_files or os.path.join(H, 'crt')
         self.q = queue.Queue(); self.stop = False; self.busy = False; self.closing = False; self.job = 'new'; self.at = 'start'; self.log = os.path.join(I.CACHE, 'installer.log'); self.reset()
@@ -52,7 +52,7 @@ class App(tk.Tk):
         foot = ttk.Frame(self, padding=(16, 10)); foot.pack(side='bottom', fill='x'); self.next = ttk.Button(foot, text='Next', command=self.forward, style='Go.TButton'); self.next.pack(side='right'); self.back = ttk.Button(foot, text='Back', command=self.backward); self.back.pack(side='right', padx=8)
         self.note = ttk.Label(foot, foreground=GREY); self.note.pack(side='left'); self.wheel = ttk.Progressbar(foot, length=int(150 * k), mode='indeterminate')
         self.body = ttk.Frame(self, padding=(18, 12)); self.body.pack(fill='both', expand=True); self.protocol('WM_DELETE_WINDOW', self.close); self.after(50, self.pump); self.show('start')
-    def reset(self): self.patched = None; self.crt = None; self.original = self.target = None; self.found = None; self.known = None; self.pack = None; self.copy = []; self.ra = None; self.build_ra = None; self.news = None; self.ids = []; self.folders = None; self.recomps = None; self.said = []; self.zips = {}; self.zips = {}
+    def reset(self): self.have = None; self.states = {}; self.ports = []; self.patched = None; self.crt = None; self.original = self.target = None; self.found = None; self.known = None; self.pack = None; self.copy = []; self.ra = None; self.build_ra = None; self.news = None; self.ids = []; self.folders = None; self.recomps = None; self.said = []; self.zips = {}; self.zips = {}
     def style(self):
         s = ttk.Style(self); cards.WIN or s.theme_use('clam'); [s.configure(x, background=LIGHT) for x in ('TFrame', 'TLabel', 'TRadiobutton', 'TCheckbutton')]
         s.configure('Horizontal.TProgressbar', background=GREEN, troughcolor='#dfe6d3', bordercolor='#c5cfb5', lightcolor=GREEN, darkcolor=GREEN); s.configure('H.TLabel', font=('TkDefaultFont', 15, 'bold'), foreground=DARK); s.configure('Go.TButton', font=('TkDefaultFont', 10, 'bold')); s.configure('Big.TButton', padding=12, anchor='w'); s.configure('Treeview', rowheight=int(24 * self.k)); s.configure('Red.TLabel', foreground='#a32020')
@@ -102,7 +102,7 @@ class App(tk.Tk):
         self.destroy()
     # ---- pages
     def show(self, name):
-        self.at = name; [c.destroy() for c in self.body.winfo_children()]; s = ('start',) + self.STEPS[self.job]
+        self.at = name; self.note.configure(text=''); [c.destroy() for c in self.body.winfo_children()]; s = ('start',) + self.STEPS[self.job]
         name == 'start' and self.top.pack_forget() or name != 'start' and self.top.pack(fill='x', before=self.body); self.body.configure(padding=(18, 12)); self.trail.configure(text='' if name == 'start' else '   '.join(('\u25cf ' if x == name else '') + self.TITLES[x] for x in s[1:]))
         self.next.configure(text='Next', command=self.forward); self.back.configure(text='Back', command=self.backward); [b.state(['!disabled']) for b in (self.next, self.back)]
         self.next.pack_forget(); self.back.pack_forget(); name == 'start' or (self.next.pack(side='right'), self.back.pack(side='right', padx=8)); getattr(self, 'page_' + name)()
@@ -115,16 +115,16 @@ class App(tk.Tk):
     def page_start(self):
         self.body.configure(padding=0); self.neon = tk.PhotoImage(file=os.path.join(ART, 'banner.png')); self.neon = self.neon if self.k >= 1.5 else self.neon.subsample(2)
         tk.Label(self.body, image=self.neon, bg=DARK).pack(fill='x'); f = ttk.Frame(self.body, padding=(18, 10)); f.pack(fill='both', expand=True); f.columnconfigure((0, 1), weight=1, uniform='a'); n = 0
-        for j, t, sub in (('new', 'Make a new kiwilaser card', 'from your original card and an empty card or USB stick'), ('games', 'Add games to a kiwilaser card', 'copies more games from the original card'), ('recomps', 'Add or update recomps', 'arcade games as fast programs, built from your own'), ('update', 'Update RetroArch', 'builds what is newer than on a kiwilaser card'), ('repair', 'Repair a kiwilaser card', 'when the box starts its old menu again')):
+        for j, t, sub in (('new', 'Make a new kiwilaser card', 'from your original card and an empty card or USB stick'), ('games', 'Add games to a kiwilaser card', 'copies more games from the original card'), ('recomps', 'Add or update recomps', 'arcade games as fast programs, built from your own'), ('packages', 'Update a kiwilaser card, add ports', 'menu, RetroArch, MAME, ports: ready-made'), ('update', 'Build the newest RetroArch', 'compiled on this PC, newer than the ready-made one'), ('repair', 'Repair a kiwilaser card', 'when the box starts its old menu again')):
             ttk.Button(f, text=f'{t}\n{sub}', style='Big.TButton', command=lambda j=j: self.begin(j)).grid(row=n // 2, column=n % 2, sticky='nsew', padx=5, pady=5); n += 1
-        ttk.Label(f, text='Your original card is only read.\nIt is never changed.', foreground=GREY).grid(row=2, column=1, sticky='w', padx=12)
+        self.note.configure(text='Your original card is only read. It is never changed.')
     def begin(self, j): self.job = j; self.reset(); self.show('cards')
     def table(self, height, title):
         ttk.Label(self.body, text=title, font=('TkDefaultFont', 10, 'bold')).pack(anchor='w', pady=(8, 2)); t = ttk.Treeview(self.body, columns=('size', 'kind', 'state'), height=height, selectmode='browse')
         for c, n, w in (('#0', 'Card', 270), ('size', 'Size', 80), ('kind', 'Kind', 90), ('state', '', 300)): t.heading(c, text=n, anchor='w'); t.column(c, width=int(w * self.k), stretch=c == 'state')
         t.pack(fill='both', expand=True); return t
     def page_cards(self):
-        self.title_({'new': 'Choose the two cards', 'games': 'Choose the two cards', 'recomps': 'Choose the kiwilaser card', 'update': 'Choose the kiwilaser card', 'repair': 'Choose the kiwilaser card'}[self.job], ('Put them into this PC. They appear' if self.job in ('new', 'games') else 'Put it into this PC. It appears') + ' here without doing anything else.'); self.seen = None; self.src = None
+        self.title_({'new': 'Choose the two cards', 'games': 'Choose the two cards', 'recomps': 'Choose the kiwilaser card', 'update': 'Choose the kiwilaser card', 'packages': 'Choose the kiwilaser card', 'repair': 'Choose the kiwilaser card'}[self.job], ('Put them into this PC. They appear' if self.job in ('new', 'games') else 'Put it into this PC. It appears') + ' here without doing anything else.'); self.seen = None; self.src = None
         if self.job == 'new':      # before everything else: where the untouched firmware files are
             ttk.Label(self.body, text='Has your original card already been patched by Pandory?').pack(anchor='w'); b = ttk.Frame(self.body); b.pack(anchor='w', pady=(0, 6)); self.was = tk.StringVar(value={None: '', True: 'yes', False: 'no'}[self.patched])
             for v, t in (('no', 'No, it is as it came with the box'), ('yes', 'Yes (the originals are taken from its pandory_backups folder)')): ttk.Radiobutton(b, text=t, value=v, variable=self.was).pack(side='left', padx=(0, 16))
@@ -174,6 +174,7 @@ class App(tk.Tk):
         def f(say):
             if self.card: cards.check_target(self.card['mount'], self.original, 0, empty=self.job == 'new')
             if self.job == 'new': say('Reading the firmware of the original card ...'); self.pack = firmware.identify(self.original, firmware.get_index(self.url), self.patched)
+            if self.job == 'packages': self.offer(say); return
             if self.job == 'update': say('Looking for newer versions ...'); self.news = raupdate.newer(self.card['mount']); return
             if self.src and self.found is None or self.known != self.original: self.found = games.scan(self.original, say) if self.src else {}; self.known = self.original
         self.run(f, lambda r: self.go() if self.job != 'repair' else self.start(), text='Looking at the cards ...')
@@ -186,7 +187,7 @@ class App(tk.Tk):
         v = self.screen.get(); self.about.configure(style='Red.TLabel' if v == 'yes' else 'TLabel', text={'': '', 'no': 'The normal versions are installed. Do not use this card on a CRT TV.', 'yes': 'The CRT versions are installed: every game gets its own TV resolution.\n\nSet the box to 384x224 with the button on its back before you connect the TV. Do not use this card on a computer monitor.\n\nThis is a test version: nobody has seen it on a real CRT yet. If a picture rolls or stays black, quit the game or switch the box off, then start "CRT REPORT" in the Ports list. It writes crt-report.txt on the card for a bug report.'}[v])
     def leave_crt(self):
         if not self.screen.get(): return self.tell('Please choose Yes or No.')
-        self.crt = self.screen.get() == 'yes'; self.go()
+        was = self.crt; self.crt = self.screen.get() == 'yes'; self.have = self.have if was == self.crt else None; self.go()      # CRT cards get other versions
     def page_games(self):
         self.title_('Which games should be copied?', 'They are copied from the original card. Click a line to turn it on or off.'); rows = [(g, t, text(self.found[g]), True) for g, t in games.GROUPS if g in self.found]
         if not rows: ttk.Label(self.body, text='There are no games on the original card.').pack(anchor='w', pady=20)
@@ -215,6 +216,39 @@ class App(tk.Tk):
         w = self.which.get(); self.ra = self.clist.chosen() if w == 'own' else cores.pick(w, self.base); self.build_ra = (self.ra if self.newc.get() else []) if self.newest.get() else None
         if not self.ra: return self.tell('Please mark at least one emulator.')
         self.go()
+    # ---- ready-made packages: ports on a new card; on a finished card also newer versions of everything
+    def offer(self, say):
+        t = self.card['mount'] if self.job == 'packages' else None; crt = (self.crt_files if I.crt_card(t) else None) if t else self.crt_files if self.crt else None
+        say('Looking for newer versions and ports ...'); self.have = updates.offers(I.updates_file(), I.plan(self.base, None, crt), crt, self.kit, say); self.old = packs.outdated(t) if t else 0
+        self.states = updates.look(t, self.have) if t else {}; self.back_to = updates.earlier(t) if t else {}
+    def port_list(self): return sorted((e for e in self.have.values() if e['kind'] == 'port'), key=lambda e: e['title'].lower())
+    def needs(self, ids):
+        l = [f"{self.have[i]['title']}: needs {self.have[i]['needs']}" for i in ids if self.have[i]['needs']]; return ''.join('\n' + x for x in l[:4]) + (f'\n... and {len(l) - 4} more; the last page lists all' if len(l) > 4 else '')
+    def page_ports(self):
+        self.title_('Ports', 'Games and programs that run without RetroArch, ready-made from the internet. Most need files of your own: mark one to see which. You can also add them later.')
+        self.plist = Checks(self.body, ('Port', 'Version'), self.port_sum, 9); self.plist.pack(fill='both', expand=True); self.psum = ttk.Label(self.body, wraplength=int(740 * self.k), justify='left'); self.psum.pack(anchor='w', pady=6)
+        if self.have is None: self.run(self.offer, lambda r: self.at == 'ports' and self.port_fill(), text='Looking for ports ...')
+        else: self.port_fill()
+    def port_fill(self): self.plist.fill([(e['id'], e['title'], updates.day(e['version']), e['id'] in self.ports) for e in self.port_list()]); self.port_sum()
+    def port_sum(self): l = self.plist.chosen(); self.psum.configure(text=(f'{len(l)} chosen' + self.needs(l)) if self.plist.on else 'The list of ports could not be read. Is the internet connected? You can go on without them.')
+    def leave_ports(self): self.ports = self.plist.chosen(); self.go()
+    def page_packages(self):
+        st = self.states; up = [i for i in self.have if st[i][0] == 'update']; add = [e['id'] for e in self.port_list() if st[e['id']][0] == 'absent']; rest = [i for i in self.have if st[i][0] in ('current', 'other')]
+        self.title_('Update this card', (f"{len(up)} newer version{'s are' if len(up) != 1 else ' is'} out." if up else 'Everything on this card is up to date.') + ' What you mark is copied to the card. Your games, saves and settings stay, and the version before is kept on the card.' + (f" {self.old} recomp{'s have' if self.old != 1 else ' has'} a newer version too: choose \"Add or update recomps\" on the first page." if self.old else ''))
+        name = lambda i: self.have[i]['title']; v = lambda i: updates.day(self.have[i]['version']); was = lambda i: updates.day(st[i][1]) if st[i][1] else 'your own?'
+        rows = ([(None, 'Newer versions')] + [(i, f'{name(i)}   (on the card: {was(i)})', v(i), True) for i in up] if up else []) + ([(None, 'Ports to add')] + [(i, name(i), v(i), False) for i in add] if add else []) + ([(None, 'On the card')] + [(i, name(i), 'not known here' if st[i][0] == 'other' else v(i), False) for i in rest] if rest else [])
+        self.ulist = Checks(self.body, ('', 'Version'), self.package_sum, 10); self.ulist.fill(rows); self.ulist.pack(fill='both', expand=True); b = ttk.Frame(self.body); b.pack(fill='x', pady=6); self.undoing = False
+        if self.back_to: ttk.Button(b, text='Put the version before back (for the marked ones)', command=self.undo_packages).pack(side='left')
+        self.usum = ttk.Label(self.body, wraplength=int(740 * self.k), justify='left'); self.usum.pack(anchor='w'); self.next.configure(text='Copy to the card'); self.package_sum()
+    def package_sum(self): l = self.ulist.chosen(); self.usum.configure(text=f'{len(l)} chosen' + self.needs([i for i in l if self.states[i][0] == 'absent']))
+    def undo_packages(self):
+        self.ids = [i for i in self.ulist.chosen() if i in self.back_to]
+        if not self.ids: return self.tell('Mark something that was updated before: ' + ', '.join(self.have[i]['title'] if i in self.have else i for i in self.back_to))
+        if messagebox.askyesno('Kiwilaser Installer', 'Put the version before the last update back?\n\n' + '\n'.join(self.have[i]['title'] for i in self.ids), parent=self): self.undoing = True; self.start()
+    def leave_packages(self):
+        self.ids = self.ulist.chosen()
+        if not self.ids: return self.tell('Nothing is marked.')
+        self.start()
     def page_recomps(self):
         self.title_('Recomps', 'Arcade games like Final Fight or Killer Instinct as faster programs of their own, built on this PC from your own games (Killer Instinct also needs its .chd disk file): about 2 minutes a game on a fast PC, 10 or more on a slow one.' + (' The first time, a small Linux for the building is set up (about 1 GB from the internet).' if cards.WIN else ''))
         self.rlist = Checks(self.body, ('Game', ''), self.rcount, 10); self.rlist.pack(fill='both', expand=True); b = ttk.Frame(self.body); b.pack(fill='x', pady=6)
@@ -251,9 +285,9 @@ class App(tk.Tk):
         if not self.ids: return self.tell('Nothing is marked.')
         self.start()
     def page_check(self):
-        self.title_('Is this right?', 'Nothing has been written yet.'); files = I.plan(self.base, self.ra, self.crt_files if self.crt else None); need = I.needed(files, sum(e['patched_size'] for e in self.pack.values()), self.copy) + packs.room(self.zips, self.ids); have = self.disk['size'] - 16 * 10**6 if self.disk else __import__('shutil').disk_usage(self.card['mount']).free
+        self.title_('Is this right?', 'Nothing has been written yet.'); files = I.plan(self.base, self.ra, self.crt_files if self.crt else None); need = I.needed(files, sum(e['patched_size'] for e in self.pack.values()), self.copy) + packs.room(self.zips, self.ids) + sum(self.have[i]['room'] for i in self.ports); have = self.disk['size'] - 16 * 10**6 if self.disk else __import__('shutil').disk_usage(self.card['mount']).free
         g = ttk.Frame(self.body); g.pack(fill='x', pady=8); d = self.disk; where = f"{d['model'] or 'no name'}, {gb(d['size'])}, {', '.join(d['mounts']) or d['name']}" if d else f"{self.card['label'] or self.card['model'] or 'no name'}, {gb(self.card['size'])}, {self.card['mount']}"
-        for n, (a, b) in enumerate((('Original card', self.original), ('New card', where), ('Firmware', ', '.join(sorted(self.pack)) + ' (known)'), ('Screen', 'CRT TV or 15 kHz monitor: CRT versions of MAME 2010 and RetroArch' if self.crt else 'VGA monitor or HDMI: normal MAME 2010 and RetroArch'), ('Games', text(self.copy) if self.copy else 'none'), ('RetroArch', f"{len(self.ra)} emulator{'s' * (len(self.ra) != 1)}, {'ready-made' if self.build_ra is None else 'RetroArch and the emulators are updated' if self.build_ra else 'RetroArch itself is updated'}"), ('Recomps', ', '.join(self.ids) or 'none'), ('Space', f'{gb(need)} needed, {gb(have)} there'))):
+        for n, (a, b) in enumerate((('Original card', self.original), ('New card', where), ('Firmware', ', '.join(sorted(self.pack)) + ' (known)'), ('Screen', 'CRT TV or 15 kHz monitor: CRT versions of MAME 2010 and RetroArch' if self.crt else 'VGA monitor or HDMI: normal MAME 2010 and RetroArch'), ('Games', text(self.copy) if self.copy else 'none'), ('RetroArch', f"{len(self.ra)} emulator{'s' * (len(self.ra) != 1)}, {'ready-made' if self.build_ra is None else 'RetroArch and the emulators are updated' if self.build_ra else 'RetroArch itself is updated'}"), ('Ports', ', '.join(self.have[i]['title'] for i in self.ports) or 'none'), ('Recomps', ', '.join(self.ids) or 'none'), ('Space', f'{gb(need)} needed, {gb(have)} there'))):
             ttk.Label(g, text=a, font=('TkDefaultFont', 10, 'bold')).grid(row=n, column=0, sticky='nw', pady=4, padx=(0, 20)); ttk.Label(g, text=b, wraplength=int(580 * self.k), justify='left').grid(row=n, column=1, sticky='w', pady=4)
         self.typed = tk.StringVar(); self.next.configure(text='Write the card')
         if need > have: ttk.Label(self.body, text='The new card is too small. Go back and choose fewer games, or a bigger card.', style='Red.TLabel').pack(anchor='w', pady=8); self.next.state(['disabled'])
@@ -263,7 +297,7 @@ class App(tk.Tk):
     def leave_check(self): self.start()
     def start_page(self): self.start()
     def page_work(self):
-        self.title_({'new': 'Making the kiwilaser card', 'games': 'Copying the games', 'recomps': 'Building the recomps', 'update': 'Updating RetroArch', 'repair': 'Repairing the card'}[self.job]); self.head = ttk.Label(self.body, text='Starting ...'); self.head.pack(anchor='w', pady=(8, 2)); f = ttk.Frame(self.body); f.pack(fill='x'); self.bar = ttk.Progressbar(f, maximum=100, mode='indeterminate'); self.bar.pack(side='left', fill='x', expand=True); self.percent = ttk.Label(f, width=6, anchor='e'); self.percent.pack(side='right'); self.bar.start(12)
+        self.title_({'new': 'Making the kiwilaser card', 'games': 'Copying the games', 'recomps': 'Building the recomps', 'update': 'Updating RetroArch', 'packages': 'Updating the card', 'repair': 'Repairing the card'}[self.job]); self.head = ttk.Label(self.body, text='Starting ...'); self.head.pack(anchor='w', pady=(8, 2)); f = ttk.Frame(self.body); f.pack(fill='x'); self.bar = ttk.Progressbar(f, maximum=100, mode='indeterminate'); self.bar.pack(side='left', fill='x', expand=True); self.percent = ttk.Label(f, width=6, anchor='e'); self.percent.pack(side='right'); self.bar.start(12)
         self.line = ttk.Label(self.body, foreground=GREY); self.line.pack(anchor='w', pady=2); f = ttk.Frame(self.body); f.pack(fill='both', expand=True, pady=6); s = ttk.Scrollbar(f); s.pack(side='right', fill='y'); self.text = tk.Text(f, height=10, wrap='word', state='disabled', relief='flat', bg='white', yscrollcommand=s.set); s.configure(command=self.text.yview); self.text.pack(fill='both', expand=True)
         self.next.pack_forget(); self.back.configure(text='Stop', command=self.halt)
     def halt(self):
@@ -274,9 +308,14 @@ class App(tk.Tk):
             t = self.card['mount'] if self.card else None; o = self.original
             if self.job == 'repair': I.put_back(t, say); return 'The card is repaired.'
             if self.job == 'games': I.add_games(o, t, self.copy, say); return 'The games are on the card.'
+            if self.job == 'packages' and self.undoing: [updates.go_back(i, t, say) for i in self.ids]; return 'The earlier versions are back.'
+            if self.job == 'packages':
+                done = updates.install([self.have[i] for i in self.ids], t, cache, say); self.left += [self.have[i]['title'] for i in self.ids if i not in done]
+                if not done: raise cards.CardError('Nothing could be copied. The card is unchanged.')
+                return 'The card is up to date.'
             if self.job == 'new':
                 if not t: say('Formatting the card ...'); t = erase.fat32(self.disk, o)
-                I.install(o, t, self.base, self.url, cache, say, copy=self.copy, ra=self.ra, crt=self.crt_files if self.crt else None, patched=self.patched); self.good = True
+                I.install(o, t, self.base, self.url, cache, say, copy=self.copy, ra=self.ra, crt=self.crt_files if self.crt else None, patched=self.patched, have=self.have, ports=self.ports); self.good = True
             if self.job == 'update' and self.back_ra: raupdate.go_back(t, say); return 'The earlier versions are back.'
             run = wsl.runner(say) if cards.WIN else self.linux(say); work = os.path.join(cache, 'retroarch')
             if self.job == 'update':

@@ -6,7 +6,7 @@ sys.dont_write_bytecode = True
 import cards, games
 H = os.path.dirname(os.path.abspath(__file__))
 URL = 'https://raw.githubusercontent.com/Kiwi-Laser/catalog/main/index.json'
-VERSION = 20261228      # of the installer itself: the catalogue can say that a newer one is out
+VERSION = 20261229      # of the installer itself: the catalogue can say that a newer one is out
 CACHE = os.path.join(os.environ['LOCALAPPDATA'], 'Kiwilaser') if os.name == 'nt' else os.path.join(os.path.expanduser('~'), '.cache', 'kiwilaser')
 RECORD = 'kiwilaser/packs.json'      # on the card: which game was made by which version of which pack
 SUBS = [(b'Pandory DX', b'Kiwilaser'), (b'roms_pandory', b'roms_kiwilaser'), (b'/pandory/', b'/kiwilaser/'), (b'Pandory', b'Kiwilaser'), (b'pandory/', b'kiwilaser/')]
@@ -15,6 +15,8 @@ class BuildError(Exception): pass
 G = {}          # game id -> its entry (with 'pack'); filled by find()
 P, T = {}, {}   # packs and tools by id
 notes = []      # what the last find() has to tell the user
+ONLINE = {}     # the catalogue as last read and checked (updates.py takes its "packages")
+WHERE = ['']    # its address
 
 # ---- the lists
 def signed(data, sig, pub):
@@ -27,6 +29,10 @@ def get(url, limit):
     with urllib.request.urlopen(url, timeout=10) as r: b = r.read(limit + 1)
     if len(b) > limit: raise ValueError('too large')
     return b
+def right_place(f, tops):
+    """a path below one of these top folders and nowhere else"""
+    p = f.split('/'); return len(p) > 1 and p[0] in tops and not any(x in ('', '.', '..') or '\\' in x or ':' in x for x in p)
+def located(i): return i | {'from': urllib.parse.urljoin(WHERE[0], i['url'])}
 def entries(doc, key, base):
     """the good entries of an index; one of a newer kind is left out, not an error"""
     out = {}
@@ -42,7 +48,7 @@ def entries(doc, key, base):
     return out
 def scan(home, say=None, url=None, pub=None):
     """fills P and T: the built-in packs of home/index.json, then what the online catalogue adds or replaces"""
-    P.clear(); T.clear(); p = os.path.join(home, 'index.json')
+    P.clear(); T.clear(); ONLINE.clear(); p = os.path.join(home, 'index.json')
     if os.path.isfile(p):
         with open(p, encoding='utf-8') as f: d = json.load(f)
         T.update(entries(d, 'tools', home)); P.update(entries(d, 'packs', home))
@@ -53,6 +59,7 @@ def scan(home, say=None, url=None, pub=None):
         if not signed(data, sig, pub or open(os.path.join(H, 'catalog.pub')).read().strip()): say and say('The online list is not signed by kiwilaser: it is ignored.'); return
         d = json.loads(data)
     except (OSError, ValueError): say and say('The online list of recomps could not be read: using the ones that came with the installer.'); return
+    ONLINE.update(d); WHERE[0] = url
     for i, e in entries(d, 'tools', url).items(): T.setdefault(i, e)      # a tool never changes under its name
     for i, e in entries(d, 'packs', url).items():
         if i not in P or e['version'] > P[i]['version']: P[i] = e
@@ -69,7 +76,7 @@ def fetch(e, say=print):
     if '://' not in e['from']:
         if not os.path.isfile(e['from']): raise BuildError(f'The installer is not complete: {e["from"]} is missing.')
         return e['from']      # came with the installer
-    d = os.path.join(CACHE, 'packs'); os.makedirs(d, exist_ok=True); q = os.path.join(d, f"{e['id']}-{e['sha256'][:16]}" + ('.zip' if e.get('type') == 'port' else '.tar.gz'))
+    d = os.path.join(CACHE, 'packs'); os.makedirs(d, exist_ok=True); q = os.path.join(d, f"{e['id']}-{e['sha256'][:16]}" + ('.zip' if e.get('type') == 'port' or 'kind' in e else '.tar.gz'))
     if os.path.isfile(q) and right(q, e['sha256']): return q
     say(f'Getting {name} ({e["size"] // 10**6 + 1} MB) ...')
     try:
@@ -95,6 +102,9 @@ def on_card(card):
         with open(os.path.join(card, RECORD), encoding='utf-8') as f: d = json.load(f)
         return {k: v for k, v in d.items() if isinstance(v, dict)}
     except (OSError, ValueError, AttributeError): return {}
+def outdated(card):
+    """how many recomps on the card have a newer pack (they are built again from the user's files)"""
+    return sum(v.get('pack') in P and P[v['pack']]['version'] > v.get('version', 0) for v in on_card(card).values())
 def status(card):
     """{game id: 'update' | 'on the card'} for the games of the last find()"""
     have = on_card(card); return {i: 'update' if P[g['pack']]['version'] > have[i].get('version', 0) else 'on the card' for i, g in G.items() if i in have}
@@ -139,7 +149,7 @@ def extract_port(path, out):
         for i in z.infolist():
             p = i.filename.split('/')
             if p[0] not in ('pandory', 'roms_pandory'): p = p[1:]
-            if i.is_dir() or len(p) < 2 or p[0] not in ('pandory', 'roms_pandory') or any(x in ('', '.', '..') or '\\' in x or ':' in x for x in p): continue
+            if i.is_dir() or not right_place('/'.join(p), ('pandory', 'roms_pandory')): continue
             q = os.path.join(out, *p); os.makedirs(os.path.dirname(q), exist_ok=True)
             with z.open(i) as a, open(q, 'wb') as b: shutil.copyfileobj(a, b, 1 << 20)
             n += 1

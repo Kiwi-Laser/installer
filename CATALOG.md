@@ -1,6 +1,6 @@
-# Packs and the online catalogue
+# Packs, packages and the online catalogue
 
-The installer knows no recomp by name. It reads **packs**: the ones it came with, and the ones listed in
+The installer knows no recomp by name. It reads **packs** (recipes that build a game from the user's files) and **packages** (finished ports and parts): the ones it came with, and the ones listed in
 [Kiwi-Laser/catalog](https://github.com/Kiwi-Laser/catalog). A pack with a higher version replaces the older one, so new games and
 updates need no new installer.
 
@@ -29,13 +29,24 @@ The installer changes the folder names to `kiwilaser` and `roms_kiwilaser`.
 Compilers are "tools" and come with the installer. A tool never changes under its name; a new compiler gets a new name. A pack that asks for a
 tool the installer does not have tells the user to get a newer installer.
 
-## A ready port
+## Packages: ready ports and parts of the card
 
-In the catalogue's folder, put the published zip (with `pandory/` and `roms_pandory/` inside) and list it in `ports.json`:
+A package is finished: nothing is built on the user's PC. The same package goes on a new card and updates an old one. They are the `packages` of
+`index.json`.
 
-    [{"id": "mygame", "title": "My Game", "version": 20270115, "file": "ports/mygame.zip"}]
+- **A port** is a published release zip (`pandory/` and `roms_pandory/`). `ports.txt` has one line for each. `publish-catalog.py` looks up the newest full
+  release, so after a release only steps 3 and 4 above are needed. Prereleases are left out, but older cards that have one are recognised.
+- **A part** is something of kiwilaser itself: the menu, RetroArch, MAME 2010 and the other emulators (`PARTS` in `updates.py`). `make-parts.py` compares
+  `dist/installer-base` with `parts.json` and gives a part a new version when its files changed. `publish-catalog.py` then uploads every part that is newer
+  than in the last released installer (`RELEASED`). After a new installer release, raise `RELEASED` and `INSTALLER` there.
 
-Then run step 3. Files must be under 95 MB.
+What the installer does with them:
+
+- `kiwilaser/packages.json` on the card says what is on it. Without that, the version is recognised by the program's checksum (`known`).
+- A program that is not in the list may be the user's own build. It is shown, but never marked for updating.
+- `.ini`, `.cfg`, `.conf` and `config.xml` files that were changed on the card stay as they are.
+- The replaced files go to `kiwilaser/previous/<id>/`, so the last update of each package can be undone.
+- A port can only write to `pandory/` and `roms_pandory/`, a part only to `kiwilaser/` and `roms_kiwilaser/`.
 
 ## Never in a pack
 

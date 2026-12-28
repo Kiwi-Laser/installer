@@ -1,0 +1,231 @@
+{
+ "start": {
+  "normal": {
+   "version": 2026122701,
+   "digests": {
+    "6997a8839ad763819082cad9aa245fc968424f8f4865aed790fe009208ba33d7": 2026122701
+   },
+   "known": {
+    "b3a962ca0ebd37fa97e4094b6cdfcdc61ce659d162c66de093a72065798cbf2c": 2026122701
+   },
+   "settings": {},
+   "main_sha": "b3a962ca0ebd37fa97e4094b6cdfcdc61ce659d162c66de093a72065798cbf2c"
+  }
+ },
+ "menu": {
+  "normal": {
+   "version": 2026122803,
+   "digests": {
+    "c6c438569590728089f78a9478673be299898d10b4ce0a9fa1fc8b168f121f13": 2026122701,
+    "f41cfd23d3443f2f16d01c14b5ee4213a5bb14fa3bec2e592c32786f497125ff": 2026122801,
+    "6609df2f9e6980cfcb5417480954c408941ddebb7d2066755dc1dc1952a16f31": 2026122802,
+    "c3c14f408abd12173e4b45d761b7d792fb76135d1b827ab2d4784ea723f518ff": 2026122803
+   },
+   "known": {
+    "fb0d331b2703407ed1d8dfd048dc460fd7aad3f168c13c80f5c3045f7e720df2": 2026122701,
+    "492bee9b3983a831db7b690c9b77e680ec6fa8906a8d2e9f763906b9e9f12409": 2026122801,
+    "e5b05fb63be61f41e2a56149f309bbae62817552c5f1c489cc667a885e6f8c9b": 2026122802,
+    "0a96d94e780ea358ec42ee070b95e7706f100a133e90923cbac581a3b8361277": 2026122803
+   },
+   "settings": {
+    "kiwilaser/es/defaults/es_input.cfg": [
+     "19d4032edbf44d6fba07bf0a74eea4a4a47c29a7b2dc31792674e025ae59372e"
+    ],
+    "kiwilaser/es/defaults/es_settings.cfg": [
+     "3bd052123ef478ee4199043d1c21e5badb360aab4d68c68e320bed488e3ada1f"
+    ],
+    "kiwilaser/es/es_systems.fallback.cfg": [
+     "da7e4a574c103a53d301daf10b1c9a026c794db7643ca3f32b6699ce05f3a7cc"
+    ]
+   },
+   "main_sha": "0a96d94e780ea358ec42ee070b95e7706f100a133e90923cbac581a3b8361277"
+  }
+ },
+ "retroarch": {
+  "normal": {
+   "version": 2026122802,
+   "digests": {
+    "4335aa9f0c6f530ed5a58cddb4914d3524da257b5e758b325865bd8a9c01840b": 2026122701,
+    "014a5549646224d3f2ae3d29b15c06eb3916df914f8bfb037572550f981be17a": 2026122802
+   },
+   "known": {
+    "6da290877029d7e540f2eaa92e227ea67e3b6e98d7d167a0f07721c80804a607": 2026122701
+   },
+   "settings": {
+    "kiwilaser/retroarch/layouts/snes9x.cfg": [
+     "b443aef950e2692796fea8dcb411582a8f9cf27f70b0e8ee7f13ae8c6994b1d7"
+    ],
+    "kiwilaser/retroarch/retroarch.overrides.cfg": [
+     "627fd80ed494931c1f0923054dc9069205e597d976e71003eb7fea5c75bc2de7",
+     "8ccc19565bd7bdb643fbe770151ca565f244fd403bcbe52ccd12eaa4e8311914"
+    ],
+    "kiwilaser/retroarch/userdata/retroarch/config/Snes9x/Snes9x.cfg": [
+     "b443aef950e2692796fea8dcb411582a8f9cf27f70b0e8ee7f13ae8c6994b1d7"
+    ]
+   },
+   "main_sha": "6da290877029d7e540f2eaa92e227ea67e3b6e98d7d167a0f07721c80804a607",
+   "lock": "v1.22.2 69a4f0ea1e8aaf442ae4858f2e7f2b31a1776576"
+  },
+  "crt": {
+   "version": 2026122802,
+   "digests": {
+    "ef86f44312848c972c106f69ecec371486f2b3d6e72e00fe7beb51ead685da9b": 2026122802
+   },
+   "known": {
+    "11b5946f06c3c4e533b8c026554c1e8260d3248420c3b269332b687f3b424890": 2026122802
+   },
+   "settings": {
+    "kiwilaser/retroarch/layouts/snes9x.cfg": [
+     "b443aef950e2692796fea8dcb411582a8f9cf27f70b0e8ee7f13ae8c6994b1d7"
+    ],
+    "kiwilaser/retroarch/retroarch.overrides.cfg": [
+     "8ccc19565bd7bdb643fbe770151ca565f244fd403bcbe52ccd12eaa4e8311914"
+    ],
+    "kiwilaser/retroarch/userdata/retroarch/config/Snes9x/Snes9x.cfg": [
+     "b443aef950e2692796fea8dcb411582a8f9cf27f70b0e8ee7f13ae8c6994b1d7"
+    ]
+   },
+   "main_sha": "11b5946f06c3c4e533b8c026554c1e8260d3248420c3b269332b687f3b424890",
+   "lock": "v1.22.2 69a4f0ea1e8aaf442ae4858f2e7f2b31a1776576"
+  }
+ },
+ "mame": {
+  "normal": {
+   "version": 2026122802,
+   "digests": {
+    "c79324e5144342fc26bc92cf00482f5fc1de3758022b36b400e9c6a1ea8f642f": 2026122701,
+    "608ef190a4b650e9924490f14f76f9178033a39a8786a6b9fbbad09c9201d512": 2026122802
+   },
+   "known": {
+    "bf32d3631a4cd8f466407409713fad9b9df448962aa3934cea7e12bc1b01e0d3": 2026122701,
+    "ceb68ce5db60263ccd464435f91faf92d492b38d8d10ca2edf6bfbab0d64123e": 2026122802
+   },
+   "settings": {
+    "kiwilaser/mame/ctrlr/kiwilaser.cfg": [
+     "2c4c2a652a0711c1e78706459d32b92b3da9ab31a8545884ab182cfa5794e098"
+    ],
+    "kiwilaser/mame/mame.ini": [
+     "070d2991546fbd1a4dace94ace9fe0e3f8ec29a340ad252a2f5dd7295ebb3632",
+     "3c3581e03e8fbfac7067150fde658471504cb19133be4c5e8cb75a4cdfb10d25"
+    ]
+   },
+   "main_sha": "ceb68ce5db60263ccd464435f91faf92d492b38d8d10ca2edf6bfbab0d64123e"
+  },
+  "crt": {
+   "version": 2026122802,
+   "digests": {
+    "f39fae790ffb70ebf61445d7e40a4ef3b4968da1772431acca4bbe007b6bf640": 2026122802
+   },
+   "known": {
+    "7afbddd4102184632c9c8f1a1c337cbbb49ac5af8b3836ec905fcbe47febf53b": 2026122802
+   },
+   "settings": {
+    "kiwilaser/mame/ctrlr/kiwilaser.cfg": [
+     "2c4c2a652a0711c1e78706459d32b92b3da9ab31a8545884ab182cfa5794e098"
+    ],
+    "kiwilaser/mame/mame.ini": [
+     "070d2991546fbd1a4dace94ace9fe0e3f8ec29a340ad252a2f5dd7295ebb3632"
+    ]
+   },
+   "main_sha": "7afbddd4102184632c9c8f1a1c337cbbb49ac5af8b3836ec905fcbe47febf53b"
+  }
+ },
+ "geolith": {
+  "normal": {
+   "version": 2026122701,
+   "digests": {
+    "282d846ceff57191ed256577d21b47dd15726b846ae1e9a6ed08696011c5c5f1": 2026122701
+   },
+   "known": {
+    "8234a4251c8607890e04289eb57dcc033af369b0259ce373aa770b8f193beb80": 2026122701
+   },
+   "settings": {},
+   "main_sha": "8234a4251c8607890e04289eb57dcc033af369b0259ce373aa770b8f193beb80"
+  }
+ },
+ "nestopia": {
+  "normal": {
+   "version": 2026122701,
+   "digests": {
+    "14090deed797897f56c8f424d548f9ef802c23fc7fbb88d42e0ac3643cb5365f": 2026122701
+   },
+   "known": {
+    "7399647ea5389a316f98762301846ee9b7dd422f6ef12e027dab700d21d210ae": 2026122701
+   },
+   "settings": {},
+   "main_sha": "7399647ea5389a316f98762301846ee9b7dd422f6ef12e027dab700d21d210ae"
+  }
+ },
+ "snes9x": {
+  "normal": {
+   "version": 2026122701,
+   "digests": {
+    "e0a04c28fd69c53b5006af207765406722f56aec6136a1012e50010b18eaed4f": 2026122701
+   },
+   "known": {
+    "580ced89761e89cf85c9995724b91ffd89572da38f7bc06899680bd206fcd2b4": 2026122701
+   },
+   "settings": {},
+   "main_sha": "580ced89761e89cf85c9995724b91ffd89572da38f7bc06899680bd206fcd2b4"
+  }
+ },
+ "genesis": {
+  "normal": {
+   "version": 2026122701,
+   "digests": {
+    "6ad0b9eb129c935fbe3d8bd378aeb9c1f729302690363294a35e85c394c0de8b": 2026122701
+   },
+   "known": {
+    "13ef634d980f37dc818538f6a354f10c4c8b87ab89f794dba78a4b71bcc31bdb": 2026122701
+   },
+   "settings": {},
+   "main_sha": "13ef634d980f37dc818538f6a354f10c4c8b87ab89f794dba78a4b71bcc31bdb"
+  }
+ },
+ "vice": {
+  "normal": {
+   "version": 2026122701,
+   "digests": {
+    "ab8bf3fa24b13b409af13b95cec31fe4a7bc39a364628bd932d7d7206ae10aaa": 2026122701
+   },
+   "known": {
+    "803b9e1fab21190aab648f055ad3ddd7af0391abb2babcb80a7959a7f8c52837": 2026122701
+   },
+   "settings": {},
+   "main_sha": "803b9e1fab21190aab648f055ad3ddd7af0391abb2babcb80a7959a7f8c52837"
+  }
+ },
+ "openbor": {
+  "normal": {
+   "version": 2026122701,
+   "digests": {
+    "835cbb0623bee7d16ee0cde857a57f80d2f7a2b38e75ad19da73a2be6775bf98": 2026122701
+   },
+   "known": {
+    "61b785f551695ef1a7b24947d6535f3b6d506ddbe1e08ba346d022963048ba2c": 2026122701
+   },
+   "settings": {},
+   "main_sha": "61b785f551695ef1a7b24947d6535f3b6d506ddbe1e08ba346d022963048ba2c"
+  }
+ },
+ "mpv": {
+  "normal": {
+   "version": 2026122701,
+   "digests": {
+    "0c2554110feaabd1d3b092109b8a4904b188cc2c52e84f3d7187099c19f3eab7": 2026122701
+   },
+   "known": {
+    "72909bc72e44bac2a7b2b1d7633805088d50724d7825f129ca0a6ce1fac4a981": 2026122701
+   },
+   "settings": {
+    "kiwilaser/mpv/conf/input.conf": [
+     "a74d74145e79b03f5072e1488bc7fc2a390c670a7b0636ed15e742823d789222"
+    ],
+    "kiwilaser/mpv/conf/mpv.conf": [
+     "eb217c625496df7e945de7b47e7790e478ce77c28f2b6cd1f0059a2fd3fc021a"
+    ]
+   },
+   "main_sha": "72909bc72e44bac2a7b2b1d7633805088d50724d7825f129ca0a6ce1fac4a981"
+  }
+ }
+}

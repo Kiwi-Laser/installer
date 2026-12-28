@@ -1,0 +1,21 @@
+# Ready ports in the online catalogue. publish-catalog.py takes the newest full release of each (no prereleases).
+# id | repository of Poligraf | zip | program (below pandory/) | title | what the user must add
+amiberry | amiberry | amiberry.zip | amiberry/amiberry | Amiberry (Amiga) | Kickstart ROMs in roms_pandory/bios
+cannonball | cannonball | cannonball.zip | cannonball/cannonball | CannonBall (OutRun) | OutRun ROMs, see pandory/cannonball/README.txt
+cgenius | Commander-Genius | cgenius.zip | cgenius/CGeniusExe | Commander Genius (Commander Keen) | Commander Keen game files, see pandory/cgenius/README.txt
+dosbox | dosbox-pandorydx | dosbox.zip | dosbox/dosbox | DOSBox | DOS games, each in a folder in pandory/dosbox/games
+fceux | fceux | fceux.zip | fceux/fceux | FCEUX (NES) | NES games in roms_fc
+hypseus | hypseus-singe-2.12.1 | hypseus.zip | hypseus/hypseus | Hypseus Singe (laserdisc games) | laserdisc games, see pandory/hypseus/README.txt
+issd | issd-native | issd.zip | issd/ISSDNative | International Superstar Soccer Deluxe | your ROM, see pandory/issd/README.txt
+jazz2 | jazz2-native | jazz2.zip | jazz2/jazz2 | Jazz Jackrabbit 2 | the original game's files in pandory/jazz2/Source
+mvc2 | mvc2-naomi-dc | mvc2.zip | mvc2/mvc2 | Marvel vs. Capcom 2 | your game files, see pandory/mvc2/README.txt
+nhl94 | ninety-four | nhl94.zip | nhl94/nhl94 | NHL '94 | your cartridge ROM, see pandory/nhl94/README.txt
+openclaw | OpenClaw | openclaw.zip | openclaw/openclaw | OpenClaw (Captain Claw) | CLAW.REZ from your own CD in pandory/openclaw
+openjazz | openjazz | openjazz.zip | openjazz/OpenJazz | OpenJazz (Jazz Jackrabbit) | the original game's files in pandory/openjazz/data
+opentyrian | opentyrian | opentyrian.zip | opentyrian/opentyrian | OpenTyrian |
+outrunners | outrunners-port | outrunners.zip | outrunners/OutRunners | OutRunners | orunners.zip in pandory/outrunners
+sdlpop | SDLPoP | sdlpop.zip | sdlpop/prince | Prince of Persia (SDLPoP) |
+sfiii | sfIII-cps3-port | sfiii.zip | sfiii/sfiii | Street Fighter III | sfiiin.zip in pandory/sfiii/roms
+simpsons | simpsons-port | simpsons.zip | simpsons/Simpsons | The Simpsons | simpsons.zip in pandory/simpsons
+tmnt | tmnt-port | tmnt.zip | tmnt/TMNT | Teenage Mutant Ninja Turtles | the arcade ROMs, see pandory/tmnt/README.txt
+vulture | vulture-pandorydx | vulture.zip | vulture/vulture-nethack | Vulture (NetHack) |

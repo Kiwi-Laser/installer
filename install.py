@@ -5,10 +5,13 @@
                        install.py --add-cps2 CARD --roms FOLDER       builds CPS-1/CPS-2 recomps from your games and adds them
                        install.py --update-ra CARD                    builds what is newer than on the card (--cores ...: only these emulators)
                        install.py --ra-back CARD                      back to the versions before the last update
+                       install.py --update CARD                       newer versions of the menu, RetroArch, MAME ... and ports; adds ports
+                       install.py --earlier CARD --ports ID           puts the version before the last update back
                        install.py --repair CARD                       puts the kiwilaser files back into roms/"""
 import argparse, os, pathlib, sys, time
 sys.dont_write_bytecode = True
-import cards, cores, erase, firmware, games, packs, raupdate
+import cards, cores, erase, firmware, games, packs, raupdate, updates
+packs_ = packs      # (install() has a number called packs)
 H = os.path.dirname(os.path.abspath(__file__)); BIOS = 'kiwilaser_bios'; SCREEN = 'kiwilaser/screen.txt'; CACHE = os.path.join(os.environ['LOCALAPPDATA'], 'Kiwilaser') if cards.WIN else os.path.join(os.path.expanduser('~'), '.cache', 'kiwilaser'); HIDE = cards.RO | cards.HIDDEN | cards.SYSTEM
 def base_files(base):
     out = []
@@ -22,16 +25,25 @@ def plan(base, ra=None, crt=None):
         if not os.path.isfile(os.path.join(crt, SCREEN)): raise cards.CardError(f'The installer is not complete: {crt} is missing.')
         d.update((f, os.path.join(crt, f)) for f in base_files(crt))
     return sorted((f, q) for f, q in d.items() if cores.wanted(f, ra))
+def updates_file(): return os.environ.get('KIWILASER_PARTS') or os.path.join(H, 'parts.json')
 def crt_card(card):
     """was this card made for a CRT?"""
     q = os.path.join(card, SCREEN); return os.path.isfile(q) and open(q).read().strip() == 'crt'
 def folders(base): return sorted(os.path.relpath(os.path.join(d, s), base) for d, ss, _ in os.walk(base) for s in ss)
 def needed(files, packs, copy): return sum((os.path.getsize(q) + 65535) // 32768 * 32768 for _, q in files) + 3 * packs + 16 * 10**6 + games.room(copy)
-def install(original, new, base, url, cache, say=print, all_cards=None, copy=(), ra=None, crt=None, patched=False):
+def install(original, new, base, url, cache, say=print, all_cards=None, copy=(), ra=None, crt=None, patched=False, have=None, ports=()):
+    """have: {id: package} of updates.offers: newer parts take the place of the ones in base; ports: the ids of the ports to add"""
     if not os.path.isdir(base): raise cards.CardError(f'The installer is not complete: {base} is missing.')
     say('Looking at the original card (it is only read) ...'); ix = firmware.get_index(url); found = firmware.identify(original, ix, patched)
     say('Known firmware: ' + ', '.join(sorted(found)))
-    files = plan(base, ra, crt); packs = sum(e['patched_size'] for e in found.values())
+    files = plan(base, ra, crt); have = updates.built_in(updates_file(), files, crt) if have is None else have; use = [e for i, e in sorted(have.items()) if e['kind'] == 'part' or i in ports]; there = dict(files); drop = []; lost = []
+    for e in use:
+        if 'files' in e: continue
+        try: l = updates.get(e, cache, say)
+        except (packs_.BuildError, updates.UpdateError, OSError, __import__('zipfile').BadZipFile) as x:
+            say(f"NOT included: {e['title']}: {x}"); lost.append(e['id']); continue
+        there.update((f, q) for f, q in l if cores.wanted(f, ra)); drop.append(e); say(f"{e['title']}: version {updates.day(e['version'])}.")
+    files = sorted(there.items()); packs = sum(e['patched_size'] for e in found.values())
     need = needed(files, packs, copy)
     cards.check_target(new, original, need, all_cards)
     got = {}; dl = progress(packs, say)
@@ -45,6 +57,10 @@ def install(original, new, base, url, cache, say=print, all_cards=None, copy=(),
     if copy: copy_games(original, new, copy, step, say)
     for n, q in got.items(): cards.write(q, os.path.join(new, BIOS, n), found[n]['patched_md5'], step)
     with open(os.path.join(new, BIOS, 'md5.txt'), 'w', newline='\n') as f: f.writelines(f"{e['patched_md5']} {e['patched_size']} {n}\n" for n, e in sorted(found.items()))
+    old = updates.built_in(updates_file(), plan(base, ra, crt), crt) if lost else {}; line = next((e['lock'] for e in drop if e.get('lock')), None); line and updates.lock(new, line)
+    updates.save(new, {e['id']: {'version': e['version'], 'main': e['main_sha']} for e in (old.get(e['id']) if e['id'] in lost else e for e in use) if e}); [updates.drop(e, cache) for e in drop]
+    for e in use:
+        if e['needs'] and e['id'] not in lost: say(f"{e['title']}: to add yourself: {e['needs']}")
     put_back(new, step=step); say(f'Done in {time.time() - t:.0f} s: every file was read back from the card.')
     say('Take the ORIGINAL SD card out of the box when you use kiwilaser from USB: the box reads the SD slot first.')
 def progress(total, say):
@@ -116,7 +132,7 @@ def main():
     p.add_argument('--cores', help='RetroArch emulators on the new card: all, usual, none, or a list like snes9x,fceumm (asked when left out)')
     p.add_argument('--ra', choices=('ready', 'update', 'build'), help='RetroArch: the ready-made programs, update only RetroArch itself, or also the emulators (asked when left out)'); p.add_argument('--ra-kit', default=os.path.join(H, 'ra-kit'))
     p.add_argument('--crt', choices=('yes', 'no'), help='do you have a CRT machine (CRT TV or 15 kHz arcade monitor)? Chooses the versions of MAME 2010 and RetroArch (asked when left out)'); p.add_argument('--crt-files', default=os.path.join(H, 'crt'))
-    p.add_argument('--patched', choices=('yes', 'no'), help='has the original card been patched by Pandory? Then the untouched files are taken from its pandory_backups folder (asked when left out)'); p.add_argument('--original'); p.add_argument('--new'); p.add_argument('--repair'); p.add_argument('--update-ra', metavar='CARD'); p.add_argument('--ra-back', metavar='CARD'); p.add_argument('--add-games', metavar='CARD'); p.add_argument('--games', help="all, none, or a list of: arcade,nes,snes,megadrive,consoles,playstation (asked when left out). The preview videos of the games come along; add novideos to leave them out"); p.add_argument('--add-cps2', metavar='CARD'); p.add_argument('--roms', metavar='FOLDER', action='append', help='arcade games to build the recomps from (may be given more than once)'); p.add_argument('--cps2', help='all, none, updates, or game ids (asked when left out)'); p.add_argument('--kit', default=os.path.join(H, 'packs'), help='the folder of the packs that came with the installer'); p.add_argument('--base', default=os.path.join(H, 'base')); p.add_argument('--url', default=os.environ.get('KIWILASER_URL') or (pathlib.Path(H, 'changes').as_uri() if os.path.isdir(os.path.join(H, 'changes')) else '')); p.add_argument('--cache', default=CACHE); p.add_argument('--yes', action='store_true', help=argparse.SUPPRESS); a = p.parse_args()
+    p.add_argument('--patched', choices=('yes', 'no'), help='has the original card been patched by Pandory? Then the untouched files are taken from its pandory_backups folder (asked when left out)'); p.add_argument('--original'); p.add_argument('--new'); p.add_argument('--repair'); p.add_argument('--update-ra', metavar='CARD'); p.add_argument('--ra-back', metavar='CARD'); p.add_argument('--add-games', metavar='CARD'); p.add_argument('--games', help="all, none, or a list of: arcade,nes,snes,megadrive,consoles,playstation (asked when left out). The preview videos of the games come along; add novideos to leave them out"); p.add_argument('--add-cps2', metavar='CARD'); p.add_argument('--roms', metavar='FOLDER', action='append', help='arcade games to build the recomps from (may be given more than once)'); p.add_argument('--update', metavar='CARD'); p.add_argument('--earlier', metavar='CARD'); p.add_argument('--ports', help='all, none, or a list like openjazz,sdlpop (asked when left out)'); p.add_argument('--cps2', help='all, none, updates, or game ids (asked when left out)'); p.add_argument('--kit', default=os.path.join(H, 'packs'), help='the folder of the packs that came with the installer'); p.add_argument('--base', default=os.path.join(H, 'base')); p.add_argument('--url', default=os.environ.get('KIWILASER_URL') or (pathlib.Path(H, 'changes').as_uri() if os.path.isdir(os.path.join(H, 'changes')) else '')); p.add_argument('--cache', default=CACHE); p.add_argument('--yes', action='store_true', help=argparse.SUPPRESS); a = p.parse_args()
     def ask(title, new=False, other=None):
         while True:
             l = [c for c in cards.listing() if c['removable'] and (not new or (c['fs'] == 'vfat' and c['fsver'] == 'FAT32' and c['mount'] != other and not cards.content(c['mount'])))]     # only cards that can really be used
@@ -207,8 +223,37 @@ def main():
         if not os.path.isdir(a.ra_kit) or a.cores is not None: return ids, None
         if not yes('  Update RetroArch itself during the install, if a newer version is out? It is built on this PC: some minutes, and it needs the internet.'): return ids, None
         return ids, ids if yes(f'  Also update these {len(ids)} emulators? Only the newer ones are built, but that can take hours.') else []
+    def pick_ports(l):
+        """l: [package]"""
+        if a.ports is not None:
+            w = [] if a.ports == 'none' else [e['id'] for e in l] if a.ports == 'all' else [x.strip() for x in a.ports.split(',')]; bad = set(w) - {e['id'] for e in l}
+            if bad: raise cards.CardError('Not in the list of ports: ' + ', '.join(sorted(bad)))
+            return w
+        if not l: return []
+        print('\nPorts: games and programs that run without RetroArch. Most need files of your own.')
+        for n, e in enumerate(l, 1): print(f"  {n:3}. {e['title']}" + (f"   (needs {e['needs']})" if e['needs'] else ''))
+        while True:
+            try: return packs.choose(answer('  Which ones? (numbers like 1 3-5, all, Enter for none) '), [(e['id'], '') for e in l])
+            except ValueError as e: print(f'  "{e}" is not one of the numbers.')
+    def update(card):
+        if not os.path.isfile(os.path.join(card, BIOS, 'md5.txt')): raise cards.CardError('This is not a kiwilaser card made by the installer (no kiwilaser_bios/md5.txt).')
+        crt = a.crt_files if crt_card(card) else None; print('Looking for newer versions ...'); have = updates.offers(updates_file(), plan(a.base, None, crt), crt, a.kit, print); st = updates.look(card, have)
+        new = [i for i, (s, _) in st.items() if s == 'update']; n = packs.outdated(card)
+        for i in new: print(f"  {have[i]['title']}: {updates.day(st[i][1])} on the card, {updates.day(have[i]['version'])} is out")
+        if not new: print('  Everything on the card is up to date.')
+        for i, (s, _) in st.items():
+            if s == 'other': print(f"  {have[i]['title']}: a version this installer does not know; it stays as it is")
+        if n: print(f'  {n} recomps have a newer version too: use --add-cps2 with --cps2 updates')
+        if new and not a.yes and not yes('  Update them?'): new = []
+        add = pick_ports([e for i, e in sorted(have.items(), key=lambda x: x[1]['title'].lower()) if st[i][0] == 'absent' and e['kind'] == 'port'])
+        w = [have[i] for i in new + add]
+        if w: print(f'{len(updates.install(w, card, a.cache))} of {len(w)} are on the card.')
     out = os.path.join(a.cache, 'cps2')
     try:
+        if a.update: update(a.update); return 0
+        if a.earlier:
+            for i in (a.ports or '').split(','): updates.go_back(i, a.earlier)
+            return 0
         if a.repair: put_back(a.repair, print); print('The card is repaired.'); return 0
         if a.ra_back: raupdate.go_back(a.ra_back); return 0
         if a.update_ra: update_ra(a.ra_kit, a.update_ra, os.path.join(a.cache, 'retroarch'), ids=None if a.cores in (None, 'all') else a.cores.split(',')); return 0
@@ -224,13 +269,14 @@ def main():
         c = cards.card_of(n); cards.check_target(n, o, 0)                  # refuse a wrong card before all the questions, not after
         if not a.url: raise firmware.FirmwareError(f'The installer is not complete: {os.path.join(H, "changes")} is missing.')
         print('Looking at the original card (it is only read) ...'); print('Known firmware: ' + ', '.join(sorted(firmware.identify(o, firmware.get_index(a.url), patched))))
-        crt = ask_crt(); copy = ask_games(o); ra, newest = ask_ra(); f, ids = ask_cps2(o)
+        crt = ask_crt(); copy = ask_games(o); ra, newest = ask_ra(); have = updates.offers(updates_file(), plan(a.base, ra, crt), crt, a.kit, print)
+        ports = pick_ports(sorted((e for e in have.values() if e['kind'] == 'port'), key=lambda e: e['title'].lower())); f, ids = ask_cps2(o)
         while not a.yes:
             x = answer(f"\nWrite kiwilaser to {c['label'] or c['model'] or 'no name'}, {c['size'] / 10**9:.1f} GB, {c['mount']}? (yes/no) ").strip().lower()
             if x in ('y', 'yes'): break
             if x in ('n', 'no'): raise KeyboardInterrupt
             print('  Please type yes or no.')
-        install(o, n, a.base, a.url, a.cache, copy=copy, ra=ra, crt=crt, patched=patched)
+        install(o, n, a.base, a.url, a.cache, copy=copy, ra=ra, crt=crt, patched=patched, have=have, ports=ports)
         if newest is not None: update_ra(a.ra_kit, n, os.path.join(a.cache, 'retroarch'), ids=newest, original=o)
         if ids: add_cps2(a.kit, f, ids, n, out, original=o)
         return 0
