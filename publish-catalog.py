@@ -6,7 +6,7 @@
 It only writes files: you commit and push. The compilers ("tools") are not listed: they come with the installer."""
 import concurrent.futures as cf, hashlib, json, os, re, shutil, subprocess, sys, zipfile
 C = '/opt/pandorydx/ports/cfw'; S = C + '/dist/installer-packs'; KEY = os.path.expanduser('~/.config/kiwilaser/catalog-key.pem'); DL = C + '/build/ports-dl'
-RELEASED = 2026122901      # the newest part in the first installer that reads "packages" (pre-alpha 2), later: in the installer that people can download
+RELEASED = 2026122902      # the newest part in the first installer that reads "packages" (pre-alpha 2), later: in the installer that people can download
 INSTALLER = 20261228       # its number (packs.VERSION in it): installers with a lower one say that a newer one is out
 HOME = 20261229            # the oldest installer whose files the current programs can work with: raise it when they need something new in base/, packs/ ...
 NEWS = ''                  # one line about the new programs, shown in the window
