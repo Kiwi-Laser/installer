@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+*.log
+*.zip
+*.pem
+# holds the box's firmware key; only used to check that no release contains it
+tests/nokey.py

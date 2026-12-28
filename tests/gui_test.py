@@ -1,0 +1,64 @@
+"""Clicks through the window with pretend cards (folders).   gui_test.py WORKFOLDER [picture folder]    (Linux, or Windows Python under Wine)
+WORKFOLDER holds orig/ (an original card with some games), base/ (a small base card), changes/"""
+import os, pathlib, shutil, subprocess, sys, time
+T = os.path.abspath(sys.argv[1]); SHOT = sys.argv[2] if len(sys.argv) > 2 else None; H = os.environ.get('KIWILASER_APP') or os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, H); sys.dont_write_bytecode = True
+os.environ['LOCALAPPDATA'] = T + '/cache'; os.environ['KIWILASER_CATALOG'] = ''
+import cards, erase, games, packs, install as I, gui
+I.CACHE = T + '/cache/Kiwilaser'; os.makedirs(I.CACHE, exist_ok=True)
+def wipe(d):      # the firmware files are read-only on purpose; Windows does not delete such files
+    for b, ds, fs in os.walk(d): [os.chmod(os.path.join(b, x), 0o777) for x in ds + fs]
+    shutil.rmtree(d, ignore_errors=not os.path.exists(d))
+o, n, k = (os.path.join(T, x) for x in ('orig', 'new', 'stick')); [wipe(x) for x in (n, k)]; [os.mkdir(x) for x in (n, k)]; open(k + '/old.txt', 'w').write('x')
+card = lambda m, **x: {'dev': m, 'disk': m, 'mount': m, 'fs': 'vfat', 'fsver': 'FAT32', 'label': os.path.basename(m).upper(), 'size': 32 * 10**9, 'model': 'Test card', 'removable': True} | x
+L = [card(o), card(n), card(k)]; D = [{'path': k, 'name': 'Disk 9', 'number': 9, 'size': 32 * 10**9, 'model': 'SanDisk Ultra', 'serial': '1', 'mounts': [k], 'parts': [k], 'text': 'STICK FAT32'}]
+cards.listing = lambda: L; erase.disks = lambda j=None: D; erased = []
+def fat32(d, orig, **x): erased.append(d['name']); os.remove(k + '/old.txt'); return k
+erase.fat32 = fat32; said = []; gui.messagebox.showerror = lambda t, m, **x: said.append(m); gui.messagebox.askyesno = lambda t, m, **x: said.append(m) or True
+a = gui.App(T + '/base', os.environ.get('KIWILASER_CPS2', T + '/cps2'), T + '/ra-kit', pathlib.Path(T + '/changes').as_uri(), T + '/crt')
+def until(f, what, s=40):
+    e = time.time() + s
+    while not f():
+        a.update(); time.sleep(0.01)
+        assert time.time() < e, ('too slow: ' + what, a.at, said)
+def shot(name):
+    for _ in range(30): a.update(); time.sleep(0.02)
+    if SHOT: subprocess.run(['import', '-window', str(a.winfo_id()), f'{SHOT}/{name}.png'], check=False)
+def walk(target, crt=False):
+    a.begin('new'); until(lambda: a.seen and a.src.get_children() and len(a.dst.get_children()) == 2, 'cards'); s = {a.pick[str(a.dst), i][1]: i for i in a.dst.get_children()}
+    assert a.pick[str(a.src), a.src.selection()[0]] == ('card', o); a.dst.selection_set(s[target]); said.clear(); a.forward(); assert a.at == 'cards' and 'patched by Pandory' in said.pop(); a.was.set('no'); shot('1-cards-' + os.path.basename(target)); a.forward(); until(lambda: a.at == 'crt', 'crt'); said.clear(); a.forward(); assert a.at == 'crt' and 'Yes or No' in said.pop(); a.screen.set('yes' if crt else 'no'); a.crt_text(); shot('1b-crt-' + a.screen.get()); a.forward(); until(lambda: a.at == 'games', 'games'); shot('2-games')
+print('start'); shot('0-start')
+# 1. a stick with something on it: must be erased, only after its name was typed
+walk('Disk 9'); assert set(a.glist.on) == {'arcade', 'nes'}, a.glist.on; a.glist.flip('nes'); f = [r for r, _ in a.picked()]; assert f == ['roms/dino.zip', 'movies/dino.avi'], f
+a.films.set(False); assert [r for r, _ in a.picked()] == ['roms/dino.zip']; a.films.set(True); a.forward(); until(lambda: a.at == 'cores', 'cores'); shot('3-cores'); assert a.which.get() == 'all'
+x = next(iter(a.clist.on)); a.clist.every(False); assert a.which.get() == 'own'; a.forward(); assert said and 'at least one' in said.pop(); a.clist.flip('snes9x2002'); a.forward(); until(lambda: a.at == 'recomps' and not a.busy, 'recomps'); shot('4-recomps')
+a.find(); until(lambda: not a.busy, 'search'); print('recomps found:', a.recomps); a.forward(); until(lambda: a.at == 'check', 'check'); shot('5-check-erase')
+assert a.next.instate(['disabled']); a.typed.set('Disk 8'); assert a.next.instate(['disabled']); a.typed.set('disk 9'); assert a.next.instate(['!disabled']); assert not erased and os.listdir(k) == ['old.txt']; print('ok   nothing erased before the name is typed')
+a.forward(); shot('6-work'); until(lambda: not a.busy, 'write', 900); shot('7-done'); t = a.head.cget('text'); assert t == 'The kiwilaser card is ready.' and erased == ['Disk 9'], (t, a.text.get('1.0', 'end'))
+got = sorted(f for f in os.listdir(k + '/roms')); assert got == ['dino.zip', 'had.zip', 'hadc.zip', 'rade.zip'], got; assert os.path.isfile(k + '/movies/dino.avi') and not os.path.exists(k + '/roms_fc/contra.nes')
+c = os.listdir(k + '/kiwilaser/retroarch/userdata/retroarch/cores'); assert 'snes9x2002_libretro.so' in c and len([x for x in c if x.endswith('.so')]) == 1, c; assert not cards.WIN or cards.fat_attr(k + '/roms/had.zip') & 1; print('ok   written after erasing, with the chosen games and emulator')
+# 2. repair and adding games on that card
+open(k + '/roms/hadc.zip.x', 'w').close(); os.remove(k + '/roms/hadc.zip.x'); cards.fat_attr(k + '/roms/hadc.zip', 0); os.chmod(k + '/roms/hadc.zip', 0o644); open(k + '/roms/hadc.zip', 'wb').write(b'stock')
+D.clear(); a.show('start'); a.begin('repair'); until(lambda: a.seen and a.dst.selection(), 'repair card'); shot('8-repair'); a.forward(); until(lambda: a.at == 'work' and not a.busy, 'repair'); assert a.head.cget('text') == 'The card is repaired.' and os.path.getsize(k + '/roms/hadc.zip') > 10**6; print('ok   repair')
+a.show('start'); a.begin('games'); until(lambda: a.seen and a.dst.selection() and a.src.selection(), 'add games'); a.forward(); until(lambda: a.at == 'games', 'games'); a.forward(); until(lambda: a.at == 'work' and not a.busy, 'adding'); assert os.path.isfile(k + '/roms_fc/contra.nes'), a.text.get('1.0', 'end'); print('ok   games added')
+# 2b. RetroArch update and the way back
+import cores, raupdate; news = [('v1.22.2', 'v9.9.0', ['snes9x2002'])]; real = raupdate.newer; raupdate.newer = lambda c, ids=None: news[0]; rb = cores.build; arm = b'\x7fELF\x01' + b'\0' * 13 + b'\x28\0'
+def build(kit, ids, work, ra=True, run=None):
+    w = os.path.join(work, 'out'); os.makedirs(w, exist_ok=True); open(w + '/retroarch', 'wb').write(arm + b'NEW'); open(w + '/c.so', 'wb').write(arm + b'NEW CORE'); open(w + '/versions.lock', 'w').write('v9.9.0 ' + 'f' * 40 + '\nsnes9x2002 ' + 'f' * 40 + '\n'); return [(cores.RA + '/retroarch', w + '/retroarch')] * ra + [(f'{cores.DIR}/{i}_libretro.so', w + '/c.so') for i in ids]
+cores.build = build; q = f'{k}/{cores.DIR}/snes9x2002_libretro.so'; old = open(q, 'rb').read(); a.show('start'); a.begin('update'); until(lambda: a.seen and a.dst.selection(), 'update card'); a.forward(); until(lambda: a.at == 'update', 'update page'); shot('c-update'); assert a.ulist.chosen() == ['retroarch']
+a.ulist.every(True); a.forward(); until(lambda: a.at == 'work' and not a.busy, 'update'); shot('d-updated'); assert a.head.cget('text') == 'RetroArch is updated.' and open(q, 'rb').read().endswith(b'NEW CORE') and raupdate.read(f'{k}/{raupdate.LOCK}')['retroarch'].startswith('v9.9.0'), a.text.get('1.0', 'end')
+news[0] = ('v9.9.0', 'v9.9.0', []); a.show('start'); a.begin('update'); until(lambda: a.seen and a.dst.selection(), 'update card'); a.forward(); until(lambda: a.at == 'update', 'update page'); shot('e-uptodate'); said.clear(); a.forward(); assert 'Nothing is marked' in said[0]; a.undo(); until(lambda: a.at == 'work' and not a.busy, 'back'); assert a.head.cget('text') == 'The earlier versions are back.' and open(q, 'rb').read() == old and raupdate.read(f'{k}/{raupdate.LOCK}')['retroarch'].startswith('v1.22.2'), a.text.get('1.0', 'end'); cores.build = rb; raupdate.newer = real; print('ok   RetroArch updated, and back again')
+D.append({'path': k, 'name': 'Disk 9', 'number': 9, 'size': 32 * 10**9, 'model': 'SanDisk Ultra', 'serial': '1', 'mounts': [k], 'parts': [k], 'text': 'STICK FAT32'})
+# 2c. a CRT card: the CRT files in place of the normal ones, remembered on the card, and RetroArch updates stay CRT
+m = lambda r: open(f'{n}/{r}', 'rb').read() if os.path.exists(f'{n}/{r}') else b''; rab, mmb = 'kiwilaser/retroarch/retroarch', 'kiwilaser/mame/mame'; assert not I.crt_card(k) and cores.MARK not in open(f'{k}/{rab}', 'rb').read()
+walk(n, True); a.forward(); until(lambda: a.at == 'cores', 'cores'); a.forward(); until(lambda: a.at == 'recomps' and not a.busy, 'recomps'); a.backward(); a.backward(); a.backward(); assert a.at == 'crt' and a.screen.get() == 'yes'; a.forward(); a.forward(); a.forward(); a.forward(); assert a.at == 'check'; shot('f-check-crt'); a.forward(); until(lambda: a.at == 'work' and not a.busy, 'crt card', 900)
+assert a.head.cget('text') == 'The kiwilaser card is ready.' and I.crt_card(n) and cores.MARK in m(rab) and m(mmb) == open(T + '/crt/' + mmb, 'rb').read() != open(T + '/base/' + mmb, 'rb').read() and m('roms_kiwilaser/scripts/crt_report.sh'), a.text.get('1.0', 'end')
+kinds = []; cores.build = lambda kit, ids, work, ra=True, run=None, crt=False: kinds.append(crt) or []
+for c in (n, k): I.add_ra('', [], c, T + '/w', lambda t: None, L)
+assert kinds == [True, False]; cores.build = rb; wipe(n); os.mkdir(n); print('ok   CRT question: must be answered, CRT card written and remembered')
+# 3. stop in the middle: no firmware in roms/
+walk(n); a.forward(); a.forward(); until(lambda: a.at == 'recomps' and not a.busy, 'recomps'); a.forward(); shot('9-check'); a.forward(); until(lambda: a.busy and a.percent.cget('text') not in ('', '0%'), 'some percent'); a.halt(); until(lambda: not a.busy, 'stop'); shot('a-stopped')
+assert 'not finished' in a.head.cget('text') and not os.path.exists(n + '/roms/hadc.zip'); print('ok   stopped: no firmware in roms')
+# 4. too small, unknown firmware
+wipe(n); os.mkdir(n); du = shutil.disk_usage; shutil.disk_usage = lambda p: du(p)._replace(free=10**7); walk(n); a.forward(); a.forward(); until(lambda: a.at == 'recomps' and not a.busy, 'recomps'); a.forward(); assert a.next.instate(['disabled']); shot('b-small'); shutil.disk_usage = du; print('ok   too small: cannot be written')
+q = o + '/roms/rade.zip'; b = open(q, 'rb').read(); open(q, 'ab').write(b'x'); said.clear(); a.show('start'); a.begin('new'); until(lambda: a.seen and len(a.dst.get_children()) >= 1, 'cards'); a.dst.selection_set('0'); a.was.set('no'); a.forward(); until(lambda: said and not a.busy, 'refusal'); open(q, 'wb').write(b); assert 'not known yet' in said[-1] and a.at == 'cards' and os.listdir(n) == []; print('ok   unknown firmware refused:', said[-1].split('\n')[1].strip()[:60])
+a.destroy(); print('window ALL OK')
