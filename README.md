@@ -12,6 +12,31 @@ Makes a kiwilaser card for a Linux-based Pandora box from the box's own SD card.
 
 No games are included. The box's firmware files are not included either: the installer holds only the changes and applies them to the files on your card.
 
+## Which boxes
+
+All of these are Linux boxes with the RK3128 chip whose SD card has `had.zip` and `hadc.zip` (or `hads.zip`) in its `roms` folder.
+
+| Box | Board / firmware date | State |
+|---|---|---|
+| Pandora Saga DX 5000 | | **an earlier build runs on the real box** |
+| Pandora Saga DX 2 Plus | RK3128 V1.1 | firmware known, not tried on a box |
+| Pandora Saga DX 516 Vertical | | firmware known (from a card already patched by Pandory), not tried on a box |
+| Pandora Box DX, first version (32 GB) | K6216, April 2020 | firmware known, not tried on a box. C64 emulator will not start: the box lacks a library |
+| Pandora Box DX 1.3 (32 GB) | K6389, January 2021 | firmware known, not tried on a box |
+| Pandora Box DX 1.3 / King of Air 2 (32 GB) | K6392, January 2021 | firmware known, not tried on a box |
+| Pandora Box DX 1.3 Console Edition ("mini", 32 GB) | April 2021 | firmware known, not tried on a box |
+| Pandora Box DX 1.4 JAMMA (32 GB) | K6392, July 2021 | firmware known, not tried on a box |
+| Pandora Box CX 2800 | K6327, July 2020 | firmware known, not tried on a box |
+
+"Firmware known" means: the installer recognises the files on that box's card and can make a kiwilaser card from them; this was checked on a PC only.
+The same box can be sold with other firmware. The installer checks your card first: if it does not know the files, it writes nothing and shows a few
+lines to send in an [issue](https://github.com/Kiwi-Laser/installer/issues), so the box can be added.
+
+**Not supported**
+
+- Android boxes: 3D Saga, Saga EX2, Pandora Games 3D, 3D WiFi, Treasure 3D, Key 7, Heroes 5, Box 9H, 28S
+- Linux boxes with another system: Pandora 5S, 6S, 9, 9D, 11s Pro, 12, X Plus, 60S 3D, Saga 3333, Saga DX 3500, OS Austar L-01
+
 ## Files
 
 `gui.py` is the window, `install.py` the same in a terminal, `packs.py` the recomps, [CATALOG.md](CATALOG.md) how to add or update them.
