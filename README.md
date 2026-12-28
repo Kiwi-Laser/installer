@@ -1,5 +1,7 @@
 # Kiwilaser Installer (pre-alpha)
 
+*Kiwi Laser is made by a Kiwi who is laser focused on improving Linux Pandora's boxes.*
+
 Makes a kiwilaser card for a Linux-based Pandora box from the box's own SD card. The original card is only read.
 
 **Pre-alpha:** the installer window has been tested on Linux and under Wine, not yet on a real Windows PC.
@@ -10,6 +12,7 @@ Makes a kiwilaser card for a Linux-based Pandora box from the box's own SD card.
 - builds recomps from your own ROMs: CPS-1, CPS-2, Killer Instinct 1 and 2
 - from pre-alpha 2: adds ready-made ports (OpenTyrian, Prince of Persia, DOSBox, Amiberry ...)
 - from pre-alpha 2: updates a finished card: the menu, RetroArch, MAME 2010, the other emulators and ports. Saves and settings stay, and the last update can be undone
+- from pre-alpha 2: updates itself (about 100 KB instead of the whole download)
 - gets all that is new from the [catalogue](https://github.com/Kiwi-Laser/catalog), without a new installer
 
 No games are included. The box's firmware files are not included either: the installer holds only the changes and applies them to the files on your card.
@@ -36,11 +39,11 @@ lines to send in an [issue](https://github.com/Kiwi-Laser/installer/issues), so 
 
 **Not supported**
 
-- Android boxes: 3D Saga, Saga EX2, Pandora Games 3D, 3D WiFi, Treasure 3D, Key 7, Heroes 5, Box 9H, 28S
+- Android boxes, and there are no plans to add them: 3D Saga, Saga EX2, Pandora Games 3D, 3D WiFi, Treasure 3D, Key 7, Heroes 5, Box 9H, 28S
 - Linux boxes with another system: Pandora 5S, 6S, 9, 9D, 11s Pro, 12, X Plus, 60S 3D, Saga 3333, Saga DX 3500, OS Austar L-01
 
 ## Files
 
-`gui.py` is the window, `install.py` the same in a terminal, `packs.py` the recomps, `updates.py` the ports and updates, [CATALOG.md](CATALOG.md) how to add or update them.
+`gui.py` is the window, `install.py` the same in a terminal, `packs.py` the recomps, `updates.py` the ports and updates, `selfupdate.py` how the installer updates itself, [CATALOG.md](CATALOG.md) how to add or update them.
 `make-windows.sh` puts the Windows version together. The build scripts expect the maintainer's folders (`/opt/pandorydx/ports/cfw`) and the finished
 packages of the ports; they do not run from this repository alone.

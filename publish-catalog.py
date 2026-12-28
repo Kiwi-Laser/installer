@@ -6,8 +6,11 @@
 It only writes files: you commit and push. The compilers ("tools") are not listed: they come with the installer."""
 import concurrent.futures as cf, hashlib, json, os, re, shutil, subprocess, sys, zipfile
 C = '/opt/pandorydx/ports/cfw'; S = C + '/dist/installer-packs'; KEY = os.path.expanduser('~/.config/kiwilaser/catalog-key.pem'); DL = C + '/build/ports-dl'
-RELEASED = 2026122803      # the newest part in the installer that people can download
+RELEASED = 2026122901      # the newest part in the first installer that reads "packages" (pre-alpha 2), later: in the installer that people can download
 INSTALLER = 20261228       # its number (packs.VERSION in it): installers with a lower one say that a newer one is out
+HOME = 20261229            # the oldest installer whose files the current programs can work with: raise it when they need something new in base/, packs/ ...
+NEWS = ''                  # one line about the new programs, shown in the window
+APP = 'cards wincards fat32 changes firmware games cores packs erase raupdate updates selfupdate install wsl gui'.split()
 sys.dont_write_bytecode = True; sys.path.insert(0, C + '/installer'); import packs, install as I, updates as U
 if len(sys.argv) < 2: sys.exit(__doc__)
 as_ = {k: int(v) for k, v in (x.split('=') for x in sys.argv[2:])}; D = sys.argv[1]; os.makedirs(D + '/files', exist_ok=True); os.makedirs(DL, exist_ok=True); keep = set()
@@ -64,10 +67,17 @@ with open(C + '/installer/parts.json') as f: parts = json.load(f)
 for i, k in parts.items():
     for kind, e in k.items():
         if e['version'] > RELEASED: packages.append(part(i, kind, e) | {'for': kind if len(k) > 1 else 'any'})
+app = {}
+if packs.VERSION > max(INSTALLER, HOME):      # programs newer than in every released installer: installers fetch them by themselves
+    n = f'app-{packs.VERSION}.zip'; q = f'{C}/build/{n}'
+    with zipfile.ZipFile(q, 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as z:
+        for f in [a + '.py' for a in APP] + ['win-build.sh', 'pack-build.sh', 'cores.txt', 'known-games.txt']:
+            with open(f'{C}/installer/{f}', 'rb') as h: z.writestr(zipfile.ZipInfo(f, (2026, 1, 1, 0, 0, 0)), h.read(), zipfile.ZIP_DEFLATED)
+    app = {'app': {'version': packs.VERSION, 'home': HOME, 'news': NEWS} | file(q, n)}; os.remove(q); print(f'  the installer itself: {packs.VERSION}')
 with open(S + '/index.json') as f: builders = [pack(p) for p in json.load(f)['packs']]
 for n in os.listdir(D + '/files'):
     if n not in keep: os.remove(f'{D}/files/{n}')
-with open(D + '/index.json', 'w', newline='\n') as f: json.dump({'format': 1, 'installer': {'version': INSTALLER, 'url': 'https://github.com/Kiwi-Laser/installer/releases'}, 'packs': builders, 'packages': packages}, f, indent=1)
+with open(D + '/index.json', 'w', newline='\n') as f: json.dump({'format': 1} | app | {'installer': {'version': INSTALLER, 'url': 'https://github.com/Kiwi-Laser/installer/releases'}, 'packs': builders, 'packages': packages}, f, indent=1)
 subprocess.run(['openssl', 'dgst', '-sha256', '-sign', KEY, '-out', D + '/index.sig', D + '/index.json'], check=True)
 assert packs.signed(open(D + '/index.json', 'rb').read(), open(D + '/index.sig', 'rb').read(), open(C + '/installer/catalog.pub').read().strip()), 'the key does not match catalog.pub'
 packs.WHERE[0] = packs.URL; [U.good(packs.located(p)) for p in packages]

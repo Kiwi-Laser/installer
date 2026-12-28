@@ -7,7 +7,7 @@ import cards, games
 H = os.path.dirname(os.path.abspath(__file__))
 URL = 'https://raw.githubusercontent.com/Kiwi-Laser/catalog/main/index.json'
 VERSION = 20261229      # of the installer itself: the catalogue can say that a newer one is out
-CACHE = os.path.join(os.environ['LOCALAPPDATA'], 'Kiwilaser') if os.name == 'nt' else os.path.join(os.path.expanduser('~'), '.cache', 'kiwilaser')
+CACHE = os.environ.get('KIWILASER_CACHE') or (os.path.join(os.environ['LOCALAPPDATA'], 'Kiwilaser') if os.name == 'nt' else os.path.join(os.path.expanduser('~'), '.cache', 'kiwilaser'))
 RECORD = 'kiwilaser/packs.json'      # on the card: which game was made by which version of which pack
 SUBS = [(b'Pandory DX', b'Kiwilaser'), (b'roms_pandory', b'roms_kiwilaser'), (b'/pandory/', b'/kiwilaser/'), (b'Pandory', b'Kiwilaser'), (b'pandory/', b'kiwilaser/')]
 ID = re.compile(r'[a-z0-9][a-z0-9_.-]{0,39}')
@@ -56,7 +56,7 @@ def scan(home, say=None, url=None, pub=None):
     if not url: return
     try:
         data = get(url, 1 << 20); sig = get(url.removesuffix('.json') + '.sig', 4096)
-        if not signed(data, sig, pub or open(os.path.join(H, 'catalog.pub')).read().strip()): say and say('The online list is not signed by kiwilaser: it is ignored.'); return
+        if not signed(data, sig, pub or open(os.path.join(os.environ.get('KIWILASER_HOME') or H, 'catalog.pub')).read().strip()): say and say('The online list is not signed by kiwilaser: it is ignored.'); return
         d = json.loads(data)
     except (OSError, ValueError): say and say('The online list of recomps could not be read: using the ones that came with the installer.'); return
     ONLINE.update(d); WHERE[0] = url
@@ -64,7 +64,7 @@ def scan(home, say=None, url=None, pub=None):
     for i, e in entries(d, 'packs', url).items():
         if i not in P or e['version'] > P[i]['version']: P[i] = e
     v = d.get('installer') or {}
-    if say and isinstance(v.get('version'), int) and v['version'] > VERSION: say(f"A newer installer is out: {v.get('url', 'see github.com/Kiwi-Laser')}")
+    if say and isinstance(v.get('version'), int) and v['version'] > max(VERSION, int(os.environ.get('KIWILASER_HOME_VERSION') or 0)): say(f"A newer installer is out: {v.get('url', 'see github.com/Kiwi-Laser')}")
 def right(path, sha):
     h = hashlib.sha256()
     with open(path, 'rb') as f:

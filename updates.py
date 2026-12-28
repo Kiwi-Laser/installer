@@ -122,7 +122,12 @@ def put(e, files, card, step=None, say=print):
         if os.path.isfile(c):
             if same(c, q): step and step(os.path.getsize(q)); continue
             if now[0] != 'absent' and is_setting(f) and sha(c) not in e['settings'].get(f, []): kept.append(f); step and step(os.path.getsize(q)); continue
-        cards.write(q, c + NEW, step=step); new.append(f)
+        try: cards.write(q, c + NEW, step=step); new.append(f)
+        except BaseException:
+            for x in new + [f]:
+                try: os.remove(os.path.join(card, *x.split('/')) + NEW)
+                except OSError: pass
+            raise
     b = os.path.join(card, PREV, e['id']); shutil.rmtree(b, ignore_errors=True); old = [f for f in new if os.path.isfile(os.path.join(card, *f.split('/')))]
     if now[0] != 'absent' and new:
         os.makedirs(b); m = os.path.join(card, *e['main'].split('/'))

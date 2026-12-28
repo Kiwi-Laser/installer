@@ -12,7 +12,7 @@ import argparse, os, pathlib, sys, time
 sys.dont_write_bytecode = True
 import cards, cores, erase, firmware, games, packs, raupdate, updates
 packs_ = packs      # (install() has a number called packs)
-H = os.path.dirname(os.path.abspath(__file__)); BIOS = 'kiwilaser_bios'; SCREEN = 'kiwilaser/screen.txt'; CACHE = os.path.join(os.environ['LOCALAPPDATA'], 'Kiwilaser') if cards.WIN else os.path.join(os.path.expanduser('~'), '.cache', 'kiwilaser'); HIDE = cards.RO | cards.HIDDEN | cards.SYSTEM
+H = os.environ.get('KIWILASER_HOME') or os.path.dirname(os.path.abspath(__file__)); BIOS = 'kiwilaser_bios'; SCREEN = 'kiwilaser/screen.txt'; CACHE = os.path.join(os.environ['LOCALAPPDATA'], 'Kiwilaser') if cards.WIN else os.path.join(os.path.expanduser('~'), '.cache', 'kiwilaser'); HIDE = cards.RO | cards.HIDDEN | cards.SYSTEM
 def base_files(base):
     out = []
     for d, _, fs in os.walk(base):

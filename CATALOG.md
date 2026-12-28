@@ -48,6 +48,13 @@ What the installer does with them:
 - The replaced files go to `kiwilaser/previous/<id>/`, so the last update of each package can be undone.
 - A port can only write to `pandory/` and `roms_pandory/`, a part only to `kiwilaser/` and `roms_kiwilaser/`.
 
+## The installer itself
+
+Its programs are small, the rest (firmware changes, base card, compilers) is large. A newer version of only the programs is the `app` of `index.json`: installers
+offer it on their first page, fetch it and restart with it. To publish one: raise `VERSION` in `packs.py`, write a line in `NEWS` of `publish-catalog.py`, run it, commit, push.
+Raise `HOME` there when the programs need something new in the large files; older installers then point to the download page instead.
+A version whose window never opens is not used a second time.
+
 ## Never in a pack
 
 Game data, ROMs, or programs built from a ROM.

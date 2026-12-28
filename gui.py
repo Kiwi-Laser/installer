@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """The kiwilaser installer as a window (Windows; it also runs on Linux). It only asks and shows: the work is done by install.py and its parts, like in the terminal."""
 import os, queue, sys, threading, time, traceback
-sys.dont_write_bytecode = True; H = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, H)
+sys.dont_write_bytecode = True; H = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, H); HOME = os.environ.get('KIWILASER_HOME') or H      # H: this program, HOME: the unpacked installer with the large files
 import tkinter as tk
 from tkinter import ttk, filedialog, messagebox
 import pathlib
-import cards, cores, erase, firmware, games, packs, raupdate, updates, install as I
+import cards, cores, erase, firmware, games, packs, raupdate, selfupdate, updates, install as I
 if cards.WIN: import wsl
 KNOWN = (cards.CardError, firmware.FirmwareError, packs.BuildError, cores.BuildError)
-ART = os.environ.get('KIWILASER_ART') or os.path.join(H, 'art'); GREEN, DARK, LIGHT, GREY = '#4fc41f', '#000000', '#f5f8f3', '#566052'
+ART = os.environ.get('KIWILASER_ART') or os.path.join(HOME, 'art'); GREEN, DARK, LIGHT, GREY = '#4fc41f', '#000000', '#f5f8f3', '#566052'
 class Stopped(Exception): pass
 class Say:
     """what the installer's parts call to report: text, percent, and the last line of a long build"""
@@ -42,7 +42,7 @@ class App(tk.Tk):
     STEPS = {'new': ('cards', 'crt', 'games', 'cores', 'ports', 'recomps', 'check', 'work'), 'games': ('cards', 'games', 'work'), 'recomps': ('cards', 'recomps', 'work'), 'packages': ('cards', 'packages', 'work'), 'update': ('cards', 'update', 'work'), 'repair': ('cards', 'work')}
     TITLES = {'start': 'Welcome', 'cards': 'Cards', 'crt': 'Screen', 'games': 'Games', 'cores': 'RetroArch', 'ports': 'Ports', 'packages': 'Update', 'recomps': 'Recomps', 'update': 'Update', 'check': 'Check', 'work': 'Writing'}
     def __init__(self, base, kit, ra_kit, url, crt_files=None):
-        super().__init__(); self.base, self.kit, self.ra_kit, self.url = base, kit, ra_kit, url; self.crt_files = crt_files or os.path.join(H, 'crt')
+        super().__init__(); self.base, self.kit, self.ra_kit, self.url = base, kit, ra_kit, url; self.crt_files = crt_files or os.path.join(HOME, 'crt')
         self.q = queue.Queue(); self.stop = False; self.busy = False; self.closing = False; self.job = 'new'; self.at = 'start'; self.log = os.path.join(I.CACHE, 'installer.log'); self.reset()
         self.title('Kiwilaser Installer'); self.configure(bg=LIGHT); k = self.winfo_fpixels('1i') / 96 if cards.WIN else 1; self.tk.call('tk', 'scaling', self.winfo_fpixels('1i') / 72 if cards.WIN else 1.33)
         self.k = k; w, h = int(820 * k), int(600 * k); self.geometry(f'{w}x{h}'); self.minsize(int(760 * k), int(560 * k)); self.style()
@@ -51,7 +51,7 @@ class App(tk.Tk):
         top = tk.Frame(self, bg=DARK); top.pack(fill='x'); self.top = top; self.bird = tk.PhotoImage(file=os.path.join(ART, 'bar.png')); self.bird = self.bird if self.k >= 1.75 else self.bird.subsample(2); tk.Label(top, image=self.bird, bg=DARK).pack(side='left', padx=(12, 0), pady=5); [tk.Label(top, text=t, bg=DARK, fg=c, font=('TkDefaultFont', 14)).pack(side='left', padx=(0, 12)) for t, c in (('K I W I', '#6dfb3f'), ('L A S E R', 'white'))]; self.trail = tk.Label(top, bg=DARK, fg='#9fd68a'); self.trail.pack(side='right', padx=18)
         foot = ttk.Frame(self, padding=(16, 10)); foot.pack(side='bottom', fill='x'); self.next = ttk.Button(foot, text='Next', command=self.forward, style='Go.TButton'); self.next.pack(side='right'); self.back = ttk.Button(foot, text='Back', command=self.backward); self.back.pack(side='right', padx=8)
         self.note = ttk.Label(foot, foreground=GREY); self.note.pack(side='left'); self.wheel = ttk.Progressbar(foot, length=int(150 * k), mode='indeterminate')
-        self.body = ttk.Frame(self, padding=(18, 12)); self.body.pack(fill='both', expand=True); self.protocol('WM_DELETE_WINDOW', self.close); self.after(50, self.pump); self.show('start')
+        self.body = ttk.Frame(self, padding=(18, 12)); self.body.pack(fill='both', expand=True); self.protocol('WM_DELETE_WINDOW', self.close); self.after(50, self.pump); self.newer = None; self.show('start'); self.after(1000, selfupdate.opened); threading.Thread(target=self.ask_newer, daemon=True).start()
     def reset(self): self.have = None; self.states = {}; self.ports = []; self.patched = None; self.crt = None; self.original = self.target = None; self.found = None; self.known = None; self.pack = None; self.copy = []; self.ra = None; self.build_ra = None; self.news = None; self.ids = []; self.folders = None; self.recomps = None; self.said = []; self.zips = {}; self.zips = {}
     def style(self):
         s = ttk.Style(self); cards.WIN or s.theme_use('clam'); [s.configure(x, background=LIGHT) for x in ('TFrame', 'TLabel', 'TRadiobutton', 'TCheckbutton')]
@@ -79,6 +79,7 @@ class App(tk.Tk):
                     elif m[1]: m[1](m[2])
                     elif m[2]: self.tell(m[2])
                 elif m[0] == 'cards': self.cards_seen(*m[1])
+                elif m[0] == 'newer': self.newer = m[1]; self.at == 'start' and self.show('start')
                 else: self.report(*m)
         except queue.Empty: pass
         self.after(50, self.pump)
@@ -118,6 +119,18 @@ class App(tk.Tk):
         for j, t, sub in (('new', 'Make a new kiwilaser card', 'from your original card and an empty card or USB stick'), ('games', 'Add games to a kiwilaser card', 'copies more games from the original card'), ('recomps', 'Add or update recomps', 'arcade games as fast programs, built from your own'), ('packages', 'Update a kiwilaser card, add ports', 'menu, RetroArch, MAME, ports: ready-made'), ('update', 'Build the newest RetroArch', 'compiled on this PC, newer than the ready-made one'), ('repair', 'Repair a kiwilaser card', 'when the box starts its old menu again')):
             ttk.Button(f, text=f'{t}\n{sub}', style='Big.TButton', command=lambda j=j: self.begin(j)).grid(row=n // 2, column=n % 2, sticky='nsew', padx=5, pady=5); n += 1
         self.note.configure(text='Your original card is only read. It is never changed.')
+        if self.newer: ttk.Button(f, text={'app': 'A newer version of this installer is out. Click here to update it (takes a few seconds).', 'full': 'A newer installer is out. Click here to open the download page.'}[self.newer[0]] + (f'\n{self.newer[1][:110]}' if self.newer[0] == 'app' and self.newer[1] else ''), style='Go.TButton', command=self.renew).grid(row=3, column=0, columnspan=2, sticky='ew', padx=5, pady=(4, 0))
+    # ---- a newer installer
+    def ask_newer(self):
+        try: packs.scan(self.kit); n = selfupdate.offer()
+        except Exception: return
+        if n: self.q.put(('newer', n))
+    def renew(self):
+        kind, t, e = self.newer
+        if kind == 'full': __import__('webbrowser').open(t if t.startswith('https://') else 'https://github.com/Kiwi-Laser/installer/releases'); return
+        def f(say):      # the download is short, but the program in use must not change under a job
+            v = selfupdate.get(e, say); selfupdate.launch(v)
+        self.run(f, lambda r: self.destroy(), text='Getting the new installer ...')
     def begin(self, j): self.job = j; self.reset(); self.show('cards')
     def table(self, height, title):
         ttk.Label(self.body, text=title, font=('TkDefaultFont', 10, 'bold')).pack(anchor='w', pady=(8, 2)); t = ttk.Treeview(self.body, columns=('size', 'kind', 'state'), height=height, selectmode='browse')
@@ -348,8 +361,13 @@ def main():
         import ctypes
         try: ctypes.windll.shcore.SetProcessDpiAwareness(1); ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID('kiwilaser.installer')
         except Exception: pass
-    c = os.path.join(H, 'changes'); e = os.environ.get; url = e('KIWILASER_URL') or (pathlib.Path(c).as_uri() if os.path.isdir(c) else '')
-    a = App(e('KIWILASER_BASE') or os.path.join(H, 'base'), e('KIWILASER_CPS2') or os.path.join(H, 'packs'), e('KIWILASER_RA') or os.path.join(H, 'ra-kit'), url, e('KIWILASER_CRT'))
+    c = os.path.join(HOME, 'changes'); e = os.environ.get; url = e('KIWILASER_URL') or (pathlib.Path(c).as_uri() if os.path.isdir(c) else '')
+    a = App(e('KIWILASER_BASE') or os.path.join(HOME, 'base'), e('KIWILASER_CPS2') or os.path.join(HOME, 'packs'), e('KIWILASER_RA') or os.path.join(HOME, 'ra-kit'), url, e('KIWILASER_CRT'))
     if not os.path.isdir(a.base) or not os.path.isdir(a.crt_files) or not url: a.withdraw(); messagebox.showerror('Kiwilaser Installer', 'The installer is not complete. Please unpack the whole zip file into a folder first, then start it from there.'); return 1
     a.mainloop(); return 0
-if __name__ == '__main__': sys.exit(main())
+if __name__ == '__main__':
+    v = selfupdate.best()
+    if v and not os.environ.get('KIWILASER_RUNS'):
+        try: selfupdate.launch(v); sys.exit(0)
+        except OSError: pass      # then this version
+    sys.exit(main())

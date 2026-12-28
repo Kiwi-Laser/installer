@@ -27,6 +27,7 @@ mark, old = b'Kiwilaser CRT patch', b'Pandory CRT patch'
 for f in ('kiwilaser/retroarch/retroarch', 'roms_kiwilaser/scripts/zzzredirect.sh', 'roms_kiwilaser/scripts/zzzredirect_off.sh', 'roms_kiwilaser/scripts/crt_report.sh'): b = open(f'{O}/{f}', 'rb').read(); assert mark in b and old not in b, f
 assert mark not in open(B + '/kiwilaser/retroarch/retroarch', 'rb').read()
 PY
+python3 "$C/kiwi/ra_aspect.py" "$O"      # corrections from tests on the box
 chmod 755 "$O"/roms_kiwilaser/scripts/*.sh "$O/kiwilaser/mame/mame" "$O/kiwilaser/retroarch/retroarch" "$O/kiwilaser/retroarch/debug_run.sh"; for S in "$O"/roms_kiwilaser/scripts/*.sh "$O/kiwilaser/retroarch/debug_run.sh"; do sh -n "$S"; done
 [ "$(diff "$B/kiwilaser/mame/mame.ini" "$O/kiwilaser/mame/mame.ini" | grep -c '^[<>]')" = 2 ] || { echo "mame.ini: more than multithreading differs"; exit 1; }
 BAD=$(cd "$O"; grep -rIi pandory . | grep -viE 'team ?pandory|github\.com/|/opt/pandorydx' || true; find . -name '*.log'); [ -z "$BAD" ] || { echo "NOT CLEAN:"; echo "$BAD" | cut -c1-200; exit 1; }
