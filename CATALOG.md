@@ -40,12 +40,15 @@ A package is finished: nothing is built on the user's PC. The same package goes 
   `dist/installer-base` with `parts.json` and gives a part a new version when its files changed. `publish-catalog.py` then uploads every part that is newer
   than in the last released installer (`RELEASED`). After a new installer release, raise `RELEASED` and `INSTALLER` there.
 
+**Cards that still run Pandory:** the lines below `[pandory]` in `ports.txt` (`"for": "pandory"`) are offered only there, the parts above only on kiwilaser cards, and
+the other ports on both. `once` names files that are only written when they are missing: the ES zip brings launchers of other packages along.
+
 What the installer does with them:
 
-- `kiwilaser/packages.json` on the card says what is on it. Without that, the version is recognised by the program's checksum (`known`).
+- `kiwilaser/packages.json` on the card says what is on it (on a Pandory card: `pandory/kiwilaser-installer/packages.json`). Without that, the version is recognised by the program's checksum (`known`).
 - A program that is not in the list may be the user's own build. It is shown, but never marked for updating.
 - `.ini`, `.cfg`, `.conf` and `config.xml` files that were changed on the card stay as they are.
-- The replaced files go to `kiwilaser/previous/<id>/`, so the last update of each package can be undone.
+- The replaced files go to `previous/<id>/` beside it, so the last update of each package can be undone.
 - A port can only write to `pandory/` and `roms_pandory/`, a part only to `kiwilaser/` and `roms_kiwilaser/`.
 
 ## The installer itself
@@ -53,7 +56,7 @@ What the installer does with them:
 Its programs are small, the rest (firmware changes, base card, compilers) is large. A newer version of only the programs is the `app` of `index.json`: installers
 offer it on their first page, fetch it and restart with it. To publish one: raise `VERSION` in `packs.py`, write a line in `NEWS` of `publish-catalog.py`, run it, commit, push.
 Raise `HOME` there when the programs need something new in the large files; older installers then point to the download page instead.
-A version whose window never opens is not used a second time.
+When its window does not open, the installer in use goes on at once; after two tries that version is not used again.
 
 ## Never in a pack
 

@@ -116,20 +116,23 @@ class App(tk.Tk):
     def page_start(self):
         self.body.configure(padding=0); self.neon = tk.PhotoImage(file=os.path.join(ART, 'banner.png')); self.neon = self.neon if self.k >= 1.5 else self.neon.subsample(2)
         tk.Label(self.body, image=self.neon, bg=DARK).pack(fill='x'); f = ttk.Frame(self.body, padding=(18, 10)); f.pack(fill='both', expand=True); f.columnconfigure((0, 1), weight=1, uniform='a'); n = 0
-        for j, t, sub in (('new', 'Make a new kiwilaser card', 'from your original card and an empty card or USB stick'), ('games', 'Add games to a kiwilaser card', 'copies more games from the original card'), ('recomps', 'Add or update recomps', 'arcade games as fast programs, built from your own'), ('packages', 'Update a kiwilaser card, add ports', 'menu, RetroArch, MAME, ports: ready-made'), ('update', 'Build the newest RetroArch', 'compiled on this PC, newer than the ready-made one'), ('repair', 'Repair a kiwilaser card', 'when the box starts its old menu again')):
+        for j, t, sub in (('new', 'Make a new kiwilaser card', 'from your original card and an empty card or USB stick'), ('games', 'Add games to a kiwilaser card', 'copies more games from the original card'), ('recomps', 'Add or update recomps', 'arcade games as fast programs, built from your own'), ('packages', 'Update a card, add ports', 'kiwilaser or Pandory card: menu, RetroArch, ports'), ('update', 'Build the newest RetroArch', 'compiled on this PC, newer than the ready-made one'), ('repair', 'Repair a kiwilaser card', 'when the box starts its old menu again')):
             ttk.Button(f, text=f'{t}\n{sub}', style='Big.TButton', command=lambda j=j: self.begin(j)).grid(row=n // 2, column=n % 2, sticky='nsew', padx=5, pady=5); n += 1
-        self.note.configure(text='Your original card is only read. It is never changed.')
-        if self.newer: ttk.Button(f, text={'app': 'A newer version of this installer is out. Click here to update it (takes a few seconds).', 'full': 'A newer installer is out. Click here to open the download page.'}[self.newer[0]] + (f'\n{self.newer[1][:110]}' if self.newer[0] == 'app' and self.newer[1] else ''), style='Go.TButton', command=self.renew).grid(row=3, column=0, columnspan=2, sticky='ew', padx=5, pady=(4, 0))
+        self.note.configure(text='Making a new card only reads your original card. It is not changed.')
+        if self.newer:      # in the bottom bar: there is no room below the six buttons
+            k, t, _ = self.newer; self.note.configure(text=('A newer version of this installer is out' + (f': {t[:60]}' if t else '.')) if k == 'app' else 'A newer installer is out: it has to be downloaded again.')
+            self.next.configure(text='Update this installer' if k == 'app' else 'Open the download page', command=self.renew); self.next.pack(side='right')
     # ---- a newer installer
     def ask_newer(self):
-        try: packs.scan(self.kit); n = selfupdate.offer()
+        try: n = selfupdate.offer(packs.read_index())
         except Exception: return
         if n: self.q.put(('newer', n))
     def renew(self):
         kind, t, e = self.newer
         if kind == 'full': __import__('webbrowser').open(t if t.startswith('https://') else 'https://github.com/Kiwi-Laser/installer/releases'); return
         def f(say):      # the download is short, but the program in use must not change under a job
-            v = selfupdate.get(e, say); selfupdate.launch(v)
+            v = selfupdate.get(e, say); say('Starting it ...')
+            if not selfupdate.took_over(selfupdate.launch(v), v): raise packs.BuildError('The new version does not start on this PC. This one goes on.')
         self.run(f, lambda r: self.destroy(), text='Getting the new installer ...')
     def begin(self, j): self.job = j; self.reset(); self.show('cards')
     def table(self, height, title):
@@ -137,13 +140,13 @@ class App(tk.Tk):
         for c, n, w in (('#0', 'Card', 270), ('size', 'Size', 80), ('kind', 'Kind', 90), ('state', '', 300)): t.heading(c, text=n, anchor='w'); t.column(c, width=int(w * self.k), stretch=c == 'state')
         t.pack(fill='both', expand=True); return t
     def page_cards(self):
-        self.title_({'new': 'Choose the two cards', 'games': 'Choose the two cards', 'recomps': 'Choose the kiwilaser card', 'update': 'Choose the kiwilaser card', 'packages': 'Choose the kiwilaser card', 'repair': 'Choose the kiwilaser card'}[self.job], ('Put them into this PC. They appear' if self.job in ('new', 'games') else 'Put it into this PC. It appears') + ' here without doing anything else.'); self.seen = None; self.src = None
+        self.title_({'new': 'Choose the two cards', 'games': 'Choose the two cards', 'recomps': 'Choose the kiwilaser card', 'update': 'Choose the kiwilaser card', 'packages': 'Choose the card to update', 'repair': 'Choose the kiwilaser card'}[self.job], ('Put them into this PC. They appear' if self.job in ('new', 'games') else 'Put it into this PC. It appears') + ' here without doing anything else.'); self.seen = None; self.src = None
         if self.job == 'new':      # before everything else: where the untouched firmware files are
             ttk.Label(self.body, text='Has your original card already been patched by Pandory?').pack(anchor='w'); b = ttk.Frame(self.body); b.pack(anchor='w', pady=(0, 6)); self.was = tk.StringVar(value={None: '', True: 'yes', False: 'no'}[self.patched])
             for v, t in (('no', 'No, it is as it came with the box'), ('yes', 'Yes (the originals are taken from its pandory_backups folder)')): ttk.Radiobutton(b, text=t, value=v, variable=self.was).pack(side='left', padx=(0, 16))
         if self.job in ('new', 'games'):
             self.src = self.table(4, 'The ORIGINAL card of your box (only read)'); ttk.Button(self.body, text='My original card is a folder on this PC ...', command=self.browse).pack(anchor='w', pady=3); self.folder = getattr(self, 'folder', None)
-        self.dst = self.table(4, 'The NEW card for kiwilaser' if self.job == 'new' else 'The kiwilaser card'); self.look()
+        self.dst = self.table(4, 'The NEW card for kiwilaser' if self.job == 'new' else 'The kiwilaser or Pandory card' if self.job == 'packages' else 'The kiwilaser card'); self.look()
     def browse(self):
         d = filedialog.askdirectory(parent=self, title='The folder with the files of your original card', mustexist=True)
         if d: self.folder = os.path.normpath(d); self.seen = None; self.original = self.folder; self.look(False)
@@ -164,6 +167,7 @@ class App(tk.Tk):
             rows = [(('card', c['mount']), name(c), gb(c['size']), kind(c), 'original card' if self.stock(c['mount']) else 'not an original card') for c in l if not mine(c)]; rows.sort(key=lambda r: r[4] != 'original card')
             if self.folder: rows.insert(0, (('card', self.folder), self.folder, '', 'folder', 'original card' if self.stock(self.folder) else 'not an original card'))
             fill(self.src, rows, ('card', self.original) if self.original else next((r[0] for r in rows if r[4] == 'original card'), None))
+        if self.job == 'packages': fill(self.dst, [(('card', c['mount']), name(c), gb(c['size']), kind(c), {'kiwilaser': 'kiwilaser card', 'pandory': 'Pandory card'}[k]) for c in l if (k := updates.card_kind(c['mount']))], self.target); return
         if self.job != 'new': fill(self.dst, [(('card', c['mount']), name(c), gb(c['size']), kind(c), 'kiwilaser card') for c in l if mine(c)], self.target); return
         rows = []; free = set()
         for c in l:
@@ -180,10 +184,11 @@ class App(tk.Tk):
             if not self.was.get(): return self.tell('Please answer Yes or No: has the original card been patched by Pandory?')
             self.patched = self.was.get() == 'yes'
         if self.src and not a: return self.tell('Please choose the original card of your box.')
-        if not b: return self.tell('Please choose the ' + ('new card.' if self.job == 'new' else 'kiwilaser card.'))
+        if not b: return self.tell('Please choose the ' + ('new card.' if self.job == 'new' else 'card to update.' if self.job == 'packages' else 'kiwilaser card.'))
         self.original = a[1] if a else None; self.target = b; self.disk = next((d for d in E if b == ('erase', d['name'])), None); self.card = None if self.disk else next(c for c in L if c['mount'] == b[1]); room = self.disk['size'] - 16 * 10**6 if self.disk else 0
         if self.disk and not erase.usable(self.disk, self.original): return self.tell('The new card and the original card are the same one. The original must stay as it is.')
         if self.disk and any(self.stock(m) for m in self.disk['mounts']) and not messagebox.askyesno('Kiwilaser Installer', 'The card you chose as the NEW card looks like an original card of a box. It would be erased completely. Is it really the right one?', icon='warning', default='no', parent=self): return
+        if self.job == 'packages' and updates.card_kind(self.target[1]) == 'pandory' and not messagebox.askyesno('Kiwilaser Installer', "This card runs Pandory. Only its folders pandory and roms_pandory are changed, never the box's own files in roms. The versions before are kept in pandory/kiwilaser-installer.\n\nGo on?", default='no', parent=self): return
         def f(say):
             if self.card: cards.check_target(self.card['mount'], self.original, 0, empty=self.job == 'new')
             if self.job == 'new': say('Reading the firmware of the original card ...'); self.pack = firmware.identify(self.original, firmware.get_index(self.url), self.patched)
@@ -232,7 +237,7 @@ class App(tk.Tk):
     # ---- ready-made packages: ports on a new card; on a finished card also newer versions of everything
     def offer(self, say):
         t = self.card['mount'] if self.job == 'packages' else None; crt = (self.crt_files if I.crt_card(t) else None) if t else self.crt_files if self.crt else None
-        say('Looking for newer versions and ports ...'); self.have = updates.offers(I.updates_file(), I.plan(self.base, None, crt), crt, self.kit, say); self.old = packs.outdated(t) if t else 0
+        say('Looking for newer versions and ports ...'); self.have = updates.offers(I.updates_file(), I.plan(self.base, None, crt), crt, self.kit, say, (t and updates.card_kind(t)) or 'kiwilaser'); self.old = packs.outdated(t) if t and updates.card_kind(t) == 'kiwilaser' else 0
         self.states = updates.look(t, self.have) if t else {}; self.back_to = updates.earlier(t) if t else {}
     def port_list(self): return sorted((e for e in self.have.values() if e['kind'] == 'port'), key=lambda e: e['title'].lower())
     def needs(self, ids):
@@ -247,7 +252,7 @@ class App(tk.Tk):
     def leave_ports(self): self.ports = self.plist.chosen(); self.go()
     def page_packages(self):
         st = self.states; up = [i for i in self.have if st[i][0] == 'update']; add = [e['id'] for e in self.port_list() if st[e['id']][0] == 'absent']; rest = [i for i in self.have if st[i][0] in ('current', 'other')]
-        self.title_('Update this card', (f"{len(up)} newer version{'s are' if len(up) != 1 else ' is'} out." if up else 'Everything on this card is up to date.') + ' What you mark is copied to the card. Your games, saves and settings stay, and the version before is kept on the card.' + (f" {self.old} recomp{'s have' if self.old != 1 else ' has'} a newer version too: choose \"Add or update recomps\" on the first page." if self.old else ''))
+        self.title_('Update this card', (f"{len(up)} newer version{'s are' if len(up) != 1 else ' is'} out." if up else 'Everything on this card is up to date.' if packs.ONLINE else 'Nothing newer came with this installer.') + ('' if packs.ONLINE else ' The online list could not be read, so there may be more. Is the internet connected?') + ' What you mark is copied to the card. Your games, saves and settings stay, and the version before is kept on the card.' + (f" {self.old} recomp{'s have' if self.old != 1 else ' has'} a newer version too: choose \"Add or update recomps\" on the first page." if self.old else ''))
         name = lambda i: self.have[i]['title']; v = lambda i: updates.day(self.have[i]['version']); was = lambda i: updates.day(st[i][1]) if st[i][1] else 'your own?'
         rows = ([(None, 'Newer versions')] + [(i, f'{name(i)}   (on the card: {was(i)})', v(i), True) for i in up] if up else []) + ([(None, 'Ports to add')] + [(i, name(i), v(i), False) for i in add] if add else []) + ([(None, 'On the card')] + [(i, name(i), 'not known here' if st[i][0] == 'other' else v(i), False) for i in rest] if rest else [])
         self.ulist = Checks(self.body, ('', 'Version'), self.package_sum, 10); self.ulist.fill(rows); self.ulist.pack(fill='both', expand=True); b = ttk.Frame(self.body); b.pack(fill='x', pady=6); self.undoing = False
@@ -368,6 +373,7 @@ def main():
 if __name__ == '__main__':
     v = selfupdate.best()
     if v and not os.environ.get('KIWILASER_RUNS'):
-        try: selfupdate.launch(v); sys.exit(0)
-        except OSError: pass      # then this version
+        try: new = selfupdate.took_over(selfupdate.launch(v), v)
+        except OSError: new = False
+        if new: sys.exit(0)      # otherwise this version, at once
     sys.exit(main())

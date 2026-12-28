@@ -40,10 +40,10 @@ def check_target(folder, source, need, cards=None, empty=True):
     if s and inside(s, folder): raise CardError('The new card and the original card are the same one.')
     if s and any(same(x['mount'], s) and x['disk'] == c['disk'] for x in cards): raise CardError('The new card and the original card are on the same device.')
     if not c['removable']: raise CardError('That is a disk inside this computer, not a card or USB stick.')
-    if c['fs'] != 'vfat' or c['fsver'] != 'FAT32': raise CardError(f"The new card must be FAT32. This one is {c['fsver'] or c['fs']}.")
+    if c['fs'] != 'vfat' or c['fsver'] != 'FAT32': raise CardError(f"The {'new ' if empty else ''}card must be FAT32. This one is {c['fsver'] or c['fs']}.")
     if empty and content(folder): raise CardError('The new card is not empty. Nothing was written.')
     free = shutil.disk_usage(folder).free
-    if free < need: raise CardError(f'The new card is too small: {need // 10**6} MB needed, {free // 10**6} MB free.')
+    if free < need: raise CardError(f'The new card is too small: {need // 10**6} MB needed, {free // 10**6} MB free.' if empty else f'There is not enough room on the card: {need // 10**6} MB needed, {free // 10**6} MB free. Nothing was changed.')
     return c
 def fat_attr(path, bits=None):
     """read (bits=None) or set the FAT attributes; False when the file is not on a FAT card."""

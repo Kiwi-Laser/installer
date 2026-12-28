@@ -12,6 +12,7 @@ Makes a kiwilaser card for a Linux-based Pandora box from the box's own SD card.
 - builds recomps from your own ROMs: CPS-1, CPS-2, Killer Instinct 1 and 2
 - from pre-alpha 2: adds ready-made ports (OpenTyrian, Prince of Persia, DOSBox, Amiberry ...)
 - from pre-alpha 2: updates a finished card: the menu, RetroArch, MAME 2010, the other emulators and ports. Saves and settings stay, and the last update can be undone
+- from pre-alpha 2: updates cards that still run Pandory too (menu, RetroArch, MAME 2010, emulators, ports), only in `pandory/` and `roms_pandory/`
 - from pre-alpha 2: updates itself (about 100 KB instead of the whole download)
 - gets all that is new from the [catalogue](https://github.com/Kiwi-Laser/catalog), without a new installer
 

@@ -4,7 +4,7 @@
   packages   the ready ports of ports.txt (the newest full release of each, by its address on GitHub) and the parts of the card that are newer than in
              the last released installer (RELEASED below; make-parts.py gives the versions)
 It only writes files: you commit and push. The compilers ("tools") are not listed: they come with the installer."""
-import concurrent.futures as cf, hashlib, json, os, re, shutil, subprocess, sys, zipfile
+import concurrent.futures as cf, fnmatch, hashlib, json, os, re, shutil, subprocess, sys, zipfile
 C = '/opt/pandorydx/ports/cfw'; S = C + '/dist/installer-packs'; KEY = os.path.expanduser('~/.config/kiwilaser/catalog-key.pem'); DL = C + '/build/ports-dl'
 RELEASED = 2026122902      # the newest part in the first installer that reads "packages" (pre-alpha 2), later: in the installer that people can download
 INSTALLER = 20261228       # its number (packs.VERSION in it): installers with a lower one say that a newer one is out
@@ -37,22 +37,30 @@ def inside(q):
             p = i.filename.split('/'); f = '/'.join(p if p[0] in U.TOPS['port'] else p[1:])
             if not i.is_dir() and packs.right_place(f, U.TOPS['port']): l[f] = i
         return l, {f: hashlib.sha256(z.read(i)).hexdigest() for f, i in l.items() if U.is_setting(f) or z.open(i).read(4) == b'\x7fELF'}
-def port(line):
-    i, repo, name, main, title, needs = (x.strip() for x in line.split('|')); main = 'pandory/' + main; known, settings, best = {}, {}, None
-    for r in releases(repo) + [x for x in OLD if any(a['name'] == name for a in x['assets'])]:
-        a = next((a for a in r['assets'] if a['name'] == name), None)
+def asset(r, name): return next((a for a in r['assets'] if fnmatch.fnmatch(a['name'], name) and not re.search(r'-(boot|crt|cleancard)\.zip$', a['name'])), None)
+def port(job):
+    line, for_, once = job; i, repo, name, main, title, needs = (x.strip() for x in line.split('|')); main = 'pandory/' + main; known, settings, best = {}, {}, None
+    for r in releases(repo) + [x for x in OLD if asset(x, name)]:
+        a = asset(r, name)
         if r['draft'] or not a: continue
         q = fetch(repo, r, a); l, h = inside(q); v = when(r['tag_name'], r['published_at'])
         if main not in h: continue      # an older package with other folders
         known[h[main]] = min(v, known.get(h[main], v))
         for f in h:
-            if U.is_setting(f) and h[f] not in settings.setdefault(f, []): settings[f].append(h[f])
+            if U.is_setting(f) and f not in once and h[f] not in settings.setdefault(f, []): settings[f].append(h[f])
         if not r['prerelease'] and r not in OLD and (not best or v > best['version']):
-            best = {'id': i, 'kind': 'port', 'title': title, 'needs': needs, 'version': v, 'main': main, 'main_sha': h[main], 'room': sum((x.file_size + 65535) // 32768 * 32768 for x in l.values()), 'url': a['browser_download_url'], 'sha256': U.sha(q), 'size': os.path.getsize(q)}
+            names = sorted(l); best = {'id': i, 'kind': 'port', 'title': title, 'needs': needs, 'version': v, 'main': main, 'main_sha': h[main], 'room': sum((x.file_size + 65535) // 32768 * 32768 for x in l.values()), 'url': a['browser_download_url'], 'sha256': U.sha(q), 'size': os.path.getsize(q)}
     if not best: sys.exit(f'{i}: no full release with {name} and {main} in it')
+    if for_: best |= {'for': for_}
+    if once: best |= {'once': [f for f in names if any(f.startswith(o) if o.endswith('/') else f == o for o in once)]}
     return best | {'known': known, 'settings': settings}
 OLD = [r for r in releases('pandorydx-binaries')]
-lines = [l for l in open(C + '/installer/ports.txt', encoding='utf-8') if l.strip() and l[0] != '#']
+lines, for_ = [], ''
+for l in open(C + '/installer/ports.txt', encoding='utf-8'):
+    if not l.strip() or l[0] == '#': continue
+    if l[0] == '[': for_ = l.strip()[1:-1]
+    elif l.split('|')[0].strip() == 'once': lines[-1][2].extend(x.strip() for x in l.split('|')[1:])
+    else: lines.append((l, for_, []))
 with cf.ThreadPoolExecutor(8) as x: packages = list(x.map(port, lines))
 # ---- parts of the card
 def part(i, kind, e):
@@ -81,5 +89,5 @@ with open(D + '/index.json', 'w', newline='\n') as f: json.dump({'format': 1} | 
 subprocess.run(['openssl', 'dgst', '-sha256', '-sign', KEY, '-out', D + '/index.sig', D + '/index.json'], check=True)
 assert packs.signed(open(D + '/index.json', 'rb').read(), open(D + '/index.sig', 'rb').read(), open(C + '/installer/catalog.pub').read().strip()), 'the key does not match catalog.pub'
 packs.WHERE[0] = packs.URL; [U.good(packs.located(p)) for p in packages]
-for p in builders + packages: print(f"  {p['id']:12} {p['version']}  {p['size'] / 10**6:6.1f} MB  {p['title']}" + (f"   (recognises {len(p['known'])} versions)" if 'known' in p else ''))
+for p in builders + packages: print(f"  {p['id']:12} {p['version']}  {p['size'] / 10**6:6.1f} MB  {p['title']}" + (f"   (recognises {len(p['known'])} versions)" if 'known' in p else '') + ('   Pandory cards' if p.get('for') == 'pandory' else ''))
 print('signed. Now: git add -A, commit, push.')

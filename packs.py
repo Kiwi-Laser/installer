@@ -1,7 +1,7 @@
 """Recomps and ports come as packs (CATALOG.md): finds what the user's files can make, builds it on this PC and puts it on the card.
 The installer knows no game by name. It reads the packs it came with and, when it can, the online catalogue, which is only believed when it is
 signed with the key that matches catalog.pub: a pack runs programs on the user's PC and on the box. A higher version replaces a built-in pack."""
-import hashlib, importlib.util, json, os, re, shutil, subprocess, sys, tarfile, urllib.parse, urllib.request, zipfile
+import hashlib, http.client, importlib.util, json, os, re, shutil, subprocess, sys, tarfile, urllib.parse, urllib.request, zipfile
 sys.dont_write_bytecode = True
 import cards, games
 H = os.path.dirname(os.path.abspath(__file__))
@@ -32,7 +32,7 @@ def get(url, limit):
 def right_place(f, tops):
     """a path below one of these top folders and nowhere else"""
     p = f.split('/'); return len(p) > 1 and p[0] in tops and not any(x in ('', '.', '..') or '\\' in x or ':' in x for x in p)
-def located(i): return i | {'from': urllib.parse.urljoin(WHERE[0], i['url'])}
+def located(i, url=None): return i | {'from': urllib.parse.urljoin(url or WHERE[0], i['url'])}
 def entries(doc, key, base):
     """the good entries of an index; one of a newer kind is left out, not an error"""
     out = {}
@@ -46,19 +46,24 @@ def entries(doc, key, base):
             out[i['id']] = i | {'from': u}
         except (AssertionError, KeyError, TypeError, AttributeError): pass
     return out
+def read_index(say=None, url=None, pub=None):
+    """(the online catalogue, its address) when it can be read and is signed by us, else None. Changes nothing here: the window also asks from the side."""
+    url = os.environ.get('KIWILASER_CATALOG', URL) if url is None else url
+    if not url: return None
+    try:
+        data = get(url, 1 << 20); sig = get(url.removesuffix('.json') + '.sig', 4096)
+        if not signed(data, sig, pub or open(os.path.join(os.environ.get('KIWILASER_HOME') or H, 'catalog.pub')).read().strip()): say and say('The online list is not signed by kiwilaser: it is ignored.'); return None
+        d = json.loads(data); return (d, url) if isinstance(d, dict) else None
+    except (OSError, ValueError, http.client.HTTPException): say and say('The online list could not be read: using what came with the installer.'); return None
 def scan(home, say=None, url=None, pub=None):
     """fills P and T: the built-in packs of home/index.json, then what the online catalogue adds or replaces"""
     P.clear(); T.clear(); ONLINE.clear(); p = os.path.join(home, 'index.json')
     if os.path.isfile(p):
         with open(p, encoding='utf-8') as f: d = json.load(f)
         T.update(entries(d, 'tools', home)); P.update(entries(d, 'packs', home))
-    url = os.environ.get('KIWILASER_CATALOG', URL) if url is None else url
-    if not url: return
-    try:
-        data = get(url, 1 << 20); sig = get(url.removesuffix('.json') + '.sig', 4096)
-        if not signed(data, sig, pub or open(os.path.join(os.environ.get('KIWILASER_HOME') or H, 'catalog.pub')).read().strip()): say and say('The online list is not signed by kiwilaser: it is ignored.'); return
-        d = json.loads(data)
-    except (OSError, ValueError): say and say('The online list of recomps could not be read: using the ones that came with the installer.'); return
+    got = read_index(say, url, pub)
+    if not got: return
+    d, url = got
     ONLINE.update(d); WHERE[0] = url
     for i, e in entries(d, 'tools', url).items(): T.setdefault(i, e)      # a tool never changes under its name
     for i, e in entries(d, 'packs', url).items():
@@ -80,10 +85,18 @@ def fetch(e, say=print):
     if os.path.isfile(q) and right(q, e['sha256']): return q
     say(f'Getting {name} ({e["size"] // 10**6 + 1} MB) ...')
     try:
-        with urllib.request.urlopen(e['from'], timeout=60) as r, open(q + '.part', 'wb') as f: shutil.copyfileobj(r, f, 1 << 20)
-    except OSError as x: raise BuildError(f'{name} could not be downloaded: {x}') from x
+        with urllib.request.urlopen(e['from'], timeout=60) as r, open(q + '.part', 'wb') as f:
+            n = 0; tell = getattr(say, 'detail', None)      # the window: progress, and its Stop button works meanwhile
+            while b := r.read(1 << 18): f.write(b); n += len(b); tell and tell(f'{n // 10**6} of {e["size"] // 10**6 + 1} MB')
+    except (OSError, http.client.HTTPException) as x: raise BuildError(f'{name} could not be downloaded. Is the internet connected? ({x or type(x).__name__})') from x
     if not right(q + '.part', e['sha256']): os.remove(q + '.part'); raise BuildError(f'The download of {name} is damaged. Please try again.')
-    os.replace(q + '.part', q); return q
+    try: cards.replace(q + '.part', q)
+    except OSError as x: raise BuildError(f'{name} could not be saved on this PC ({x}).') from x
+    for o in os.listdir(d):      # older downloads of the same thing
+        if re.fullmatch(re.escape(e['id']) + r'-[0-9a-f]{16}\.(zip|tar\.gz)', o) and o != os.path.basename(q):
+            try: os.remove(os.path.join(d, o))
+            except OSError: pass
+    return q
 def finder(e, say):
     """the pack's own find(folders) -> (games, notes): only its find/ folder is unpacked for that"""
     d = os.path.join(CACHE, 'find', f"{e['id']}-{e['sha256'][:16]}"); m = os.path.join(d, 'find', 'find.py')

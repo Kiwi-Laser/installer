@@ -29,11 +29,11 @@ with tempfile.TemporaryDirectory(dir=C + '/build') as T:
 
     have, st = offers(); assert st == {'mame': 'update', 'retroarch': 'current'}, st; ok('offline: the card is compared with the parts inside the installer')
     before = all_of(card); assert go(have, 'mame') == ['mame']; a = all_of(card); assert a[MA + 'mame'] == 'mame 2' and a[MA + 'mame.ini'] == 'ini 2' and a['roms_kiwilaser/scripts/mame.sh'] == 'sh 2' and a[MA + 'nvram/save'] == 'score' and a[MA + 'new.txt'] == 'new'; assert offers()[1]['mame'] == 'current'; ok('updated: program, launcher and an unchanged settings file; the save stays')
-    assert not [f for f in a if f.endswith(U.NEW)] and U.earlier(card) == {'mame': 1}; U.go_back('mame', card, said.append); b = all_of(card); assert {f: s for f, s in b.items() if not f.startswith((U.PREV, U.RECORD))} == before, b; assert offers()[1]['mame'] == 'update'; ok('back to exactly the files before')
-    U.go_back('mame', card, said.append); assert {f: s for f, s in all_of(card).items() if not f.startswith(U.PREV)} == {f: s for f, s in a.items() if not f.startswith(U.PREV)}; ok('and forward again')
+    assert not [f for f in a if f.endswith(U.NEW)] and U.earlier(card) == {'mame': 1}; U.go_back('mame', card, said.append); b = all_of(card); assert {f: s for f, s in b.items() if not f.startswith(('kiwilaser/previous', 'kiwilaser/packages.json'))} == before, b; assert offers()[1]['mame'] == 'update'; ok('back to exactly the files before')
+    U.go_back('mame', card, said.append); assert {f: s for f, s in all_of(card).items() if not f.startswith('kiwilaser/previous')} == {f: s for f, s in a.items() if not f.startswith('kiwilaser/previous')}; ok('and forward again')
     U.go_back('mame', card, said.append); tree(card, {MA + 'mame.ini': 'mine'}); go(offers()[0], 'mame'); assert rd(card + '/' + MA + 'mame.ini') == 'mine' and any('yours stays' in x for x in said); ok('a settings file the user changed is kept, and that is said')
     tree(card, {MA + 'mame': 'my own build'}); assert offers()[1]['mame'] == 'other'; ok('a program nobody published is not offered for replacing'); tree(card, {MA + 'mame': 'mame 2'})
-    json.dump({'mame': {'version': 2, 'main': h('mame 2')}}, open(card + '/' + U.RECORD, 'w'))
+    json.dump({'mame': {'version': 2, 'main': h('mame 2')}}, open(card + '/' + 'kiwilaser/packages.json', 'w'))
 
     P = {'game/pandory/game/Game': 'g1', 'game/pandory/game/game.ini': 'gi', 'game/roms_pandory/scripts/game.sh': 'gs', 'game/roms/had.zip': 'x', 'game/../../evil': 'x', 'game/kiwilaser/boot.sh': 'x'}
     port = package('game', 1, P, 'pandory/game/Game', kind='port', needs='rom.zip in pandory/game')
@@ -51,6 +51,6 @@ with tempfile.TemporaryDirectory(dir=C + '/build') as T:
     S = C + '/firmware/work/stock/own-dx5000'; n, o = T + '/new', T + '/orig'; os.mkdir(n); os.makedirs(o + '/roms'); [os.symlink(f'{S}/roms/{z}', f'{o}/roms/{z}') for z in ('had.zip', 'hadc.zip', 'rade.zip')]
     publish([port, ra2]); have, _ = offers(); L2 = [dict(L[0], mount=n, dev='n', disk='n'), dict(L[0], mount=o, dev='o', disk='o')]
     I.updates_file = lambda: T + '/parts.json'; I.install(o, n, base, pathlib.Path(C + '/dist/installer-changes').as_uri(), C + '/build/icache', said.append, L2, have=have, ports=['game'])
-    a = {f: s for f, s in ((x, rd(os.path.join(n, x))) for x in (RA + 'retroarch', RA + 'versions.lock.txt', MA + 'mame', 'pandory/game/Game', U.RECORD))}; r = json.loads(a[U.RECORD]); assert a[RA + 'retroarch'] == 'ra 3' and 'v3.0.0' in a[RA + 'versions.lock.txt'] and a[MA + 'mame'] == 'mame 2' and a['pandory/game/Game'] == 'g1' and {i: v['version'] for i, v in r.items()} == {'game': 1, 'mame': 2, 'retroarch': 3}, (a, said)
+    a = {f: s for f, s in ((x, rd(os.path.join(n, x))) for x in (RA + 'retroarch', RA + 'versions.lock.txt', MA + 'mame', 'pandory/game/Game', 'kiwilaser/packages.json'))}; r = json.loads(a['kiwilaser/packages.json']); assert a[RA + 'retroarch'] == 'ra 3' and 'v3.0.0' in a[RA + 'versions.lock.txt'] and a[MA + 'mame'] == 'mame 2' and a['pandory/game/Game'] == 'g1' and {i: v['version'] for i, v in r.items()} == {'game': 1, 'mame': 2, 'retroarch': 3}, (a, said)
     assert {s for s, _ in U.look(n, have).values()} == {'current'}; ok('a new card is made with the newest versions and the chosen port, and is up to date')
 print('updates ALL OK')

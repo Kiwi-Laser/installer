@@ -1,5 +1,5 @@
 # Ready ports in the online catalogue. publish-catalog.py takes the newest full release of each (no prereleases).
-# id | repository of Poligraf | zip | program (below pandory/) | title | what the user must add
+# id | repository of Poligraf | zip (* = anything, but never a -boot or -crt one) | program (below pandory/) | title | what the user must add
 amiberry | amiberry | amiberry.zip | amiberry/amiberry | Amiberry (Amiga) | Kickstart ROMs in roms_pandory/bios
 cannonball | cannonball | cannonball.zip | cannonball/cannonball | CannonBall (OutRun) | OutRun ROMs, see pandory/cannonball/README.txt
 cgenius | Commander-Genius | cgenius.zip | cgenius/CGeniusExe | Commander Genius (Commander Keen) | Commander Keen game files, see pandory/cgenius/README.txt
@@ -19,3 +19,16 @@ sfiii | sfIII-cps3-port | sfiii.zip | sfiii/sfiii | Street Fighter III | sfiiin.
 simpsons | simpsons-port | simpsons.zip | simpsons/Simpsons | The Simpsons | simpsons.zip in pandory/simpsons
 tmnt | tmnt-port | tmnt.zip | tmnt/TMNT | Teenage Mutant Ninja Turtles | the arcade ROMs, see pandory/tmnt/README.txt
 vulture | vulture-pandorydx | vulture.zip | vulture/vulture-nethack | Vulture (NetHack) |
+
+# Only for cards that still run Pandory (kiwilaser has its own copies of these). Lines starting with "once" name files of the package before that are
+# only written when they are missing: the ES zip has launchers of other packages in it.
+[pandory]
+pandory-es | es-pandorydx | es-pandory-*.zip | es/es | EmulationStation, the menu |
+once | roms_pandory/scripts/mame.sh | roms_pandory/scripts/cgenius_launcher.sh | roms_pandory/scripts/hypseus.sh | roms_pandory/scripts/ob6297.sh | roms_pandory/scripts/ob6391.sh | pandory/hypseus/
+pandory-retroarch | retroarch-pandorydx-builder | retroarch.zip | retroarch/retroarch | RetroArch |
+pandory-mame | mame | mame.zip | mame/mame | MAME 2010 | MAME 0.139 games in roms/mame2010
+pandory-geolith | geolith-pandorydx | geolith.zip | geolith/geolith | Geolith (Neo Geo) | Neo Geo games as .neo files, see pandory/geolith/README.txt
+pandory-nestopia | nestopia-pandorydx | nestopia.zip | nestopia/nestopia | Nestopia (NES) | NES games in roms_fc
+pandory-snes9x | snes9x | snes9x.zip | snes9x/snes9x | Snes9x (SNES) | SNES games in roms_sfc
+pandory-genesis | Genesis-Plus-GX | genesis.zip | genesis/genesis_plus_gx | Genesis Plus GX (Mega Drive) | Mega Drive games in roms_md
+pandory-vice | vice-3.10-pandorydx | vice_c64.zip | vice/x64sc | VICE (C64) | C64 games, see pandory/vice/README.txt

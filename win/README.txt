@@ -21,7 +21,8 @@ Recomps are built from your own games. For Killer Instinct 1 and 2 add the folde
 and/or kinst2.zip + kinst2.chd. On the box they are in the Ports list; the first 15 seconds of a start are slow.
 New recomps and newer versions are fetched by the installer itself: start it again and choose "Add or update recomps".
 
-To update a finished card, choose "Update a kiwilaser card, add ports". It shows what is newer than on the card (menu, RetroArch, MAME 2010, other
+To update a finished card, choose "Update a card, add ports". It also works for a card that still runs Pandory: then only the folders
+pandory and roms_pandory are changed, and it asks first. It shows what is newer than on the card (menu, RetroArch, MAME 2010, other
 emulators, ports) and what can be added. Your games, saves and settings stay, and the version before is kept on the card, so you can go back.
 Recomps and "build the newest" use WSL, the part of Windows that runs Linux programs. The installer
 turns it on when you choose them; Windows may have to restart once. To take the small Linux away

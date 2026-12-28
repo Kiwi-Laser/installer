@@ -5,7 +5,7 @@
                        install.py --add-cps2 CARD --roms FOLDER       builds CPS-1/CPS-2 recomps from your games and adds them
                        install.py --update-ra CARD                    builds what is newer than on the card (--cores ...: only these emulators)
                        install.py --ra-back CARD                      back to the versions before the last update
-                       install.py --update CARD                       newer versions of the menu, RetroArch, MAME ... and ports; adds ports
+                       install.py --update CARD                       newer versions of the menu, RetroArch, MAME ... and ports; adds ports (kiwilaser or Pandory card)
                        install.py --earlier CARD --ports ID           puts the version before the last update back
                        install.py --repair CARD                       puts the kiwilaser files back into roms/"""
 import argparse, os, pathlib, sys, time
@@ -236,9 +236,13 @@ def main():
             try: return packs.choose(answer('  Which ones? (numbers like 1 3-5, all, Enter for none) '), [(e['id'], '') for e in l])
             except ValueError as e: print(f'  "{e}" is not one of the numbers.')
     def update(card):
-        if not os.path.isfile(os.path.join(card, BIOS, 'md5.txt')): raise cards.CardError('This is not a kiwilaser card made by the installer (no kiwilaser_bios/md5.txt).')
-        crt = a.crt_files if crt_card(card) else None; print('Looking for newer versions ...'); have = updates.offers(updates_file(), plan(a.base, None, crt), crt, a.kit, print); st = updates.look(card, have)
-        new = [i for i, (s, _) in st.items() if s == 'update']; n = packs.outdated(card)
+        kind = updates.card_kind(card)
+        if not kind: raise cards.CardError('This is neither a kiwilaser card nor a card with Pandory on it (no kiwilaser_bios/md5.txt, no pandory and roms_pandory folders).')
+        if kind == 'pandory':
+            print("This card runs Pandory. Only its folders pandory and roms_pandory are changed, never the box's own files in roms.\nThe versions before are kept in pandory/kiwilaser-installer.")
+            if not a.yes and not yes('  Go on?'): return
+        crt = a.crt_files if crt_card(card) else None; print('Looking for newer versions ...'); have = updates.offers(updates_file(), plan(a.base, None, crt), crt, a.kit, print, kind); st = updates.look(card, have)
+        new = [i for i, (s, _) in st.items() if s == 'update']; n = packs.outdated(card) if kind == 'kiwilaser' else 0
         for i in new: print(f"  {have[i]['title']}: {updates.day(st[i][1])} on the card, {updates.day(have[i]['version'])} is out")
         if not new: print('  Everything on the card is up to date.')
         for i, (s, _) in st.items():
