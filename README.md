@@ -25,7 +25,7 @@ All of these are Linux boxes with the RK3128 chip whose SD card has `had.zip` an
 |---|---|---|
 | Pandora Saga DX 5000 | | **an earlier build runs on the real box** |
 | Pandora Saga DX 2 Plus | RK3128 V1.1 | firmware known, not tried on a box |
-| Pandora Saga DX 516 Vertical | | firmware known (from a card already patched by Pandory), not tried on a box |
+| Pandora Saga DX 516 Vertical | | firmware known, not tried on a box |
 | Pandora Box DX, first version (32 GB) | K6216, April 2020 | firmware known, not tried on a box. C64 emulator will not start: the box lacks a library |
 | Pandora Box DX 1.3 (32 GB) | K6389, January 2021 | firmware known, not tried on a box |
 | Pandora Box DX 1.3 / King of Air 2 (32 GB) | K6392, January 2021 | firmware known, not tried on a box |
