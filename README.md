@@ -73,24 +73,27 @@ All of these are Linux boxes with the RK3128 chip whose SD card has `had.zip` an
 
 | Box | Board / firmware date | State |
 |---|---|---|
-| Pandora Saga DX 5000 | | **an earlier build runs on the real box** |
+| Pandora Saga DX 5000 |  | **an earlier build runs on the real box** |
+| Pandora Saga DX Plus |  | firmware known, not tried on a box |
+| Pandora Saga DX Plus, second version |  | firmware known, not tried on a box (*) |
 | Pandora Saga DX 2 Plus | RK3128 V1.1 | firmware known, not tried on a box |
-| Pandora Saga DX 516 Vertical | | firmware known, not tried on a box |
-| Pandora Box DX, first version (32 GB) | K6216, April 2020 | firmware known, not tried on a box. C64 emulator will not start: the box lacks a library |
+| Pandora Saga DX 516 Vertical |  | firmware known, not tried on a box |
+| Pandora Saga DX Special JAMMA |  | firmware known, not tried on a box (*) |
+| Pandora Box DX, first version (32 GB), also called DX 1.1 | K6216, April 2020 | firmware known, not tried on a box. C64 emulator will not start: the box lacks a library |
+| Pandora Box DX 1.1 JAMMA |  | firmware known, not tried on a box (*) |
+| Pandora Box DX 1.2 |  | firmware known, not tried on a box |
 | Pandora Box DX 1.3 (32 GB) | K6389, January 2021 | firmware known, not tried on a box |
 | Pandora Box DX 1.3 / King of Air 2 (32 GB) | K6392, January 2021 | firmware known, not tried on a box |
 | Pandora Box DX 1.3 Console Edition ("mini", 32 GB) | April 2021 | firmware known, not tried on a box |
 | Pandora Box DX 1.4 JAMMA (32 GB) | K6392, July 2021 | firmware known, not tried on a box |
+| Pandora Box DX 1.4 JAMMA, two more versions |  | firmware known, not tried on a box (*) |
+| Pandora Box DX 1.4, another version |  | firmware known, not tried on a box (*) |
+| Pandora Box EX |  | firmware known, not tried on a box |
 | Pandora Box CX 2800 | K6327, July 2020 | firmware known, not tried on a box |
-| Pandora Saga DX Plus, second version | | firmware known, not tried on a box (*) |
-| Pandora Saga DX Special JAMMA, Pandora Box DX 1.4 JAMMA (another version) | | firmware known, not tried on a box (*) |
-| Pandora Box DX 1.4 JAMMA (a third version) | | firmware known, not tried on a box (*) |
-| Pandora Box DX 1.4 (another version) | | firmware known, not tried on a box (*) |
-| Pandora Box DX 1.1 JAMMA | | firmware known, not tried on a box (*) |
-| Pandora Box CX 1.2 | | firmware known, not tried on a box (*) |
+| Pandora Box CX 1.2 |  | firmware known, not tried on a box (*) |
 
-(*) New in installer version 2026-12-30; with pre-alpha 2, click "Update this installer" first. Named as Pandory names them; board numbers are not known. Whether the C64 emulator starts there is not
-known either. If you have one of these boxes, please tell us how it went.
+(*) New since installer version 2026-12-30. If you downloaded pre-alpha 2 before 29 December, 21:00 (New Zealand time), click "Update this installer" on its first page (Windows) or download it again (Linux).
+Boxes without a board number are named as Pandory names them. Whether the C64 emulator starts on the ones marked (*) is not known. If you have one of these boxes, please tell us how it went.
 
 "Firmware known" means: the installer recognises the files on that box's card and can make a kiwilaser card from them; this was checked on a PC only.
 The same box can be sold with other firmware. The installer checks your card first: if it does not know the files, it writes nothing and shows a few
