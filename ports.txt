@@ -31,6 +31,7 @@ openjazz | openjazz | openjazz.zip | openjazz/OpenJazz | OpenJazz (Jazz Jackrabb
 opentyrian | opentyrian | opentyrian.zip | opentyrian/opentyrian | OpenTyrian |  | The shoot-em-up Tyrian, free game files included | pandorydx-20261222
 sdlpop | SDLPoP | sdlpop.zip | sdlpop/prince | Prince of Persia (SDLPoP) |  | The first Prince of Persia, ready to play | pandorydx-20261215-4
 spaghettikart | SpaghettiKart | spaghettikart.zip | spaghettikart/Spaghettify | SpaghettiKart (Mario Kart 64) | mk64.o2r in pandory/spaghettikart: SpaghettiKart 1.0.0 on a PC makes it from your own US ROM, see README.txt there | Native port of the Nintendo 64 game, full speed with one and two players | pandorydx-20261229
+ssb64 | miyoo64 | ssb64.zip | ssb64/SmashBros | Super Smash Bros. (Nintendo 64) | your own US ROM as rom.z64 (not zipped) in pandory/ssb64, see README.txt there | Native port of the Nintendo 64 game, full speed, for one and two players | pandorydx-20261230
 vulture | vulture-pandorydx | vulture.zip | vulture/vulture-nethack | Vulture (NetHack) |  | NetHack with isometric graphics; needs a keyboard and a mouse | pandorydx-20261225
 
 # Only for cards that still run Pandory (kiwilaser has its own copies of these). Lines starting with "once" name files of the package before that are
