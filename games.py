@@ -73,6 +73,10 @@ def scan(original, say=None, table=None):
             if bar: bar(n * 100 // len(mixed))
             elif say and len(mixed) > 1000 and n * 10 // len(mixed) > (n - 1) * 10 // len(mixed): say(f'  {n * 100 // len(mixed)}%')
     return {g: sorted(l) for g, l in out.items() if l}
+def left_behind(original):
+    """what a card patched by Pandory has besides its games; '' for others"""
+    l = [d for d in sorted(os.listdir(original)) if d.lower() in ('pandory', 'roms_pandory') and os.path.isdir(os.path.join(original, d))]
+    return f"Not copied: {' and '.join(l)} (Pandory's ports with their own games, settings and saves). The Store adds the ports again; your own files for them can be copied over from the old card." if l else ''
 def previews(found, systems):
     want = {stem(r) for g in systems for r, _ in found.get(g, [])}; return [x for x in found.get(VIDEOS, []) if stem(x[0]) in want]
 def size(l): return sum(s for _, s in l)

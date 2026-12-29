@@ -43,4 +43,10 @@ with tempfile.TemporaryDirectory(dir=C + '/build') as T:
         for n, s in (('game/pandory/game/Game', 'b'), ('game/roms_pandory/scripts/game.sh', '#!/bin/sh\n'), ('game/../../evil', 'x'), ('game/roms/had.zip', 'x')): a.writestr(n, s)
     shutil.copy(z, web + '/files/port-1.zip'); publish({'packs': [entry(web, 'game', 'port-1.zip', type='port', version=1, title='A Port')]}); packs.CACHE = T + '/cache3'; os.remove(home + '/index.json'); h, notes, got = add()
     assert got == ['game'] and os.path.isfile(card + '/pandory/game/Game') and os.path.isfile(card + '/roms_pandory/scripts/game.sh') and not os.path.exists(card + '/roms/had.zip') and not os.path.exists(T + '/evil'); ok('a ready port is added as published, nothing outside pandory/ and roms_pandory/')
+os.environ['KIWILASER_CATALOG'] = ''
+with tempfile.TemporaryDirectory() as T:
+    h, n, _ = packs.find(T, [T]); assert not h and 'missing from this installer' in n[0]; ok('an installer without its builders says so')
+    [os.makedirs(f'{T}/r/{x}') for x in ('a/b/c/d/e', 'z')]; z = lambda p, *n: [zipfile.ZipFile(f'{T}/r/{p}', 'w').writestr(x, 'x') for x in n]; z('one.zip', 'rom.1'); z('big.zip', 'ffight.zip'); z('had.zip', 'x'); open(T + '/r/z/sf2.7z', 'w').close(); open(T + '/r/bad.zip', 'w').write('no')
+    t = '\n'.join(packs.seen([T + '/r', T + '/gone'])); assert all(w in t for w in ('3 zip files were looked at', 'big.zip has packed files inside: unpack it first', 'sf2.7z cannot be looked into', 'bad.zip could not be read', 'Folders deeper inside', 'gone cannot be opened')) and 'had.zip' not in t, t; ok('a search without a result always says what was there')
+    e = {'version': 5, 'games': 3}; assert packs.since(e) == 3 and packs.since({'version': 5}) == 5; packs.P.clear(); packs.P['k'] = e | {'type': 'builder', 'title': 'K', 'id': 'k'}; packs.on_card = lambda c: {'g': {'pack': 'k', 'version': 3}, 'h': {'pack': 'k', 'version': 2}}; assert packs.builders('x') == [(packs.P['k'], 1)] and packs.outdated('x') == 1; ok('a better search alone does not offer every game again')
 print('packs ALL OK')

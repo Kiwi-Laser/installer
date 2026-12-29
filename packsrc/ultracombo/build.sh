@@ -4,11 +4,8 @@
 set -u
 K=$(cd "$(dirname "$0")" && pwd); ROMS=$(cd "$1" && pwd) || exit 1; OUT=$2
 ln -s "$TOOLS/linaro-1/sdk" "$K/sdk"; mkdir "$K/roms"
-# real files under their own names: the builder looks for kinst.chd and kinst2.chd and does not follow links
-find -L "$ROMS" -maxdepth 4 -type f \( -iname '*kinst*.chd' -o -iname '*.zip' \) -print0 | while IFS= read -r -d '' F; do
-    N=$(basename "$F"); N=${N#[0-9][0-9][0-9][0-9]-}
-    case "$N" in *.[cC][hH][dD]) cp -L "$F" "$K/roms/$N" ;; *) ! unzip -Z1 "$F" 2>/dev/null | grep -qxE 'ki-l15d\.u98|ki2-l14\.u98' || cp -L "$F" "$K/roms/$N" ;; esac
-done
+# the builder looks for kinst.zip + kinst.chd and kinst2.zip + kinst2.chd; the user's files may have other names or be unpacked
+python3 -B "$K/find/find.py" "$ROMS" "$K/roms" "$3" || exit 1
 bash "$K/source/ports/pandory/builder/build-games.sh" "$K" "$K/roms"; R=$?
 [ ! -d "$K/output" ] || cp -r "$K/output/." "$OUT/" || R=1
 exit $R

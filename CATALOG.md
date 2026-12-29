@@ -1,4 +1,9 @@
-# Packs, packages and the online catalogue
+# The store: packs, packages and the online catalogue
+
+**Stable only.** Releases under Poligraf are testing versions. The store has the versions that are considered stable: `ports.txt` names one release for each port, and nothing in the
+store changes until that line changes. `store.sh` without options only shows what would change and which newer testing versions are not in the store;
+`store.sh --stable openjazz` puts openjazz's newest release into the store, `--stable openjazz=pandorydx-20261222-3` that one. It asks before it publishes.
+The store has its own copy of every zip, as a release of `Kiwi-Laser/catalog` named `<id>-<version>`: `store.sh` uploads the files first and the list after them. A published file never changes; a new version is a new release.
 
 The installer knows no recomp by name. It reads **packs** (recipes that build a game from the user's files) and **packages** (finished ports and parts): the ones it came with, and the ones listed in
 [Kiwi-Laser/catalog](https://github.com/Kiwi-Laser/catalog). A pack with a higher version replaces the older one, so new games and
@@ -10,9 +15,9 @@ SHA-256 is in that signed list.
 ## Update a pack, or add one
 
 1. Change the pack. The scripts of the built-in ones are in `packsrc/`; `make-packs.sh` puts them together.
-2. Give it a higher version (a date, like 20270115): `CPS2_VERSION=20270115 bash make-packs.sh`. `KI_VERSION` is the one for UltraCombo.
-3. `python3 publish-catalog.py /path/to/catalog` (a clone of the catalogue). It copies the packs, writes the list and signs it.
-4. In the catalogue: `git add -A && git commit && git push`. Installers see it within about 5 minutes.
+2. Give it a higher version (a date, like 20270115): `CPS2_VERSION=20270115 bash make-packs.sh`. `KI_VERSION` is the one for UltraCombo. Did the built games themselves change?
+   Then `CPS2_GAMES=20270115` too: only then the installer offers to build the games on a card again.
+3. `bash store.sh`: copies the packs, writes and signs the list and the store's page, shows the changes, asks, and publishes. Installers see it within about 5 minutes.
 
 A new builder pack also needs an entry in `make-packs.sh`.
 
@@ -20,7 +25,7 @@ A new builder pack also needs an entry in `make-packs.sh`.
 
 | File | What it does |
 |---|---|
-| `find/find.py` | `find(folders)` returns `(games, notes)`: what can be made from the user's files. Standard Python only; it also runs on Windows. Only `find/` is unpacked for this. |
+| `find/find.py` | `find(folders)` returns `(games, notes)`: what can be made from the user's files, and in `notes` why something nearly usable is not (what is missing, in which file). Recognise files by checksum, not by name, and look into zips. Standard Python only; it also runs on Windows. Only `find/` is unpacked for this. |
 | `build.sh ROMS OUT ID,ID` | makes `OUT/pandory/...` and `OUT/roms_pandory/scripts/...`. Runs in Linux (on Windows: in the installer's own Ubuntu, as root). `$TOOLS/<tool>/` holds the compilers it asked for. |
 
 Each game is `{'id', 'title', 'files': [paths], 'room': bytes on the card, 'script': launcher name without .sh, 'result': a file below pandory/ that proves it was built}`.
@@ -34,8 +39,8 @@ tool the installer does not have tells the user to get a newer installer.
 A package is finished: nothing is built on the user's PC. The same package goes on a new card and updates an old one. They are the `packages` of
 `index.json`.
 
-- **A port** is a published release zip (`pandory/` and `roms_pandory/`). `ports.txt` has one line for each. `publish-catalog.py` looks up the newest full
-  release, so after a release only steps 3 and 4 above are needed. Prereleases are left out, but older cards that have one are recognised.
+- **A port** is a release zip (`pandory/` and `roms_pandory/`). `ports.txt` has one line for each, with the
+  release that is in the store. Cards with any other release, also a newer testing one, are recognised, and a newer one is never replaced by the store's.
 - **A part** is something of kiwilaser itself: the menu, RetroArch, MAME 2010 and the other emulators (`PARTS` in `updates.py`). `make-parts.py` compares
   `dist/installer-base` with `parts.json` and gives a part a new version when its files changed. `publish-catalog.py` then uploads every part that is newer
   than in the last released installer (`RELEASED`). After a new installer release, raise `RELEASED` and `INSTALLER` there.

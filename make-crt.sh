@@ -3,7 +3,7 @@
 # CRT versions. Made from the released packages (same names and folders as the base card) and kiwi/bin/{mame_crt,retroarch_crt}. After make-base.sh.
 set -e
 C=/opt/pandorydx/ports/cfw; P=/opt/pandorydx/ports; O=$C/dist/installer-crt; B=$C/dist/installer-base; T=$C/build/crt-tmp
-rm -rf "$O" "$T"; mkdir -p "$T"; unzip -q "$P/mame0139-crt/dist/mame_crt.zip" -d "$T"; unzip -q "$P/retroarch/dist/retroarch-crt-20261228-2/retroarch-crt.zip" -d "$T" -x '*/userdata/*'
+rm -rf "$O" "$T"; mkdir -p "$T"; unzip -q "$P/mame0139-crt/dist/mame_crt.zip" -d "$T"; unzip -q "$P/retroarch/dist/retroarch-crt-20261229/retroarch-crt.zip" -d "$T" -x '*/userdata/*'
 python3 "$C/kiwi/rename.py" "$T/mame_crt" "$T/retroarch"
 mkdir -p "$O"/kiwilaser/{mame,retroarch} "$O/roms_kiwilaser/scripts"; M="$T/mame_crt/kiwilaser/mame_crt"; R="$T/retroarch/kiwilaser/retroarch"
 echo crt > "$O/kiwilaser/screen.txt"      # the card remembers it: launch.sh and the RetroArch update look here

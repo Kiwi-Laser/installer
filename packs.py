@@ -117,16 +117,45 @@ def on_card(card):
     except (OSError, ValueError, AttributeError): return {}
 def outdated(card):
     """how many recomps on the card have a newer pack (they are built again from the user's files)"""
-    return sum(v.get('pack') in P and P[v['pack']]['version'] > v.get('version', 0) for v in on_card(card).values())
+    return sum(v.get('pack') in P and since(P[v['pack']]) > v.get('version', 0) for v in on_card(card).values())
+def seen(folders, said=()):
+    """what lies in folders in which no game was found: there must always be something to go by, whatever the pack's own search says"""
+    out, zips, packed, deep, nested = [], 0, [], False, []
+    for f in folders:
+        if not os.path.isdir(f): out.append(f'{f} cannot be opened (any more).'); continue
+        for d, dirs, names in os.walk(f, onerror=lambda x: out.append(f'{x.filename} could not be opened.')):
+            if os.path.relpath(d, f).count(os.sep) >= 3: deep = deep or bool(dirs); dirs[:] = []
+            for n in names:
+                if not n.lower().endswith('.zip') or n.lower() in games.PACKS: continue
+                zips += 1
+                if zips > 500 or any(n in s for s in said): continue      # (thousands of zips on a slow card)
+                try:
+                    with zipfile.ZipFile(os.path.join(d, n)) as z:
+                        if any(x.lower().endswith(('.zip', '.7z', '.rar', '.chd')) for x in z.namelist()): nested.append(n)
+                except (OSError, zipfile.BadZipFile): out.append(f'{n} could not be read (a damaged download?).')
+            packed += [n for n in names if n.lower().endswith(('.7z', '.rar')) and not any(n in s for s in said)]
+    out.append(f'{zips} zip file{"s were" if zips != 1 else " was"} looked at.' if zips else 'There are no zip files in it.')
+    if nested: out.append(f"{', '.join(nested[:3])}{f' and {len(nested) - 3} more' if nested[3:] else ''} {'have' if nested[1:] else 'has'} packed files inside: unpack {'them' if nested[1:] else 'it'} first.")
+    if packed: out.append(f"{', '.join(packed[:3])}{f' and {len(packed) - 3} more' if packed[3:] else ''} cannot be looked into: unpack {'them' if packed[1:] else 'it'} first.")
+    if deep: out.append('Folders deeper inside were not searched: choose the folder the games are in.')
+    return out[:8]
+def since(e):
+    """games built by this version of the pack or a later one are the same: a pack can get a better search without every game being built again"""
+    return min(e['version'], e.get('games', e['version']))
+def builders(card):
+    """[(recomp pack, how many of its games on the card have a newer version)]"""
+    have = on_card(card).values(); return sorted(((e, sum(v.get('pack') == k and since(e) > v.get('version', 0) for v in have)) for k, e in P.items() if e['type'] == 'builder'), key=lambda x: x[0]['title'].lower())
 def status(card):
     """{game id: 'update' | 'on the card'} for the games of the last find()"""
-    have = on_card(card); return {i: 'update' if P[g['pack']]['version'] > have[i].get('version', 0) else 'on the card' for i, g in G.items() if i in have}
+    have = on_card(card); return {i: 'update' if since(P[g['pack']]) > have[i].get('version', 0) else 'on the card' for i, g in G.items() if i in have}
 
 # ---- finding, building, copying
-def find(home, folders, say=None):
-    """([(id, title)] of what can be made or added, [notes], {id: the files it is made from})"""
+def find(home, folders, say=None, only=None):
+    """([(id, title)] of what can be made or added, [notes], {id: the files it is made from}); only: the packs to look with"""
     scan(home, say); G.clear(); notes.clear(); files = {}
+    if not any(e['type'] == 'builder' and (only is None or k in only) for k, e in P.items()): notes.append(f'The programs that build recomps are missing from this installer ({os.path.join(home, "index.json")}). Please unpack the whole download again.')
     for k, e in P.items():
+        if only is not None and k not in only: continue
         if e['type'] == 'port': G[k] = {'title': e['title'], 'pack': k, 'room': 3 * e['size']}; files[k] = []; continue
         try:
             found, n = finder(e, say or print)(folders)
@@ -171,8 +200,17 @@ def merge(src, dst):
     for d, _, fs in os.walk(src):
         o = os.path.join(dst, os.path.relpath(d, src)); os.makedirs(o, exist_ok=True)
         for f in fs: os.replace(os.path.join(d, f), os.path.join(o, f))
+TOOLS = ('gcc', 'g++', 'make', 'cmake', 'ninja', 'pkg-config', 'python3', 'unzip')
+GET = (('pacman', 'sudo pacman -S --needed base-devel cmake ninja python sdl2-compat zlib unzip ccache'), ('apt-get', 'sudo apt install build-essential cmake ninja-build pkg-config python3 libsdl2-dev zlib1g-dev unzip ccache'),
+       ('dnf', 'sudo dnf install gcc-c++ make cmake ninja-build pkgconf python3 SDL2-devel zlib-devel unzip ccache'), ('zypper', 'sudo zypper install gcc-c++ make cmake ninja pkg-config python3 SDL2-devel zlib-devel unzip ccache'))
+def check_tools():
+    """the programs the builders need on your own Linux (on Windows the installer's small Linux has them)"""
+    miss = [t for t in TOOLS if not shutil.which(t)]
+    if 'pkg-config' not in miss: miss += [n for l, n in (('sdl2', 'the SDL2 development files'), ('zlib', 'the zlib development files')) if subprocess.run(['pkg-config', '--exists', l]).returncode]
+    if miss: raise BuildError('To build recomps these are needed and not installed: ' + ', '.join(miss) + ''.join(f'\nInstall them with:  {c}' for p, c in GET if shutil.which(p)))
 def build(home, roms, ids, out, run=subprocess.run, say=print):
     """builds into out/, each pack on its own; returns the ids that were really made"""
+    if not cards.WIN and any(P[G[i]['pack']]['type'] == 'builder' for i in ids): check_tools()
     if cards.WIN and run is subprocess.run: import wsl; run = wsl.runner(say)
     for d in ('pandory', 'roms_pandory', 'kiwilaser', 'roms_kiwilaser', 'logs', 'p'): shutil.rmtree(os.path.join(out, d), ignore_errors=True)
     os.makedirs(out, exist_ok=True); done = []

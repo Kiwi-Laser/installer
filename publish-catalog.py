@@ -1,29 +1,36 @@
 #!/usr/bin/env python3
-"""publish-catalog.py FOLDER [PACK=VERSION ...]: writes the online catalogue into FOLDER (a clone of github.com/Kiwi-Laser/catalog) and signs it with your key:
+"""publish-catalog.py FOLDER [--stable ID[=RELEASE] ...] [PACK=VERSION ...]: writes the store into FOLDER (a clone of github.com/Kiwi-Laser/catalog): the
+signed list for the installer and README.md, the page people see.
   packs      the recomp builders of dist/installer-packs (PACK=VERSION: under another, higher version number)
-  packages   the ready ports of ports.txt (the newest full release of each, by its address on GitHub) and the parts of the card that are newer than in
-             the last released installer (RELEASED below; make-parts.py gives the versions)
-It only writes files: you commit and push. The compilers ("tools") are not listed: they come with the installer."""
+  packages   the ready ports of ports.txt, each in the release named there: releases under Poligraf are testing versions, the store has only the stable ones.
+             --stable openjazz puts its newest release into the store, --stable openjazz=pandorydx-20261222-3 this one (written into ports.txt).
+             The store has its own copy of every zip: a release of the store's repository, named <id>-<version>. Which ones are still to be made is
+             written to build/store-releases/ (list.txt and the text of each); store.sh makes them.
+             And the parts of the card that are newer than in the last released installer (RELEASED below; make-parts.py gives the versions)
+It only writes files: store.sh shows what is new, asks, and publishes. The compilers ("tools") are not listed: they come with the installer."""
 import concurrent.futures as cf, fnmatch, hashlib, json, os, re, shutil, subprocess, sys, zipfile
-C = '/opt/pandorydx/ports/cfw'; S = C + '/dist/installer-packs'; KEY = os.path.expanduser('~/.config/kiwilaser/catalog-key.pem'); DL = C + '/build/ports-dl'
-RELEASED = 2026122902      # the newest part in the first installer that reads "packages" (pre-alpha 2), later: in the installer that people can download
-INSTALLER = 20261228       # its number (packs.VERSION in it): installers with a lower one say that a newer one is out
+C = '/opt/pandorydx/ports/cfw'; S = C + '/dist/installer-packs'; KEY = os.path.expanduser('~/.config/kiwilaser/catalog-key.pem'); DL = C + '/build/ports-dl'; NEWREL = os.environ.get('KIWILASER_NEWREL') or C + '/build/store-releases'
+STORE = 'Kiwi-Laser/catalog'
+RELEASED = 2026122903      # the newest part in the first installer that reads "packages" (pre-alpha 2), later: in the installer that people can download
+INSTALLER = 20261229       # its number (packs.VERSION in it): installers with a lower one say that a newer one is out
 HOME = 20261229            # the oldest installer whose files the current programs can work with: raise it when they need something new in base/, packs/ ...
 NEWS = ''                  # one line about the new programs, shown in the window
 APP = 'cards wincards fat32 changes firmware games cores packs erase raupdate updates selfupdate install wsl gui'.split()
 sys.dont_write_bytecode = True; sys.path.insert(0, C + '/installer'); import packs, install as I, updates as U
 if len(sys.argv) < 2: sys.exit(__doc__)
-as_ = {k: int(v) for k, v in (x.split('=') for x in sys.argv[2:])}; D = sys.argv[1]; os.makedirs(D + '/files', exist_ok=True); os.makedirs(DL, exist_ok=True); keep = set()
+args = sys.argv[2:]; stable = {}
+while '--stable' in args: n = args.index('--stable'); k, _, v = args[n + 1].partition('='); stable[k] = v; del args[n:n + 2]
+as_ = {k: int(v) for k, v in (x.split('=') for x in args)}; D = sys.argv[1]; os.makedirs(D + '/files', exist_ok=True); os.makedirs(DL, exist_ok=True); keep = set()
 def file(path, n):
     size = os.path.getsize(path)
     if size > 95 * 10**6: sys.exit(f'{n} is {size // 10**6} MB: too large for the repository')
     shutil.copyfile(path, f'{D}/files/{n}'); keep.add(n); return {'url': 'files/' + n, 'sha256': U.sha(path), 'size': size}
 def pack(p):
-    n = p['url'].split('/')[-1]; v = as_.get(p['id'], p['version']); return {k: p[k] for k in ('id', 'type', 'title', 'tools')} | {'version': v} | file(f"{S}/{p['url']}", n.replace(str(p['version']), str(v)))
+    n = p['url'].split('/')[-1]; v = as_.get(p['id'], p['version']); return {k: p[k] for k in ('id', 'type', 'title', 'tools', 'games', 'needs', 'about', 'source') if k in p} | {'version': v} | file(f"{S}/{p['url']}", n.replace(str(p['version']), str(v)))
 # ---- ports
 def when(tag, published):
     m = re.search(r'(20\d{6})(?:-(\d+))?$', tag); return int(m[1]) * 100 + int(m[2] or 1) if m else int(published[:10].replace('-', '')) * 100 + 1
-def releases(repo): return json.loads(subprocess.run(['gh', 'api', f'repos/Poligraf/{repo}/releases?per_page=50'], capture_output=True, text=True, check=True).stdout)
+def releases(repo): return json.loads('[' + subprocess.run(['gh', 'api', '--paginate', f"repos/{repo if '/' in repo else 'Poligraf/' + repo}/releases?per_page=100", '--jq', '.[]'], capture_output=True, text=True, check=True).stdout.strip().replace('}\n{', '},{') + ']')
 def fetch(repo, r, a):
     q = f"{DL}/{repo}~{r['tag_name']}~{a['name']}"
     if not os.path.isfile(q): subprocess.run(['curl', '-sfL', '-o', q + '.part', a['browser_download_url']], check=True); os.replace(q + '.part', q)
@@ -37,31 +44,50 @@ def inside(q):
             p = i.filename.split('/'); f = '/'.join(p if p[0] in U.TOPS['port'] else p[1:])
             if not i.is_dir() and packs.right_place(f, U.TOPS['port']): l[f] = i
         return l, {f: hashlib.sha256(z.read(i)).hexdigest() for f, i in l.items() if U.is_setting(f) or z.open(i).read(4) == b'\x7fELF'}
-def asset(r, name): return next((a for a in r['assets'] if fnmatch.fnmatch(a['name'], name) and not re.search(r'-(boot|crt|cleancard)\.zip$', a['name'])), None)
-def port(job):
-    line, for_, once = job; i, repo, name, main, title, needs = (x.strip() for x in line.split('|')); main = 'pandory/' + main; known, settings, best = {}, {}, None
+def asset(r, name): return next((a for a in r['assets'] if a['name'] == name or fnmatch.fnmatch(a['name'], name) and not re.search(r'-(boot|crt|cleancard)\.zip$', a['name'])), None)
+def port(e):
+    """the entry of the store for a line of ports.txt, or None when no release of it is called stable yet; e['testing'] = a newer release that is not in the store"""
+    i, repo, name, title, needs, once = (e[k] for k in ('id', 'repo', 'zip', 'title', 'needs', 'once')); main = 'pandory/' + e['main']; known, settings, l = {}, {}, []
     for r in releases(repo) + [x for x in OLD if asset(x, name)]:
         a = asset(r, name)
         if r['draft'] or not a: continue
-        q = fetch(repo, r, a); l, h = inside(q); v = when(r['tag_name'], r['published_at'])
+        q = fetch(repo, r, a); have, h = inside(q); v = when(r['tag_name'], r['published_at'])
         if main not in h: continue      # an older package with other folders
         known[h[main]] = min(v, known.get(h[main], v))
         for f in h:
             if U.is_setting(f) and f not in once and h[f] not in settings.setdefault(f, []): settings[f].append(h[f])
-        if not r['prerelease'] and r not in OLD and (not best or v > best['version']):
-            names = sorted(l); best = {'id': i, 'kind': 'port', 'title': title, 'needs': needs, 'version': v, 'main': main, 'main_sha': h[main], 'room': sum((x.file_size + 65535) // 32768 * 32768 for x in l.values()), 'url': a['browser_download_url'], 'sha256': U.sha(q), 'size': os.path.getsize(q)}
-    if not best: sys.exit(f'{i}: no full release with {name} and {main} in it')
-    if for_: best |= {'for': for_}
-    if once: best |= {'once': [f for f in names if any(f.startswith(o) if o.endswith('/') else f == o for o in once)]}
-    return best | {'known': known, 'settings': settings}
-OLD = [r for r in releases('pandorydx-binaries')]
-lines, for_ = [], ''
-for l in open(C + '/installer/ports.txt', encoding='utf-8'):
+        if r not in OLD: l.append((v, r, a, q, have, h))
+    l.sort(key=lambda x: x[0])
+    if i in stable: e['tag'] = stable[i] or (l[-1][1]['tag_name'] if l else '')
+    pick = next((x for x in l if x[1]['tag_name'] == e['tag']), None)
+    if e['tag'] and not pick: sys.exit(f"{i}: no release {e['tag']} with {name} and {main} in it (github.com/Poligraf/{repo}/releases)")
+    e['testing'] = l[-1][1]['tag_name'] if l and (not pick or l[-1][0] > pick[0]) else ''
+    if not pick: return None
+    v, r, a, q, have, h = pick; names = sorted(have); e['day'] = U.day(v); e['file'] = q; e['rel'] = f'{i}-{v}'; e['name'] = a['name']; e['names'] = names
+    out = {'id': i, 'kind': 'port', 'title': title, 'needs': needs, 'section': e['section'], 'version': v, 'main': main, 'main_sha': h[main], 'room': sum((x.file_size + 65535) // 32768 * 32768 for x in have.values()), 'url': f"https://github.com/{STORE}/releases/download/{e['rel']}/{a['name']}", 'sha256': U.sha(q), 'size': os.path.getsize(q)}
+    if e['for']: out |= {'for': e['for']}
+    if once: out |= {'once': [f for f in names if any(f.startswith(o) if o.endswith('/') else f == o for o in once)]}
+    return out | {'known': known, 'settings': settings}
+OLD = [r for r in releases('pandorydx-binaries')]; LIST = os.environ.get('KIWILASER_PORTS') or C + '/installer/ports.txt'; PANDORY = 'For cards that run Pandory: menu, RetroArch, emulators'
+lines, group = [], ''
+with open(LIST, encoding='utf-8') as f: text = f.read()
+for l in text.splitlines():
     if not l.strip() or l[0] == '#': continue
-    if l[0] == '[': for_ = l.strip()[1:-1]
-    elif l.split('|')[0].strip() == 'once': lines[-1][2].extend(x.strip() for x in l.split('|')[1:])
-    else: lines.append((l, for_, []))
-with cf.ThreadPoolExecutor(8) as x: packages = list(x.map(port, lines))
+    if l[0] == '[': group = l.strip()[1:-1]; continue
+    x = [c.strip() for c in l.split('|')]
+    if x[0] == 'once': lines[-1]['once'].extend(x[1:]); continue
+    lines.append(dict(zip(('id', 'repo', 'zip', 'main', 'title', 'needs', 'about', 'tag'), x, strict=True)) | {'once': [], 'for': 'pandory' if group == 'pandory' else '', 'section': PANDORY if group == 'pandory' else group})
+if set(stable) - {e['id'] for e in lines}: sys.exit('not in ports.txt: ' + ', '.join(set(stable) - {e['id'] for e in lines}))
+with cf.ThreadPoolExecutor(8) as x: packages = [p for p in x.map(port, lines) if p]
+# the normal and the CRT version of one program: one can take the place of the other (updates.look, put)
+for a in packages:
+    b = next((b for b in packages if b is not a and b['main'] == a['main']), None)
+    if b: a['instead'] = b['id']; e, o = (next(l for l in lines if l['id'] == x['id']) for x in (a, b)); a['drop'] = sorted(set(o['names']) - set(e['names']))
+for a, b in [(a, next(b for b in packages if b['id'] == a['instead'])) for a in packages if 'instead' in a and a['id'] < a['instead']]: both = {f: sorted({*a['settings'].get(f, []), *b['settings'].get(f, [])}) for f in {*a['settings'], *b['settings']}}; a['settings'] = b['settings'] = both
+if stable:      # remember them
+    tags = {e['id']: e['tag'] for e in lines if e['id'] in stable}
+    text = '\n'.join(' | '.join([*(c.strip() for c in l.split('|')[:-1]), tags[l.split('|')[0].strip()]]) if l.split('|')[0].strip() in tags else l for l in text.split('\n'))
+    with open(LIST, 'w', encoding='utf-8') as f: f.write(text)
 # ---- parts of the card
 def part(i, kind, e):
     crt = kind == 'crt'; n = f"{i}{'-crt' if crt else ''}-{e['version']}.zip"; q = f'{C}/build/{n}'
@@ -83,6 +109,9 @@ if packs.VERSION > max(INSTALLER, HOME):      # programs newer than in every rel
             with open(f'{C}/installer/{f}', 'rb') as h: z.writestr(zipfile.ZipInfo(f, (2026, 1, 1, 0, 0, 0)), h.read(), zipfile.ZIP_DEFLATED)
     app = {'app': {'version': packs.VERSION, 'home': HOME, 'news': NEWS} | file(q, n)}; os.remove(q); print(f'  the installer itself: {packs.VERSION}')
 with open(S + '/index.json') as f: builders = [pack(p) for p in json.load(f)['packs']]
+before = {}
+if os.path.isfile(D + '/index.json'):
+    with open(D + '/index.json') as f: d = json.load(f); before = {(p['id'], p.get('for')): p['version'] for p in d['packs'] + d['packages']}
 for n in os.listdir(D + '/files'):
     if n not in keep: os.remove(f'{D}/files/{n}')
 with open(D + '/index.json', 'w', newline='\n') as f: json.dump({'format': 1} | app | {'installer': {'version': INSTALLER, 'url': 'https://github.com/Kiwi-Laser/installer/releases'}, 'packs': builders, 'packages': packages}, f, indent=1)
@@ -90,4 +119,28 @@ subprocess.run(['openssl', 'dgst', '-sha256', '-sign', KEY, '-out', D + '/index.
 assert packs.signed(open(D + '/index.json', 'rb').read(), open(D + '/index.sig', 'rb').read(), open(C + '/installer/catalog.pub').read().strip()), 'the key does not match catalog.pub'
 packs.WHERE[0] = packs.URL; [U.good(packs.located(p)) for p in packages]
 for p in builders + packages: print(f"  {p['id']:12} {p['version']}  {p['size'] / 10**6:6.1f} MB  {p['title']}" + (f"   (recognises {len(p['known'])} versions)" if 'known' in p else '') + ('   Pandory cards' if p.get('for') == 'pandory' else ''))
-print('signed. Now: git add -A, commit, push.')
+# ---- the page
+def cell(t): return t.replace('|', '\\|')
+def table(l): return '| Package | What it is | What you add | Version | Download | Source |\n|---|---|---|---|---|---|\n' + ''.join(f"| **{cell(e['title'])}** | {cell(e['about'])} | {cell(e['needs']) or 'nothing'} | {e['day']} | [{p['url'].split('/')[-1]}]({p['url']}) | [source](https://github.com/Poligraf/{e['repo']}/tree/{e['tag']}) |\n" for e in l for p in packages if p['id'] == e['id'] and p['kind'] == 'port')
+here = [e for e in lines if e['tag']]; groups = [g for g in dict.fromkeys(e['section'] for e in here) if g != PANDORY]; anchor = lambda g: re.sub(r'[^a-z0-9]+', '-', g.lower()).strip('-')
+recomps = '| Recomp | What it is | What you add | Version | Source |\n|---|---|---|---|---|\n' + ''.join(f"| **{cell(p['title'])}** | {cell(p.get('about', ''))} | {cell(p.get('needs', ''))} | {U.day(p['version'])} | {p.get('source', '')} |\n" for p in builders)
+with open(C + '/installer/store-page.md', encoding='utf-8') as f: page = f.read()
+page = page.replace('{jump}', ' · '.join(f'[{g}](#{anchor(g)})' for g in groups + ['Recomps', 'Pandory cards'])).replace('{ports}', '\n'.join(f'## {g}\n\n{table([e for e in here if e["section"] == g])}' for g in groups)).replace('{recomps}', recomps).replace('{pandory}', table([e for e in here if e['section'] == PANDORY]))
+with open(D + '/README.md', 'w', encoding='utf-8', newline='\n') as f: f.write(page)
+# ---- what is new
+after = {(p['id'], p.get('for')): p['version'] for p in builders + packages}; name = lambda k: k[0] + (f' ({k[1]})' if k[1] else '')
+news = [f'{name(k)}: {U.day(before[k]) + " -> " if k in before else "new, "}{U.day(v)}' for k, v in after.items() if before.get(k) != v] + [f'{name(k)}: taken out' for k in before if k not in after]
+# ---- the store's own releases that are not there yet
+have = {r['tag_name']: {a['name']: a.get('digest') for a in r['assets']} for r in releases(STORE) if not r['draft']}; shutil.rmtree(NEWREL, ignore_errors=True); os.makedirs(NEWREL); todo = []
+for e in lines:
+    p = next((p for p in packages if p['id'] == e['id'] and p['kind'] == 'port'), None)
+    if not p: continue
+    if e['name'] in have.get(e['rel'], {}):
+        if have[e['rel']][e['name']] not in (None, 'sha256:' + p['sha256']): sys.exit(f"{e['rel']} in the store has another {e['name']} than Poligraf's release {e['tag']}: a published file must not change")
+        continue
+    with open(f"{NEWREL}/{e['rel']}.md", 'w', encoding='utf-8') as f: f.write(f"{e['title']}: {e['about'][0].lower() + e['about'][1:] if e['about'][1:2].islower() else e['about']}.\n\n**You add:** {e['needs'] or 'nothing, it is complete'}\n\n**Install:** with the [Kiwilaser Installer](https://github.com/Kiwi-Laser/installer) (Store), or by hand: unpack the zip and copy its folders `pandory` and `roms_pandory` onto the top level of the card.{' For cards that run Pandory; a kiwilaser card has its own copy.' if e['for'] else ''}\n\nThe same file as the tested release [{e['tag']}](https://github.com/Poligraf/{e['repo']}/releases/tag/{e['tag']}); the source is there too.\n\nSHA-256: `{p['sha256']}`\n")
+    todo.append('\t'.join([e['rel'], f"{e['title']} {e['day']}", e['file'], e['name'], 'old' if e['rel'] in have else 'new']))
+with open(NEWREL + '/list.txt', 'w', encoding='utf-8') as f: f.write(''.join(t + '\n' for t in todo))
+print(f'\nReleases to make in the store: {len(todo)}' + ''.join('\n  ' + t.split('\t')[1] for t in todo))
+print('\nChanges in the store: ' + ('; '.join(news) or 'none')); t = [f"{e['id']} {e['testing']}" for e in lines if e.get('testing')]; print('Newer testing versions, NOT in the store: ' + (', '.join(t) or 'none'))
+print('Signed. store.sh publishes it.')

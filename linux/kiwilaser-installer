@@ -1,0 +1,11 @@
+#!/bin/sh
+# Kiwilaser Installer for Linux, in the terminal.   ./kiwilaser-installer          shows a menu
+#                                                   ./kiwilaser-installer --help   everything as options
+H=$(cd "$(dirname "$(readlink -f "$0")")" && pwd)
+stop() { echo "$*" >&2; exit 1; }
+[ "$(uname -m)" = x86_64 ] || stop "This installer runs on a 64-bit PC (x86_64); this is $(uname -m)."
+command -v python3 >/dev/null || stop "python3 is needed and not installed."
+python3 -c 'import sys; sys.exit(sys.version_info < (3, 12))' || stop "Python 3.12 or newer is needed (Ubuntu 24.04, Debian 13, Fedora 39, Arch/Manjaro or newer); this is $(python3 -V)."
+for T in lsblk udisksctl busctl; do command -v $T >/dev/null || stop "$T is needed and not installed (packages util-linux, udisks2, systemd)."; done
+[ "$(id -u)" != 0 ] || stop "Please start it as your normal user, not with sudo."
+exec python3 -E -s -B "$H/app/install.py" "$@"

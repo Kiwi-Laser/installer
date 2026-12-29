@@ -29,12 +29,22 @@ def show(cmd, say):
     except BaseException: stop(); p.kill(); raise
 def stop(): wsl('--terminate', NAME)
 def remove(): return wsl('--unregister', NAME)[0] == 0 if NAME in names() else True     # only ever our own one
+def plan():
+    """what setup() is going to do and what Windows will ask, in plain words, to show before anything happens; '' when all is there"""
+    if ready(): return ''
+    w = there(); new = NAME not in names()
+    return ('To build games on this PC, the installer needs Linux programs. Windows has a part of its own for that, made by Microsoft: WSL, "Windows Subsystem for Linux". This is done once:\n\n'
+            + ('' if w else '1. WSL is turned on. For this, Windows shows ONE window that asks if this app may make changes to your device. The app is "Windows Subsystem for Linux" (wsl.exe) from Microsoft. Click Yes. '
+               'If you click No, nothing is changed and no games are built; your card is not affected.\n    Windows may have to restart after that. Then start this installer again and choose the same games.\n\n')
+            + ('' if not new else f'{1 if w else 2}. A small Ubuntu Linux is downloaded from ubuntu.com (30 MB), only for this installer. No permission is needed.\n\n')
+            + f'{1 + (not w) + new}. The building tools are installed inside it (about 1 GB from the internet, some minutes). No permission is needed.\n\n'
+            'The small Linux only builds the games. It starts nothing by itself, and you can remove it at any time: type  wsl --unregister ' + NAME + '  in a command window.\n\nGo on?')
 def setup(say=print):
     if ready(): return
     if not there():
-        say('Turning on WSL, the part of Windows that runs Linux programs. Windows asks for permission ...')
+        say('Turning on WSL (Windows Subsystem for Linux, from Microsoft). Windows now asks if this app may make changes: click Yes ...')
         c = cards.wincards.elevated(['wsl.exe', '--install', '--no-distribution'])
-        if c is None: raise WslError('Windows did not give the permission to turn on WSL. Building needs it.')
+        if c is None: raise WslError('WSL was not turned on, because Windows got a "No" or no answer to its question. Nothing was changed. Games can only be built with it; everything else in this installer works without.')
         if not there(): raise Restart('WSL is installed now. Please restart Windows and start this installer again to build the games. The card itself is finished and can be used.')
     if NAME not in names():
         os.makedirs(HOME, exist_ok=True); q = os.path.join(HOME, 'ubuntu.tar.gz'); say('Getting the small Linux for the building (30 MB) ...'); h = hashlib.sha256()

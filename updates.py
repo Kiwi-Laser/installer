@@ -30,6 +30,7 @@ PARTS = {
     'vice': ('VICE (C64)', ('kiwilaser/vice/', S + 'vice.sh'), 'kiwilaser/vice/x64sc'),
     'openbor': ('OpenBOR', ('kiwilaser/openbor/', S + 'ob6297.sh', S + 'ob6391.sh'), 'kiwilaser/openbor/openbor-6391/OpenBOR'),
     'mpv': ('mpv (videos and music)', ('kiwilaser/mpv/', S + 'mpv-launch.sh'), 'kiwilaser/mpv/mpv')}
+SCREEN_PARTS = ('mame', 'retroarch')      # these two exist in a version for normal monitors and one for CRT TVs
 TOPS = {'part': ('kiwilaser', 'roms_kiwilaser'), 'port': ('pandory', 'roms_pandory')}
 class UpdateError(cards.CardError): pass
 def belongs(part, f):
@@ -50,7 +51,7 @@ def good(i):
     """an entry of the catalogue that this installer understands"""
     assert packs.ID.fullmatch(i['id']) and i['kind'] in TOPS and isinstance(i['version'], int) and i['title'] and re.fullmatch('[0-9a-f]{64}', i['sha256']) and re.fullmatch('[0-9a-f]{64}', i['main_sha'])
     assert isinstance(i['size'], int) and isinstance(i['room'], int) and i.get('for', 'any') in ('any', 'normal', 'crt', 'pandory') and packs.right_place(i['main'], TOPS[i['kind']]) and str(i['from']).startswith(('https://', 'file://'))
-    return i | {'known': {k: int(v) for k, v in i.get('known', {}).items()}, 'settings': {k: list(v) for k, v in i.get('settings', {}).items()}, 'needs': str(i.get('needs', '')), 'once': [f for f in i.get('once', []) if isinstance(f, str)]}
+    return i | {'known': {k: int(v) for k, v in i.get('known', {}).items()}, 'settings': {k: list(v) for k, v in i.get('settings', {}).items()}, 'needs': str(i.get('needs', '')), 'section': str(i.get('section') or 'Ports'), 'once': [f for f in i.get('once', []) if isinstance(f, str)], 'drop': [f for f in i.get('drop', []) if isinstance(f, str) and packs.right_place(f, TOPS[i['kind']])]}
 def built_in(parts, plan, crt):
     """the parts inside this installer. plan: [(place on the card, file here)]"""
     if not os.path.isfile(parts): return {}
@@ -84,7 +85,8 @@ def save(card, d):
     cards.replace(q + NEW, q)
 def same(a, b): return os.path.isfile(a) and os.path.getsize(a) == os.path.getsize(b) and sha(a) == sha(b)
 def look(card, have):
-    """{id: (state, version on the card or None)}; state: 'absent', 'update', 'current', or 'other' = a program nobody published, perhaps the user's own"""
+    """{id: (state, version on the card or None)}; state: 'absent', 'update', 'current', 'switch' = the card has the one this can take the place of (normal
+    monitor or CRT), or 'other' = a program nobody published, perhaps the user's own"""
     r = record(card); out = {}
     for i, e in have.items():
         q = os.path.join(card, e['main'])
@@ -93,7 +95,8 @@ def look(card, have):
         if i in r and r[i].get('main') == h: v = r[i].get('version')
         elif h == e['main_sha'] and 'files' in e and all(same(os.path.join(card, *f.split('/')), p) for f, p in e['files'] if not f.endswith('firmware-version.txt')): v = e['version']
         else: v = e['known'].get(h)      # the oldest version with this program
-        out[i] = ('other' if v is None else 'update' if v < e['version'] else 'current', v)
+        x = have.get(e.get('instead')) if v is None else None; x = x and (x['version'] if h == x['main_sha'] else x['known'].get(h))
+        out[i] = ('switch', x) if x else ('other' if v is None else 'update' if v < e['version'] else 'current', v)
     return out
 def earlier(card):
     """{id: version} that can be put back"""
@@ -127,8 +130,9 @@ def lock(card, line):
     return old
 def compare(e, files, card):
     """what putting this package on the card means: (its state there, [files that are new or different], [settings files the user changed: they stay])"""
-    now = look(card, {e['id']: e})[e['id']]; new, kept = [], []
+    now = look(card, {e['id']: e})[e['id']]; new, kept = [], []; d = os.path.join(card, *cores.DIR.split('/')); mine = {n[:-len('_libretro.so')] for n in (os.listdir(d) if os.path.isdir(d) else ()) if n.endswith('_libretro.so')}
     for f, q in files:
+        if now[0] != 'absent' and not cores.wanted(f, mine): continue      # belongs to an emulator the user did not choose
         c = os.path.join(card, *f.split('/'))
         if os.path.isfile(c):
             if f in e.get('once', []) or same(c, q): continue
@@ -146,14 +150,16 @@ def put(e, files, card, step=None, say=print, plan=None):
                 try: os.remove(os.path.join(card, *x.split('/')) + NEW)
                 except OSError: pass
             raise
+    gone = [f for f in e.get('drop', []) if f not in src and os.path.isfile(os.path.join(card, *f.split('/')))] if now[0] != 'absent' else []      # files only the other kind has
     b = prev(card, e['id']); shutil.rmtree(b, ignore_errors=True); old = [f for f in new if os.path.isfile(os.path.join(card, *f.split('/')))]
-    if now[0] != 'absent' and new:
+    if now[0] != 'absent' and new + gone:
         os.makedirs(b); m = os.path.join(card, *e['main'].split('/'))
-        with open(os.path.join(b, 'files.json'), 'w', encoding='utf-8', newline='\n') as f: json.dump({'version': now[1], 'main': sha(m), 'files': old, 'added': [x for x in new if x not in old], 'lock': raupdate.read(os.path.join(card, raupdate.LOCK)).get('retroarch') if e.get('lock') else None}, f, indent=1); f.flush(); os.fsync(f.fileno())
+        with open(os.path.join(b, 'files.json'), 'w', encoding='utf-8', newline='\n') as f: json.dump({'version': now[1], 'main': sha(m), 'files': old + gone, 'added': [x for x in new if x not in old], 'lock': raupdate.read(os.path.join(card, raupdate.LOCK)).get('retroarch') if e.get('lock') else None}, f, indent=1); f.flush(); os.fsync(f.fileno())
     for f in new:
         c = os.path.join(card, *f.split('/'))
         if f in old: p = os.path.join(b, *f.split('/')); os.makedirs(os.path.dirname(p), exist_ok=True); cards.replace(c, p)
         cards.replace(c + NEW, c)
+    for f in gone: p = os.path.join(b, *f.split('/')); os.makedirs(os.path.dirname(p), exist_ok=True); cards.replace(os.path.join(card, *f.split('/')), p)
     e.get('lock') and lock(card, e['lock']); r[e['id']] = {'version': e['version'], 'main': e['main_sha']}; save(card, r)
     for f in kept: say(f'  {f}: you changed this file, so yours stays.')
     return len(new)

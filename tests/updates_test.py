@@ -40,17 +40,24 @@ with tempfile.TemporaryDirectory(dir=C + '/build') as T:
     ra2 = package('retroarch', 3, {RA + 'retroarch': 'ra 3', RA + 'README.txt': 'r', 'roms_pandory/scripts/x.sh': 'x'}, RA + 'retroarch', kind='part', lock='v3.0.0 ccc', known={h('ra 1'): 1})
     crt = package('mame', 9, {MA + 'mame': 'crt'}, MA + 'mame', kind='part', **{'for': 'crt'}); odd = dict(port, id='odd', kind='hologram'); publish([port, ra2, crt, odd])
     have, st = offers(); assert st == {'mame': 'current', 'retroarch': 'update', 'game': 'absent'}, st; ok('catalogue: newer part, new port; the CRT version and an unknown kind are left out')
-    assert sorted(go(have, 'retroarch', 'game')) == ['game', 'retroarch']; a = all_of(card); assert a[RA + 'retroarch'] == 'ra 3' and sorted(a[RA + 'versions.lock.txt'].split('\n')) == ['', 'snes9x bbb', 'v3.0.0 ccc'] and a['pandory/game/Game'] == 'g1' and any('rom.zip' in x for x in said)
+    assert sorted(go(have, 'retroarch', 'game')) == ['game', 'retroarch']; a = all_of(card); assert a[RA + 'retroarch'] == 'ra 3' and sorted(a[RA + 'versions.lock.txt'].split('\n')) == ['', 'snes9x bbb', 'v3.0.0 ccc'] and any('rom.zip' in x for x in said)
     assert not [f for f in a if f.startswith('roms/') or f.endswith(('evil', 'boot.sh')) or f == 'roms_pandory/scripts/x.sh'] and not os.path.exists(T + '/evil'); ok('installed from the catalogue; nothing lands outside its own folders')
     U.go_back('retroarch', card, said.append); assert sorted(rd(f'{card}/{RA}versions.lock.txt').split('\n')) == ['', 'snes9x bbb', 'v1.0.0 aaa']; U.go_back('retroarch', card, said.append); assert 'v3.0.0' in rd(f'{card}/{RA}versions.lock.txt'); ok("RetroArch's version line goes back and forward with it")
     publish([package('game', 2, P | {'game/pandory/game/Game': 'g2'}, 'pandory/game/Game', kind='port', known={h('g1'): 1})]); have, st = offers(); assert st['game'] == 'update'
     open(web + '/files/game-2.zip', 'ab').write(b'x'); assert go(have, 'game') == [] and rd(card + '/pandory/game/Game') == 'g1' and any('damaged' in x for x in said); ok('a damaged download changes nothing')
     publish([dict(port, version=5)], sign=False); have, st = offers(); assert 'game' not in have and any('not signed' in x for x in said); ok('an unsigned list is ignored')
 
-    # a new card takes the newer part and the chosen port along
+    # a new card takes the newer part along, but no port
     S = C + '/firmware/work/stock/own-dx5000'; n, o = T + '/new', T + '/orig'; os.mkdir(n); os.makedirs(o + '/roms'); [os.symlink(f'{S}/roms/{z}', f'{o}/roms/{z}') for z in ('had.zip', 'hadc.zip', 'rade.zip')]
     publish([port, ra2]); have, _ = offers(); L2 = [dict(L[0], mount=n, dev='n', disk='n'), dict(L[0], mount=o, dev='o', disk='o')]
-    I.updates_file = lambda: T + '/parts.json'; I.install(o, n, base, pathlib.Path(C + '/dist/installer-changes').as_uri(), C + '/build/icache', said.append, L2, have=have, ports=['game'])
-    a = {f: s for f, s in ((x, rd(os.path.join(n, x))) for x in (RA + 'retroarch', RA + 'versions.lock.txt', MA + 'mame', 'pandory/game/Game', 'kiwilaser/packages.json'))}; r = json.loads(a['kiwilaser/packages.json']); assert a[RA + 'retroarch'] == 'ra 3' and 'v3.0.0' in a[RA + 'versions.lock.txt'] and a[MA + 'mame'] == 'mame 2' and a['pandory/game/Game'] == 'g1' and {i: v['version'] for i, v in r.items()} == {'game': 1, 'mame': 2, 'retroarch': 3}, (a, said)
-    assert {s for s, _ in U.look(n, have).values()} == {'current'}; ok('a new card is made with the newest versions and the chosen port, and is up to date')
+    I.updates_file = lambda: T + '/parts.json'; I.install(o, n, base, pathlib.Path(C + '/dist/installer-changes').as_uri(), C + '/build/icache', said.append, L2, have=have); assert not os.path.exists(n + '/pandory')
+    a = {f: s for f, s in ((x, rd(os.path.join(n, x))) for x in (RA + 'retroarch', RA + 'versions.lock.txt', MA + 'mame', 'kiwilaser/packages.json'))}; r = json.loads(a['kiwilaser/packages.json']); assert a[RA + 'retroarch'] == 'ra 3' and 'v3.0.0' in a[RA + 'versions.lock.txt'] and a[MA + 'mame'] == 'mame 2' and {i: v['version'] for i, v in r.items()} == {'mame': 2, 'retroarch': 3}, (a, said)
+    assert {i: s for i, (s, _) in U.look(n, have).items()} == {'game': 'absent', 'mame': 'current', 'retroarch': 'current'}; ok('a new card is made with the newest versions and without ports, and is up to date')
+    # two kinds of one program (normal monitor, CRT TV): one takes the place of the other and back; no file of the other kind stays behind
+    X, G = 'pandory/two/two', 'pandory/two/'; f1 = {X: 'normal', G + 'a.ini': 'n1', G + 'both.txt': 'n'}; f2 = {X: 'crt', G + 'a.ini': 'c1', G + 'both.txt': 'c', G + 'debug': ''}; both = {G + 'a.ini': [h('n1'), h('c1')]}
+    p1 = package('two', 1, f1, X, kind='port', needs='', known={h('normal'): 1}, settings=both, instead='two-crt', drop=[G + 'debug']); p2 = package('two-crt', 1, f2, X, kind='port', needs='', known={h('crt'): 1}, settings=both, instead='two', drop=[]); publish([p1, p2])
+    have, st = offers(); assert st['two'] == st['two-crt'] == 'absent'; assert go(have, 'two') == ['two']; have, st = offers(); assert st['two'] == 'current' and st['two-crt'] == 'switch', st
+    assert go(have, 'two-crt') == ['two-crt'] and all(rd(f'{card}/{f}') == s for f, s in f2.items()); have, st = offers(); assert st['two-crt'] == 'current' and st['two'] == 'switch', st
+    assert go(have, 'two') == ['two'] and all(rd(f'{card}/{f}') == s for f, s in f1.items()) and not os.path.exists(f'{card}/{G}debug'); U.go_back('two', card, said.append); assert all(rd(f'{card}/{f}') == s for f, s in f2.items()), all_of(card); ok('normal and CRT version take the place of each other, also undone')
+    open(f'{card}/{G}a.ini', 'w').write('mine'); have, _ = offers(); go(have, 'two'); assert rd(f'{card}/{G}a.ini') == 'mine' and rd(f'{card}/{X}') == 'normal'; ok('settings the user changed stay')
 print('updates ALL OK')
