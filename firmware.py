@@ -1,5 +1,5 @@
 """Finds the patched had/hadc/hads/rade/rads for the files on an original card: MD5 -> index.json -> change file -> MD5 check. Standard library only."""
-import hashlib, json, os, re, shutil, sys, urllib.request
+import hashlib, json, os, pathlib, re, shutil, sys, urllib.request
 sys.dont_write_bytecode = True
 import changes
 NAMES = ('had.zip', 'hadc.zip', 'hads.zip', 'rade.zip', 'rads.zip'); HEX = re.compile(r'[0-9a-f]{32}\Z')
@@ -11,6 +11,7 @@ def md5(path, step=None):
             h.update(b)
             if step: step(len(b))
     return h.hexdigest()
+MORE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'more-changes')      # boxes that became known after the installer was unpacked: they came with the small update
 BACKUPS = 'pandory_backups'      # where Pandory keeps the untouched files of a card it patched
 def stock_files(card, patched=False):
     """name -> path of the untouched packs on the original card; upper or lower case, only read. patched: Pandory changed this card, take its backups."""
@@ -21,6 +22,11 @@ def stock_files(card, patched=False):
     if patched: raise FirmwareError(f'This card has no {BACKUPS} folder with had.zip and hadc.zip (or hads.zip). If Pandory never patched it, answer No to that question.')
     raise FirmwareError('This is not an original Pandora card this installer knows: no roms folder with had.zip and hadc.zip (or hads.zip).')
 def get_index(base):
+    ix = read_index(base)
+    if os.path.isdir(MORE):
+        u = pathlib.Path(MORE).as_uri(); x = read_index(u); ix['files'] = {m: e | {'base': u} for m, e in x['files'].items()} | ix['files']; ix['boxes'] = x.get('boxes', {}) | ix.get('boxes', {})
+    return ix
+def read_index(base):
     with urllib.request.urlopen(base.rstrip('/') + '/index.json', timeout=30) as r: ix = json.loads(r.read(1 << 20))
     if ix.get('format') != 2: raise FirmwareError('A newer installer is needed.')
     for m, e in ix['files'].items():
@@ -47,7 +53,7 @@ def fetch(e, base, cache, step=None):
     os.makedirs(cache, exist_ok=True); q = os.path.join(cache, e['asset'])
     if os.path.exists(q) and os.path.getsize(q) == e['patched_size'] and md5(q) == e['patched_md5']: return q
     try:
-        with urllib.request.urlopen(base.rstrip('/') + '/' + e['change'], timeout=60) as r: c = r.read(e['change_size'] + 1)
+        with urllib.request.urlopen(e.get('base', base).rstrip('/') + '/' + e['change'], timeout=60) as r: c = r.read(e['change_size'] + 1)
     except OSError as x: raise FirmwareError(f"The changes for {e['name']} could not be read: {x}") from x
     bad = f"The changes for {e['name']} are damaged. Please download the installer again."
     if hashlib.md5(c).hexdigest() != e['change_md5']: raise FirmwareError(bad)

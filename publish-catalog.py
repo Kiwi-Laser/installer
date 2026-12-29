@@ -6,15 +6,15 @@ signed list for the installer and README.md, the page people see.
              --stable openjazz puts its newest release into the store, --stable openjazz=pandorydx-20261222-3 this one (written into ports.txt).
              The store has its own copy of every zip: a release of the store's repository, named <id>-<version>. Which ones are still to be made is
              written to build/store-releases/ (list.txt and the text of each); store.sh makes them.
-             And the parts of the card that are newer than in the last released installer (RELEASED below; make-parts.py gives the versions)
+             And parts of the card (start = the launcher, menu, retroarch, mame ...) that are newer than in the published full installer: also only after
+             --stable start (remembered in store-parts.json; make-parts.py gives the versions, make-home.py says what the published installer has)
 It only writes files: store.sh shows what is new, asks, and publishes. The compilers ("tools") are not listed: they come with the installer."""
 import concurrent.futures as cf, fnmatch, hashlib, json, os, re, shutil, subprocess, sys, zipfile
 C = '/opt/pandorydx/ports/cfw'; S = C + '/dist/installer-packs'; KEY = os.path.expanduser('~/.config/kiwilaser/catalog-key.pem'); DL = C + '/build/ports-dl'; NEWREL = os.environ.get('KIWILASER_NEWREL') or C + '/build/store-releases'
 STORE = 'Kiwi-Laser/catalog'
-RELEASED = 2026122903      # the newest part in the first installer that reads "packages" (pre-alpha 2), later: in the installer that people can download
 INSTALLER = 20261229       # its number (packs.VERSION in it): installers with a lower one say that a newer one is out
 HOME = 20261229            # the oldest installer whose files the current programs can work with: raise it when they need something new in base/, packs/ ...
-NEWS = 'a log that says what went wrong, and a button to report it'                  # one line about the new programs, shown in the window
+NEWS = 'more boxes are known, and a button to report problems'                  # one line about the new programs, shown in the window
 APP = 'journal cards wincards fat32 changes firmware games cores packs erase raupdate updates selfupdate install wsl gui'.split()
 sys.dont_write_bytecode = True; sys.path.insert(0, C + '/installer'); import packs, install as I, updates as U
 if len(sys.argv) < 2: sys.exit(__doc__)
@@ -77,14 +77,15 @@ for l in text.splitlines():
     x = [c.strip() for c in l.split('|')]
     if x[0] == 'once': lines[-1]['once'].extend(x[1:]); continue
     lines.append(dict(zip(('id', 'repo', 'zip', 'main', 'title', 'needs', 'about', 'tag'), x, strict=True)) | {'once': [], 'for': 'pandory' if group == 'pandory' else '', 'section': PANDORY if group == 'pandory' else group})
-if set(stable) - {e['id'] for e in lines}: sys.exit('not in ports.txt: ' + ', '.join(set(stable) - {e['id'] for e in lines}))
+if set(stable) - {e['id'] for e in lines} - set(U.PARTS): sys.exit('neither in ports.txt nor a part of the card: ' + ', '.join(set(stable) - {e['id'] for e in lines} - set(U.PARTS)))
+waiting = []
 with cf.ThreadPoolExecutor(8) as x: packages = [p for p in x.map(port, lines) if p]
 # the normal and the CRT version of one program: one can take the place of the other (updates.look, put)
 for a in packages:
     b = next((b for b in packages if b is not a and b['main'] == a['main']), None)
     if b: a['instead'] = b['id']; e, o = (next(l for l in lines if l['id'] == x['id']) for x in (a, b)); a['drop'] = sorted(set(o['names']) - set(e['names']))
 for a, b in [(a, next(b for b in packages if b['id'] == a['instead'])) for a in packages if 'instead' in a and a['id'] < a['instead']]: both = {f: sorted({*a['settings'].get(f, []), *b['settings'].get(f, [])}) for f in sorted({*a['settings'], *b['settings']})}; a['settings'] = b['settings'] = both
-if stable:      # remember them
+if set(stable) - set(U.PARTS):      # remember them
     tags = {e['id']: e['tag'] for e in lines if e['id'] in stable}
     text = '\n'.join(' | '.join([*(c.strip() for c in l.split('|')[:-1]), tags[l.split('|')[0].strip()]]) if l.split('|')[0].strip() in tags else l for l in text.split('\n'))
     with open(LIST, 'w', encoding='utf-8') as f: f.write(text)
@@ -98,15 +99,34 @@ def part(i, kind, e):
             with open(p, 'rb') as h: z.writestr(x, h.read())
     out = {'id': i, 'kind': 'part', 'title': U.PARTS[i][0], 'main': U.PARTS[i][2], 'room': sum(os.path.getsize(p) for _, p in l)} | {k: e[k] for k in ('version', 'main_sha', 'known', 'settings', 'lock') if k in e} | file(q, n); os.remove(q); return out
 with open(C + '/installer/parts.json') as f: parts = json.load(f)
+with open(C + '/installer/home-parts.json') as f: home = json.load(f)
+SP = os.environ.get('KIWILASER_STOREPARTS') or C + '/installer/store-parts.json'
+with open(SP) as f: cleared = json.load(f)
+for i in set(stable) & set(parts):
+    if stable[i]: sys.exit(f'{i}: a part of the card goes into the store as it is now, without a release name')
+    cleared[i] = max(e['version'] for e in parts[i].values())
 for i, k in parts.items():
     for kind, e in k.items():
-        if e['version'] > RELEASED: packages.append(part(i, kind, e) | {'for': kind if len(k) > 1 else 'any'})
+        if e['version'] <= home.get(i, {}).get(kind, 0): continue
+        if cleared.get(i, 0) >= e['version']: packages.append(part(i, kind, e) | {'for': kind if len(k) > 1 else 'any'})
+        else: waiting.append(f"{i} {U.day(e['version'])}")
+if set(stable) & set(parts):
+    with open(SP, 'w') as f: json.dump(cleared, f, indent=1)
 app = {}
 if packs.VERSION > max(INSTALLER, HOME):      # programs newer than in every released installer: installers fetch them by themselves
     n = f'app-{packs.VERSION}.zip'; q = f'{C}/build/{n}'
     with zipfile.ZipFile(q, 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as z:
         for f in [a + '.py' for a in APP] + ['win-build.sh', 'pack-build.sh', 'cores.txt', 'known-games.txt']:
             with open(f'{C}/installer/{f}', 'rb') as h: z.writestr(zipfile.ZipInfo(f, (2026, 1, 1, 0, 0, 0)), h.read(), zipfile.ZIP_DEFLATED)
+        # boxes the published full installer does not know yet (firmware.MORE)
+        with open(f'{C}/installer/home-changes.txt') as h: old = {l.strip() for l in h if l[0] != '#'}
+        with open(f'{C}/dist/installer-changes/index.json') as h: ix = json.load(h)
+        more = {m: e for m, e in sorted(ix['files'].items()) if m not in old}
+        if more:
+            z.writestr(zipfile.ZipInfo('more-changes/index.json', (2026, 1, 1, 0, 0, 0)), json.dumps({'format': ix['format'], 'files': more, 'boxes': {b: l for b, l in sorted(ix['boxes'].items()) if set(l.values()) & set(more)}}, indent=1), zipfile.ZIP_DEFLATED)
+            for e in more.values():
+                with open(f"{C}/dist/installer-changes/{e['change']}", 'rb') as h: z.writestr(zipfile.ZipInfo('more-changes/' + e['change'], (2026, 1, 1, 0, 0, 0)), h.read(), zipfile.ZIP_DEFLATED)
+            print(f'  new stock files in the update: {len(more)}')
     app = {'app': {'version': packs.VERSION, 'home': HOME, 'news': NEWS} | file(q, n)}; os.remove(q); print(f'  the installer itself: {packs.VERSION}')
 with open(S + '/index.json') as f: builders = [pack(p) for p in json.load(f)['packs']]
 before, had = {}, None
@@ -143,5 +163,5 @@ for e in lines:
     todo.append('\t'.join([e['rel'], f"{e['title']} {e['day']}", e['file'], e['name'], 'old' if e['rel'] in have else 'new']))
 with open(NEWREL + '/list.txt', 'w', encoding='utf-8') as f: f.write(''.join(t + '\n' for t in todo))
 print(f'\nReleases to make in the store: {len(todo)}' + ''.join('\n  ' + t.split('\t')[1] for t in todo))
-print('\nChanges in the store: ' + ('; '.join(news) or 'none')); t = [f"{e['id']} {e['testing']}" for e in lines if e.get('testing')]; print('Newer testing versions, NOT in the store: ' + (', '.join(t) or 'none'))
+print('\nChanges in the store: ' + ('; '.join(news) or 'none')); t = [f"{e['id']} {e['testing']}" for e in lines if e.get('testing')]; print('Newer testing versions, NOT in the store: ' + (', '.join(t) or 'none')); print('Newer parts of the card, NOT in the store: ' + (', '.join(sorted(set(waiting))) or 'none'))
 print('Signed. store.sh publishes it.')

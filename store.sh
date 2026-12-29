@@ -7,6 +7,7 @@
 set -e
 YES=; if [ "$1" = --yes ]; then YES=1; shift; fi
 H=$(cd "$(dirname "$0")" && pwd); D=${KIWILASER_STORE:-$H/../github/catalog}
+[ ! -e "$H/.building" ] || { echo "The installer is being changed right now ($(cat "$H/.building")). Nothing was published; try again when that is done."; exit 1; }
 cd "$D"; command -v gh >/dev/null || { echo "gh (GitHub's command line program) is needed."; exit 1; }
 [ -z "$(git status --porcelain)" ] || { echo "$D has changes that are not published yet:"; git status --short; echo "Publish or undo them first."; exit 1; }
 # whatever stops this script: files that were prepared but not published do not stay behind (they are made again each time)

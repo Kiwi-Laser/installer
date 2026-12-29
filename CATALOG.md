@@ -41,9 +41,9 @@ A package is finished: nothing is built on the user's PC. The same package goes 
 
 - **A port** is a release zip (`pandory/` and `roms_pandory/`). `ports.txt` has one line for each, with the
   release that is in the store. Cards with any other release, also a newer testing one, are recognised, and a newer one is never replaced by the store's.
-- **A part** is something of kiwilaser itself: the menu, RetroArch, MAME 2010 and the other emulators (`PARTS` in `updates.py`). `make-parts.py` compares
-  `dist/installer-base` with `parts.json` and gives a part a new version when its files changed. `publish-catalog.py` then uploads every part that is newer
-  than in the last released installer (`RELEASED`). After a new installer release, raise `RELEASED` and `INSTALLER` there.
+- **A part** is something of kiwilaser itself: the launcher (`start`), the menu, RetroArch, MAME 2010 and the other emulators (`PARTS` in `updates.py`). `make-parts.py` compares
+  `dist/installer-base` with `parts.json` and gives a part a new version when its files changed. A newer part goes into the store only when it is named: `store.sh --stable start`
+  (remembered in `store-parts.json`); without that, `store.sh` only mentions it. After a new full installer was published: `make-home.py` with its `app` folder, and raise `HOME` and `INSTALLER`.
 
 **Cards that still run Pandory:** the lines below `[pandory]` in `ports.txt` (`"for": "pandory"`) are offered only there, the parts above only on kiwilaser cards, and
 the other ports on both. `once` names files that are only written when they are missing: the ES zip brings launchers of other packages along.

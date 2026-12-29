@@ -30,11 +30,13 @@ PARTS = {
     'vice': ('VICE (C64)', ('kiwilaser/vice/', S + 'vice.sh'), 'kiwilaser/vice/x64sc'),
     'openbor': ('OpenBOR', ('kiwilaser/openbor/', S + 'ob6297.sh', S + 'ob6391.sh'), 'kiwilaser/openbor/openbor-6391/OpenBOR'),
     'mpv': ('mpv (videos and music)', ('kiwilaser/mpv/', S + 'mpv-launch.sh'), 'kiwilaser/mpv/mpv')}
+LAUNCHER = tuple(f'kiwilaser/es/{d}/dxnative-boothook.patch' for d in ('patches', 'licenses'))
 SCREEN_PARTS = ('mame', 'retroarch')      # these two exist in a version for normal monitors and one for CRT TVs
 TOPS = {'part': ('kiwilaser', 'roms_kiwilaser'), 'port': ('pandory', 'roms_pandory')}
 class UpdateError(cards.CardError): pass
 def belongs(part, f):
     """not the emulators (cores): they are chosen one by one and have their own update"""
+    if f in LAUNCHER: return part == 'start'      # the launcher's source patch lies in the menu's folder, but belongs to the launcher
     return any(f.startswith(p) if p.endswith('/') else f == p for p in PARTS[part][1]) and f != raupdate.LOCK and not (f.startswith(cores.DIR + '/') and f.endswith('.so'))
 def is_setting(f):
     """files somebody may have edited: kept when they were changed"""

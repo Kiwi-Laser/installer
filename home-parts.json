@@ -1,0 +1,37 @@
+{
+ "start": {
+  "normal": 2026122701
+ },
+ "menu": {
+  "normal": 2026122803
+ },
+ "retroarch": {
+  "normal": 2026122902,
+  "crt": 2026122903
+ },
+ "mame": {
+  "normal": 2026122901,
+  "crt": 2026122901
+ },
+ "geolith": {
+  "normal": 2026122701
+ },
+ "nestopia": {
+  "normal": 2026122701
+ },
+ "snes9x": {
+  "normal": 2026122701
+ },
+ "genesis": {
+  "normal": 2026122701
+ },
+ "vice": {
+  "normal": 2026122701
+ },
+ "openbor": {
+  "normal": 2026122701
+ },
+ "mpv": {
+  "normal": 2026122701
+ }
+}

@@ -82,6 +82,15 @@ All of these are Linux boxes with the RK3128 chip whose SD card has `had.zip` an
 | Pandora Box DX 1.3 Console Edition ("mini", 32 GB) | April 2021 | firmware known, not tried on a box |
 | Pandora Box DX 1.4 JAMMA (32 GB) | K6392, July 2021 | firmware known, not tried on a box |
 | Pandora Box CX 2800 | K6327, July 2020 | firmware known, not tried on a box |
+| Pandora Saga DX Plus, second version | | firmware known, not tried on a box (*) |
+| Pandora Saga DX Special JAMMA, Pandora Box DX 1.4 JAMMA (another version) | | firmware known, not tried on a box (*) |
+| Pandora Box DX 1.4 JAMMA (a third version) | | firmware known, not tried on a box (*) |
+| Pandora Box DX 1.4 (another version) | | firmware known, not tried on a box (*) |
+| Pandora Box DX 1.1 JAMMA | | firmware known, not tried on a box (*) |
+| Pandora Box CX 1.2 | | firmware known, not tried on a box (*) |
+
+(*) New in installer version 2026-12-30; with pre-alpha 2, click "Update this installer" first. Named as Pandory names them; board numbers are not known. Whether the C64 emulator starts there is not
+known either. If you have one of these boxes, please tell us how it went.
 
 "Firmware known" means: the installer recognises the files on that box's card and can make a kiwilaser card from them; this was checked on a PC only.
 The same box can be sold with other firmware. The installer checks your card first: if it does not know the files, it writes nothing and shows a few
