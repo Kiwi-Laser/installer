@@ -65,7 +65,6 @@ Click **Report a problem** at the bottom of the installer's window (Linux: numbe
 
 - **Nothing is sent by itself.** You see the file first, and you decide.
 - The file says what the installer did and everything it told you, with the version of the installer and of Windows or Linux. **Your user name is not in it**; names of folders, games and cards are. The page is public.
-- Pre-alpha 2 without that button: on the first page, click "Update this installer". The older log is in `%LOCALAPPDATA%\Kiwilaser\installer.log`; it can have your user name in folder names, so look through it before you post it.
 
 ## Which boxes
 
@@ -73,29 +72,28 @@ All of these are Linux boxes with the RK3128 chip whose SD card has `had.zip` an
 
 | Box | Board / firmware date | State |
 |---|---|---|
-| Pandora Saga DX 5000 |  | **an earlier build runs on the real box** |
-| Pandora Saga DX Plus |  | firmware known, not tried on a box |
-| Pandora Saga DX Plus, second version |  | firmware known, not tried on a box (*) |
-| Pandora Saga DX 2 Plus | RK3128 V1.1 | firmware known, not tried on a box |
-| Pandora Saga DX 516 Vertical |  | firmware known, not tried on a box |
-| Pandora Saga DX Special JAMMA |  | firmware known, not tried on a box (*) |
-| Pandora Box DX, first version (32 GB), also called DX 1.1 | K6216, April 2020 | firmware known, not tried on a box. C64 emulator will not start: the box lacks a library |
-| Pandora Box DX 1.1 JAMMA |  | firmware known, not tried on a box (*) |
-| Pandora Box DX 1.2 |  | firmware known, not tried on a box |
-| Pandora Box DX 1.3 (32 GB) | K6389, January 2021 | firmware known, not tried on a box |
-| Pandora Box DX 1.3 / King of Air 2 (32 GB) | K6392, January 2021 | firmware known, not tried on a box |
-| Pandora Box DX 1.3 Console Edition ("mini", 32 GB) | April 2021 | firmware known, not tried on a box |
-| Pandora Box DX 1.4 JAMMA (32 GB) | K6392, July 2021 | firmware known, not tried on a box |
-| Pandora Box DX 1.4 JAMMA, two more versions |  | firmware known, not tried on a box (*) |
-| Pandora Box DX 1.4, another version |  | firmware known, not tried on a box (*) |
-| Pandora Box EX |  | firmware known, not tried on a box |
-| Pandora Box CX 2800 | K6327, July 2020 | firmware known, not tried on a box |
-| Pandora Box CX 1.2 |  | firmware known, not tried on a box (*) |
+| Pandora Saga DX 5000 |  | **Works** (tested on a real box, with an earlier version) |
+| Pandora Saga DX Plus |  | **Should work**, not tested on a real box yet |
+| Pandora Saga DX Plus, second version |  | **Should work**, not tested on a real box yet |
+| Pandora Saga DX 2 Plus | RK3128 V1.1 | **Should work**, not tested on a real box yet |
+| Pandora Saga DX 516 Vertical |  | **Should work**, not tested on a real box yet |
+| Pandora Saga DX Special JAMMA |  | **Should work**, not tested on a real box yet |
+| Pandora Box DX, first version (32 GB), also called DX 1.1 | K6216, April 2020 | **Should work**, not tested on a real box yet. C64 emulator will not start: the box lacks a library |
+| Pandora Box DX 1.1 JAMMA |  | **Should work**, not tested on a real box yet |
+| Pandora Box DX 1.2 |  | **Should work**, not tested on a real box yet |
+| Pandora Box DX 1.3 (32 GB) | K6389, January 2021 | **Should work**, not tested on a real box yet |
+| Pandora Box DX 1.3 / King of Air 2 (32 GB) | K6392, January 2021 | **Should work**, not tested on a real box yet |
+| Pandora Box DX 1.3 Console Edition ("mini", 32 GB) | April 2021 | **Should work**, not tested on a real box yet |
+| Pandora Box DX 1.4 JAMMA (32 GB) | K6392, July 2021 | **Should work**, not tested on a real box yet |
+| Pandora Box DX 1.4 JAMMA, two more versions |  | **Should work**, not tested on a real box yet |
+| Pandora Box DX 1.4, another version |  | **Should work**, not tested on a real box yet |
+| Pandora Box EX |  | **Should work**, not tested on a real box yet |
+| Pandora Box CX 2800 | K6327, July 2020 | **Should work**, not tested on a real box yet |
+| Pandora Box CX 1.2 |  | **Should work**, not tested on a real box yet |
 
-(*) New since installer version 2026-12-30. If you downloaded pre-alpha 2 before 29 December, 21:00 (New Zealand time), click "Update this installer" on its first page (Windows) or download it again (Linux).
-Boxes without a board number are named as Pandory names them. Whether the C64 emulator starts on the ones marked (*) is not known. If you have one of these boxes, please tell us how it went.
+"Should work" means: the installer recognises the files on that box's card and can make a kiwilaser card from them. This was only checked on a PC. Your original card is not changed, so you can always go back.
+If you have one of these boxes, please [tell us](https://github.com/Kiwi-Laser/installer/issues) how it went. Boxes without a board number are named as Pandory names them.
 
-"Firmware known" means: the installer recognises the files on that box's card and can make a kiwilaser card from them; this was checked on a PC only.
 The same box can be sold with other firmware. The installer checks your card first: if it does not know the files, it writes nothing and shows a few
 lines to send in an [issue](https://github.com/Kiwi-Laser/installer/issues), so the box can be added.
 
