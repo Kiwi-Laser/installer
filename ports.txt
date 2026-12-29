@@ -9,6 +9,7 @@
 cannonball | cannonball | cannonball.zip | cannonball/cannonball | CannonBall (OutRun) | OutRun ROMs, see pandory/cannonball/README.txt | Enhanced OutRun engine | pandorydx-20261217
 hypseus | hypseus-singe-2.12.1 | hypseus.zip | hypseus/hypseus | Hypseus Singe (laserdisc games) | laserdisc games, see pandory/hypseus/README.txt | LaserDisc games (Daphne and Singe) | pandorydx-20261215
 mvc2 | mvc2-naomi-dc | mvc2.zip | mvc2/mvc2 | Marvel vs. Capcom 2 | your game files, see pandory/mvc2/README.txt | Native port, the arcade game and the Dreamcast version | pandorydx-20261228-2
+nbajam | NBA-JAM---Recompiled | nbajam.zip | nbajam/NBAJamRecomp | NBA Jam | nbajam.zip, nbajamte.zip, nbahangt.zip or nbamht.zip in pandory/nbajam/roms | NBA Jam, Tournament Edition and Hangtime; not at full speed yet | pandorydx-20261222
 outrunners | outrunners-port | outrunners.zip | outrunners/OutRunners | OutRunners | orunners.zip in pandory/outrunners | Native port of the Sega arcade game | pandorydx-20261222
 sfiii | sfIII-cps3-port | sfiii.zip | sfiii/sfiii | Street Fighter III | sfiiin.zip in pandory/sfiii/roms | New Generation, native port of the arcade program | pandorydx-20261226
 tmnt | tmnt-port | tmnt.zip | tmnt/TMNT | Teenage Mutant Ninja Turtles | the arcade ROMs, see pandory/tmnt/README.txt | The arcade game and the console version | pandorydx-20261216-2
@@ -21,6 +22,7 @@ fceux | fceux | fceux.zip | fceux/fceux | FCEUX (NES) | NES games in roms_fc | N
 
 [Games and game engines]
 cgenius | Commander-Genius | cgenius.zip | cgenius/CGeniusExe | Commander Genius (Commander Keen) | Commander Keen game files, see pandory/cgenius/README.txt | Commander Keen 1 to 6 | pandorydx-20261225
+fs2open | fs2open.github.com | fs2open.zip | fs2open/fs2_open | FreeSpace 2 Open | a USB keyboard and a USB mouse, and all .vp files of FreeSpace 2 in pandory/fs2open | Space combat | pandorydx-20261225
 issd | issd-native | issd.zip | issd/ISSDNative | International Superstar Soccer Deluxe | your ROM, see pandory/issd/README.txt | Native port of the Super Nintendo game | pandorydx-20261216
 jazz2 | jazz2-native | jazz2.zip | jazz2/jazz2 | Jazz Jackrabbit 2 | the original game's files in pandory/jazz2/Source | Engine for Jazz Jackrabbit 2 | pandorydx-20261221
 nhl94 | ninety-four | nhl94.zip | nhl94/nhl94 | NHL '94 | your cartridge ROM, see pandory/nhl94/README.txt | Native port of the Mega Drive game | pandorydx-20261222
@@ -38,8 +40,11 @@ once | roms_pandory/scripts/mame.sh | roms_pandory/scripts/cgenius_launcher.sh |
 pandory-retroarch | retroarch-pandorydx-builder | retroarch.zip | retroarch/retroarch | RetroArch |  | RetroArch 1.22.2 with 128 cores | retroarch-pandorydx-20261229
 pandory-retroarch-crt | retroarch-pandorydx-builder | retroarch-crt.zip | retroarch/retroarch | RetroArch for CRT TVs (ALPHA, not tested on a real CRT) | a CRT TV or 15 kHz monitor: never use it on a computer monitor. Set the box to 384x224 first | RetroArch with a TV resolution for every game, in place of the normal one | retroarch-crt-20261228-2
 pandory-mame | mame | mame.zip | mame/mame | MAME 2010 | MAME 0.139 games in roms/mame2010 | Arcade emulator, about 8,800 sets | pandorydx-20261228
+pandory-openbor6297 | openbor-6297 | openbor6297.zip | openbor/OpenBOR | OpenBOR 6297 | paks in pandory/openbor/Paks | Beat-'em-up engine | pandorydx-20261215
+pandory-openbor6391 | openbor-6391 | openbor-6391.zip | openbor/openbor-6391/OpenBOR | OpenBOR 6391 | paks in pandory/openbor/openbor-6391/Paks | Beat-'em-up engine, newer version | openbor-6391-pandorydx-20261215
 pandory-geolith | geolith-pandorydx | geolith.zip | geolith/geolith | Geolith (Neo Geo) | Neo Geo games as .neo files, see pandory/geolith/README.txt | The accurate Neo Geo emulator | pandorydx-20261225
 pandory-nestopia | nestopia-pandorydx | nestopia.zip | nestopia/nestopia | Nestopia (NES) | NES games in roms_fc | The accurate NES emulator | pandorydx-20261221-2
 pandory-snes9x | snes9x | snes9x.zip | snes9x/snes9x | Snes9x (SNES) | SNES games in roms_sfc | Super Nintendo | pandorydx-20261216
 pandory-genesis | Genesis-Plus-GX | genesis.zip | genesis/genesis_plus_gx | Genesis Plus GX (Mega Drive) | Mega Drive games in roms_md | Mega Drive, Master System, Game Gear, Sega CD | pandorydx-20261217
 pandory-vice | vice-3.10-pandorydx | vice_c64.zip | vice/x64sc | VICE (C64) | C64 games, see pandory/vice/README.txt | Commodore 64 | pandorydx-20261216
+pandory-mpv | pandorydx-toolchain | mpv.zip | mpv/mpv | mpv (videos and music) | your videos and music | Media player with a file browser | pandorydx-mpv-20261216
