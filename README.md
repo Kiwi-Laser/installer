@@ -74,7 +74,7 @@ All of these are Linux boxes with the RK3128 chip whose SD card has `had.zip` an
 |---|---|---|
 | Pandora Saga DX 5000 |  | **Works** (tested on a real box, with an earlier version) |
 | Pandora Saga DX Plus |  | **Should work**, not tested on a real box yet |
-| Pandora Saga DX Plus, second version |  | **Should work**, not tested on a real box yet |
+| Pandora Saga DX Plus (v2) |  | **Should work**, not tested on a real box yet |
 | Pandora Saga DX 2 Plus | RK3128 V1.1 | **Should work**, not tested on a real box yet |
 | Pandora Saga DX 516 Vertical |  | **Should work**, not tested on a real box yet |
 | Pandora Saga DX Special JAMMA |  | **Should work**, not tested on a real box yet |
@@ -85,8 +85,9 @@ All of these are Linux boxes with the RK3128 chip whose SD card has `had.zip` an
 | Pandora Box DX 1.3 / King of Air 2 (32 GB) | K6392, January 2021 | **Should work**, not tested on a real box yet |
 | Pandora Box DX 1.3 Console Edition ("mini", 32 GB) | April 2021 | **Should work**, not tested on a real box yet |
 | Pandora Box DX 1.4 JAMMA (32 GB) | K6392, July 2021 | **Should work**, not tested on a real box yet |
-| Pandora Box DX 1.4 JAMMA, two more versions |  | **Should work**, not tested on a real box yet |
-| Pandora Box DX 1.4, another version |  | **Should work**, not tested on a real box yet |
+| Pandora Box DX 1.4 JAMMA (v2) |  | **Should work**, not tested on a real box yet |
+| Pandora Box DX 1.4 JAMMA (v3) |  | **Should work**, not tested on a real box yet |
+| Pandora Box DX 1.4 (v2) |  | **Should work**, not tested on a real box yet |
 | Pandora Box EX |  | **Should work**, not tested on a real box yet |
 | Pandora Box CX 2800 | K6327, July 2020 | **Should work**, not tested on a real box yet |
 | Pandora Box CX 1.2 |  | **Should work**, not tested on a real box yet |
