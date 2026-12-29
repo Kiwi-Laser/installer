@@ -5,7 +5,7 @@ set -e
 C=/opt/pandorydx/ports/cfw; H=$C/installer; D=$C/dist; T=$C/build/linux-tmp; O=$T/kiwilaser-installer; A=$O/app
 rm -rf "$T"; mkdir -p "$A" "$D/installer-linux"; python3 -B "$H/make-parts.py"
 cp "$H/linux/kiwilaser-installer" "$H/linux/README.txt" "$O/"; chmod 755 "$O/kiwilaser-installer"
-cp "$H/catalog.pub" "$H/parts.json" "$H/pack-build.sh" "$H/known-games.txt" "$H/cores.txt" "$H"/{updates,cards,changes,firmware,games,cores,packs,erase,raupdate,install}.py "$A/"
+cp "$H/catalog.pub" "$H/parts.json" "$H/pack-build.sh" "$H/known-games.txt" "$H/cores.txt" "$H"/{journal,updates,cards,changes,firmware,games,cores,packs,erase,raupdate,install}.py "$A/"
 cp -r --reflink=auto "$D/installer-base" "$A/base"; cp -r --reflink=auto "$D/installer-crt" "$A/crt"; cp -r "$D/installer-changes" "$A/changes"; cp -r --reflink=auto "$D/installer-packs" "$A/packs"
 mkdir "$A/ra-kit"; cp -a --reflink=auto "$D/installer-ra/builder" "$D/installer-ra/sdk" "$A/ra-kit/"
 BAD=$(cd "$O"; find . \( -iname '*devlink*' -o -iname '*hostkey*' -o -name authorized_keys -o -name '*.log' -o -name __pycache__ \) ! -path '*/include/linux/devlink.h'; find . -xtype l; find . -regextype posix-extended -regex '.*/([0-9a-f]{32}-)?(had|hadc|hads|rade|rads)\.zip'; [ ! -f "$H/tests/nokey.py" ] || python3 "$H/tests/nokey.py" "$O")

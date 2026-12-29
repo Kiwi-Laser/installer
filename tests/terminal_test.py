@@ -1,6 +1,6 @@
 # terminal_test.py yes|no (the answer to the CRT question) | store.   A real terminal: Enter is pressed early (during the work), then the questions are answered
 import os, pty, select, sys, time
-D='/opt/pandorydx/ports/cfw/'; os.environ['KIWILASER_CATALOG'] = ''; STORE = sys.argv[1] == 'store'; os.environ['T_STORE'] = 'x' * STORE; pid, fd = pty.fork()
+D='/opt/pandorydx/ports/cfw/'; os.environ['KIWILASER_CATALOG'] = ''; STORE = sys.argv[1] == 'store'; os.makedirs(D + 'build/empty', exist_ok=True); os.environ['T_STORE'] = 'x' * STORE; pid, fd = pty.fork()
 if pid == 0:
     os.chdir(D + 'installer'); os.execvp('python3', ['python3', '-B', '-c', '''
 import sys, time, builtins; sys.path.insert(0, "."); real = builtins.input

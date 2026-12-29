@@ -5,7 +5,7 @@ sys.dont_write_bytecode = True; H = os.path.dirname(os.path.abspath(__file__)); 
 import tkinter as tk
 from tkinter import ttk, filedialog, messagebox
 import pathlib
-import cards, cores, erase, firmware, games, packs, raupdate, selfupdate, updates, install as I
+import journal, cards, cores, erase, firmware, games, packs, raupdate, selfupdate, updates, install as I
 if cards.WIN: import wsl
 KNOWN = (cards.CardError, firmware.FirmwareError, packs.BuildError, cores.BuildError)
 ART = os.environ.get('KIWILASER_ART') or os.path.join(HOME, 'art'); GREEN, DARK, LIGHT, GREY = '#4fc41f', '#000000', '#f5f8f3', '#566052'
@@ -43,19 +43,19 @@ class App(tk.Tk):
     TITLES = {'start': 'Welcome', 'cards': 'Cards', 'crt': 'Screen', 'games': 'Games', 'cores': 'RetroArch', 'store': 'Store', 'recomps': 'Your games', 'update': 'Update', 'check': 'Check', 'work': 'Writing'}
     def __init__(self, base, kit, ra_kit, url, crt_files=None):
         super().__init__(); self.base, self.kit, self.ra_kit, self.url = base, kit, ra_kit, url; self.crt_files = crt_files or os.path.join(HOME, 'crt')
-        self.q = queue.Queue(); self.stop = False; self.busy = False; self.closing = False; self.job = 'new'; self.at = 'start'; self.log = os.path.join(I.CACHE, 'installer.log'); self.reset()
+        self.q = queue.Queue(); self.stop = False; self.busy = False; self.closing = False; self.job = 'new'; self.at = 'start'; journal.start(I.CACHE, 'window', packs.VERSION, selfupdate.home_version()); journal.hooks(); self.log = journal.FILE[0]; self.reset()
         self.title('Kiwilaser Installer'); self.configure(bg=LIGHT); k = self.winfo_fpixels('1i') / 96 if cards.WIN else 1; self.tk.call('tk', 'scaling', self.winfo_fpixels('1i') / 72 if cards.WIN else 1.33)
         self.k = k; w, h = int(820 * k), int(600 * k); self.geometry(f'{w}x{h}'); self.minsize(int(760 * k), int(560 * k)); self.style()
         try: self.iconphoto(True, tk.PhotoImage(file=os.path.join(ART, 'icon.png')))
         except tk.TclError: pass
         top = tk.Frame(self, bg=DARK); top.pack(fill='x'); self.top = top; self.bird = tk.PhotoImage(file=os.path.join(ART, 'bar.png')); self.bird = self.bird if self.k >= 1.75 else self.bird.subsample(2); tk.Label(top, image=self.bird, bg=DARK).pack(side='left', padx=(12, 0), pady=5); [tk.Label(top, text=t, bg=DARK, fg=c, font=('TkDefaultFont', 14)).pack(side='left', padx=(0, 12)) for t, c in (('K I W I', '#6dfb3f'), ('L A S E R', 'white'))]; self.trail = tk.Label(top, bg=DARK, fg='#9fd68a'); self.trail.pack(side='right', padx=18)
         foot = ttk.Frame(self, padding=(16, 10)); foot.pack(side='bottom', fill='x'); self.next = ttk.Button(foot, text='Next', command=self.forward, style='Go.TButton'); self.next.pack(side='right'); self.back = ttk.Button(foot, text='Back', command=self.backward); self.back.pack(side='right', padx=8)
-        self.note = ttk.Label(foot, foreground=GREY); self.note.pack(side='left'); self.wheel = ttk.Progressbar(foot, length=int(150 * k), mode='indeterminate')
+        ttk.Button(foot, text='Report a problem', command=self.problem).pack(side='left', padx=(0, 12)); self.note = ttk.Label(foot, foreground=GREY, wraplength=int(370 * k), justify='left'); self.note.pack(side='left'); self.wheel = ttk.Progressbar(foot, length=int(150 * k), mode='indeterminate')
         self.body = ttk.Frame(self, padding=(18, 12)); self.body.pack(fill='both', expand=True); self.protocol('WM_DELETE_WINDOW', self.close); self.after(50, self.pump); self.newer = None; self.show('start'); self.after(1000, selfupdate.opened); threading.Thread(target=self.ask_newer, daemon=True).start()
     def reset(self): self.have = None; self.states = {}; self.marked = None; self.wanted = []; self.make = []; self.patched = None; self.crt = None; self.original = self.target = None; self.found = None; self.known = None; self.pack = None; self.copy = []; self.ra = None; self.build_ra = None; self.news = None; self.ids = []; self.folders = None; self.recomps = None; self.said = []; self.zips = {}
     def style(self):
         s = ttk.Style(self); cards.WIN or s.theme_use('clam'); [s.configure(x, background=LIGHT) for x in ('TFrame', 'TLabel', 'TRadiobutton', 'TCheckbutton')]
-        s.configure('Horizontal.TProgressbar', background=GREEN, troughcolor='#dfe6d3', bordercolor='#c5cfb5', lightcolor=GREEN, darkcolor=GREEN); s.configure('H.TLabel', font=('TkDefaultFont', 15, 'bold'), foreground=DARK); s.configure('Go.TButton', font=('TkDefaultFont', 10, 'bold')); s.configure('Big.TButton', padding=12, anchor='w'); s.configure('Treeview', rowheight=int(24 * self.k)); s.configure('Red.TLabel', foreground='#a32020')
+        s.configure('Horizontal.TProgressbar', background=GREEN, troughcolor='#dfe6d3', bordercolor='#c5cfb5', lightcolor=GREEN, darkcolor=GREEN); s.configure('H.TLabel', font=('TkDefaultFont', 15, 'bold'), foreground=DARK); s.configure('Go.TButton', font=('TkDefaultFont', 10, 'bold')); s.configure('Big.TButton', padding=(12, 7), anchor='w'); s.configure('Treeview', rowheight=int(24 * self.k)); s.configure('Red.TLabel', foreground='#a32020')
     # ---- work in the background: the window never stands still
     def run(self, f, done, failed=None, text='', stoppable=False):
         if self.busy: return
@@ -83,13 +83,19 @@ class App(tk.Tk):
                 else: self.report(*m)
         except queue.Empty: pass
         self.after(50, self.pump)
-    def tell(self, t): messagebox.showerror('Kiwilaser Installer', t, parent=self)
+    def tell(self, t): journal.write(t, 'MESSAGE: '); messagebox.showerror('Kiwilaser Installer', t, parent=self)
+    def ask(self, t, how=None, title='Kiwilaser Installer', **k): r = (how or messagebox.askyesno)(title, t, parent=self, **k); journal.write(t, 'QUESTION: '); journal.write('yes' if r else 'no', 'ANSWER: '); return r
+    def report_callback_exception(self, *e):
+        """an error behind a button: without this nobody would see it"""
+        journal.error(*e); self.tell(f'An error in the installer: {e[1] or e[0].__name__}\n\nPlease click "Report a problem" at the bottom of the window.')
+    def problem(self):
+        if not self.ask(f'This puts a file on your desktop, {journal.NAME}, and opens the page for problem reports in your browser. Drag the file into the page and say what went wrong.\n\nNothing is sent by itself. The file says what the installer did and what it told you. Your user name is not in it; names of folders, games and cards are. The page is public, and GitHub asks you to sign in (a free account).\n\nGo on?', messagebox.askokcancel, 'Report a problem'): return
+        try: q = journal.report()
+        except OSError as e: return self.tell(str(e))
+        if not __import__('webbrowser').open(journal.address()): messagebox.showinfo('Report a problem', f'The file is ready: {q}\n\nThe page for reports is {journal.ISSUES}', parent=self)
     def report(self, what, t):
         if what in ('say', 'detail'):
-            try:
-                os.makedirs(I.CACHE, exist_ok=True)
-                with open(self.log, 'a', encoding='utf-8') as f: f.write(t + '\n')
-            except OSError: pass
+            journal.write(t, '  | ' if what == 'detail' else '')
         if self.at != 'work': self.note.configure(text=f'{t}%' if what == 'bar' else t.strip()[:90]) if what != 'detail' else None; return
         if what == 'bar': self.bar.stop(); self.bar.configure(mode='determinate', value=t); self.percent.configure(text=f'{t}%')
         elif what == 'detail': self.line.configure(text=t[-100:])
@@ -98,12 +104,12 @@ class App(tk.Tk):
             if t.endswith('...'): self.head.configure(text=t); self.percent.configure(text=''); self.bar.configure(mode='indeterminate'); self.bar.start(12)
     def close(self):
         if self.busy and self.at == 'work':
-            if not messagebox.askyesno('Kiwilaser Installer', 'The card is not finished yet. Stop anyway?', default='no', parent=self): return
+            if not self.ask('The card is not finished yet. Stop anyway?', default='no'): return
             self.closing = self.stop = True; self.note.configure(text='Stopping ...'); return
         self.destroy()
     # ---- pages
     def show(self, name):
-        self.at = name; self.note.configure(text=''); [c.destroy() for c in self.body.winfo_children()]; s = ('start',) + self.STEPS[self.job]
+        self.at = name; journal.write(f'{name} ({self.job})' if name != 'start' else name, 'PAGE: '); self.note.configure(text=''); [c.destroy() for c in self.body.winfo_children()]; s = ('start',) + self.STEPS[self.job]
         name == 'start' and self.top.pack_forget() or name != 'start' and self.top.pack(fill='x', before=self.body); self.body.configure(padding=(18, 12)); self.trail.configure(text='' if name == 'start' else '   '.join(('\u25cf ' if x == name else '') + self.TITLES[x] for x in s[1:]))
         self.next.configure(text='Next', command=self.forward); self.back.configure(text='Back', command=self.backward); [b.state(['!disabled']) for b in (self.next, self.back)]
         self.next.pack_forget(); self.back.pack_forget(); name == 'start' or (self.next.pack(side='right'), self.back.pack(side='right', padx=8)); getattr(self, 'page_' + name)()
@@ -113,16 +119,16 @@ class App(tk.Tk):
     def permission(self, go):
         """before something is built on Windows: says what will be set up and what Windows is going to ask, before it asks"""
         if not cards.WIN: return go()
-        self.run(lambda say: wsl.plan(), lambda t: (not t or messagebox.askokcancel('Before the games can be built', t, parent=self)) and go(), text='Looking for the building tools ...')
+        self.run(lambda say: wsl.plan(), lambda t: (not t or self.ask(t, messagebox.askokcancel, 'Before the games can be built')) and go(), text='Looking for the building tools ...')
     def forward(self): getattr(self, 'leave_' + self.at)()
     def go(self, d=1): s = ('start',) + self.STEPS[self.job]; self.show(s[s.index(self.at) + d])
     def backward(self): self.go(-1)
     def page_start(self):
         self.body.configure(padding=0); self.neon = tk.PhotoImage(file=os.path.join(ART, 'banner.png')); self.neon = self.neon if self.k >= 1.5 else self.neon.subsample(2)
-        tk.Label(self.body, image=self.neon, bg=DARK).pack(fill='x'); f = ttk.Frame(self.body, padding=(18, 10)); f.pack(fill='both', expand=True); f.columnconfigure((0, 1), weight=1, uniform='a'); n = 0
+        tk.Label(self.body, image=self.neon, bg=DARK).pack(fill='x'); f = ttk.Frame(self.body, padding=(18, 6)); f.pack(fill='both', expand=True); f.columnconfigure((0, 1), weight=1, uniform='a'); n = 0
         for j, t, sub in (('new', 'Make a new kiwilaser card', 'from your original card and an empty card or USB stick'), ('store', 'Store', 'add ports and recomps, get newer versions'), ('games', 'Add games to a kiwilaser card', 'copies more games from the original card'), ('update', 'Build the newest RetroArch', 'compiled on this PC, newer than the ready-made one'), ('repair', 'Repair a kiwilaser card', 'when the box starts its old menu again'), ('screen', 'Normal monitor or CRT TV', 'changes a finished card (CRT: alpha, not tested)')):
-            ttk.Button(f, text=f'{t}\n{sub}', style='Big.TButton', command=lambda j=j: self.begin(j)).grid(row=n // 2, column=n % 2, sticky='nsew', padx=5, pady=5); n += 1
-        self.note.configure(text='Making a new card only reads your original card. It is not changed.')
+            ttk.Button(f, text=f'{t}\n{sub}', style='Big.TButton', command=lambda j=j: self.begin(j)).grid(row=n // 2, column=n % 2, sticky='nsew', padx=5, pady=4); n += 1
+        self.note.configure(text='Your original card is only read, never changed.')
         if self.newer:      # in the bottom bar: there is no room below the buttons
             k, t, _ = self.newer; self.note.configure(text=('A newer version of this installer is out' + (f': {t[:60]}' if t else '.')) if k == 'app' else 'A newer installer is out: it has to be downloaded again.')
             self.next.configure(text='Update this installer' if k == 'app' else 'Open the download page', command=self.renew); self.next.pack(side='right')
@@ -160,7 +166,10 @@ class App(tk.Tk):
             except Exception as e: self.q.put(('cards', ([], [], str(e))))
         if self.at == 'cards': self.busy or threading.Thread(target=f, daemon=True).start(); again and self.after(3000, self.look)
     def cards_seen(self, l, e, why=''):
-        if self.at != 'cards' or (l, e) == self.seen: return
+        if self.at != 'cards': return
+        if why: self.note.configure(text=f'The cards could not be listed: {why}'[:180])
+        if (l, e) == self.seen: return
+        journal.write('; '.join(f"{c['label'] or 'no name'} {gb(c['size'])} {c['fsver'] or c['fs']} {c['mount']}{'' if c['removable'] else ' (inside this PC)'}" for c in l) or 'none', 'CARDS: '); e and journal.write('; '.join(f"{d['name']} {gb(d['size'])} {d['text']}" for d in e), 'CAN BE ERASED: '); why and journal.write(why, 'CARDS NOT LISTED: ')
         self.seen = l, e; mine = lambda c: os.path.isfile(os.path.join(c['mount'], I.BIOS, 'md5.txt')); l = [c for c in l if c['removable']]; self.pick = {}
         def fill(t, rows, was):
             t.delete(*t.get_children())
@@ -190,9 +199,10 @@ class App(tk.Tk):
         if self.src and not a: return self.tell('Please choose the original card of your box.')
         if not b: return self.tell('Please choose the ' + ('new card.' if self.job == 'new' else 'card.' if self.job == 'store' else 'kiwilaser card.'))
         self.original = a[1] if a else None; self.target = b; self.disk = next((d for d in E if b == ('erase', d['name'])), None); self.card = None if self.disk else next(c for c in L if c['mount'] == b[1]); room = self.disk['size'] - 16 * 10**6 if self.disk else 0
+        journal.write(f"original: {self.original}; card: {b[1]}{' (to be erased)' if self.disk else ''}; patched by Pandory: {self.patched}", 'CHOSEN: ')
         if self.disk and not erase.usable(self.disk, self.original): return self.tell('The new card and the original card are the same one. The original must stay as it is.')
-        if self.disk and any(self.stock(m) for m in self.disk['mounts']) and not messagebox.askyesno('Kiwilaser Installer', 'The card you chose as the NEW card looks like an original card of a box. It would be erased completely. Is it really the right one?', icon='warning', default='no', parent=self): return
-        if self.job == 'store' and updates.card_kind(self.target[1]) == 'pandory' and not messagebox.askyesno('Kiwilaser Installer', "This card runs Pandory. Only its folders pandory and roms_pandory are changed, never the box's own files in roms. The versions before are kept in pandory/kiwilaser-installer.\n\nGo on?", default='no', parent=self): return
+        if self.disk and any(self.stock(m) for m in self.disk['mounts']) and not self.ask('The card you chose as the NEW card looks like an original card of a box. It would be erased completely. Is it really the right one?', icon='warning', default='no'): return
+        if self.job == 'store' and updates.card_kind(self.target[1]) == 'pandory' and not self.ask("This card runs Pandory. Only its folders pandory and roms_pandory are changed, never the box's own files in roms. The versions before are kept in pandory/kiwilaser-installer.\n\nGo on?", default='no'): return
         def f(say):
             if self.card: cards.check_target(self.card['mount'], self.original, 0, empty=self.job == 'new')
             if self.job == 'new': say('Reading the firmware of the original card ...'); self.pack = firmware.identify(self.original, firmware.get_index(self.url), self.patched)
@@ -209,6 +219,7 @@ class App(tk.Tk):
         v = self.screen.get(); self.about.configure(style='Red.TLabel' if v == 'yes' else 'TLabel', text={'': '', 'no': 'The normal versions are installed. Do not use this card on a CRT TV.', 'yes': 'The CRT versions (alpha) are installed: every game gets its own TV resolution.\n\nSet the box to 384x224 with the button on its back before you connect the TV. Do not use this card on a computer monitor.\n\nThis is a test version: nobody has seen it on a real CRT yet. If a picture rolls or stays black, quit the game or switch the box off, then start "CRT REPORT" in the Ports list. It writes crt-report.txt on the card for a bug report.'}[v])
     def leave_crt(self):
         if not self.screen.get(): return self.tell('Please choose Yes or No.')
+        journal.write(f'CRT: {self.screen.get()}', 'CHOSEN: ')
         if self.job == 'screen':
             self.crt = self.screen.get() == 'yes'
             return self.tell('This card is already like that. Nothing has to be changed.') if self.crt == I.crt_card(self.card['mount']) else self.start()
@@ -223,7 +234,7 @@ class App(tk.Tk):
     def picked(self): w = self.glist.chosen(); return games.pick(self.found, ','.join(w + ([] if self.films.get() else [games.NOVIDEOS]))) if w else []
     def count(self): l = self.picked(); self.sum.configure(text=f"Chosen: {text(l) if l else 'nothing'}")
     def leave_games(self):
-        self.copy = self.picked()
+        self.copy = self.picked(); journal.write(', '.join(self.glist.chosen()) + f': {text(self.copy)}' if self.copy else 'no games', 'CHOSEN: ')
         if self.job == 'games' and not self.copy: return self.tell('No games are chosen.')
         self.go() if self.job == 'new' else self.start_page()
     def page_cores(self):
@@ -241,6 +252,7 @@ class App(tk.Tk):
     def leave_cores(self):
         w = self.which.get(); self.ra = self.clist.chosen() if w == 'own' else cores.pick(w, self.base); self.build_ra = (self.ra if self.newc.get() else []) if self.newest.get() else None
         if not self.ra: return self.tell('Please mark at least one emulator.')
+        journal.write(f"{len(self.ra)} emulators, {'ready-made' if self.build_ra is None else 'build the newest RetroArch' + (' and emulators' if self.build_ra else '')}", 'CHOSEN: ')
         self.go() if self.build_ra is None else self.permission(self.go)
     # ---- the store: what is published (ports, newer versions of everything on the card) and the recomps, which are built from the user's own games
     BUILD = 'build:'      # in front of the id of a recomp pack in the list
@@ -269,10 +281,11 @@ class App(tk.Tk):
     def undo_packages(self):
         self.wanted = [i for i in self.ulist.chosen() if i in self.back_to]
         if not self.wanted: return self.tell('Mark something that was updated before: ' + ', '.join(self.have[i]['title'] if i in self.have else i for i in self.back_to))
-        if messagebox.askyesno('Kiwilaser Installer', 'Put the version before the last update back?\n\n' + '\n'.join(self.have[i]['title'] for i in self.wanted), parent=self): self.undoing = True; self.start()
+        if self.ask('Put the version before the last update back?\n\n' + '\n'.join(self.have[i]['title'] for i in self.wanted)): self.undoing = True; self.start()
     def leave_store(self):
         self.marked = self.ulist.chosen(); make = [i.removeprefix(self.BUILD) for i in self.marked if i.startswith(self.BUILD)]; self.wanted = [i for i in self.marked if not i.startswith(self.BUILD)]
         if not self.marked: return self.tell('Nothing is marked.')
+        journal.write(', '.join(self.marked), 'CHOSEN: ')
         if make != self.make: self.make = make; self.recomps = None; self.ids = []
         self.go() if make else self.start()
     def page_recomps(self):
@@ -296,12 +309,12 @@ class App(tk.Tk):
         def done(r):
             ready(); self.recomps, self.said, self.zips = r
             if not {i for i, _ in self.recomps} - before: self.said = [f'No {"more " if before else ""}game that can be built was found in {added}.'] + self.said + packs.seen([added], self.said)
-            self.rfill()
+            journal.write(', '.join(t for _, t in self.recomps) or 'nothing', f'FOUND in {added}: '); journal.write('\n'.join(self.said), 'SAID: '); self.rfill()
         self.run(lambda say: packs.find(self.kit, self.folders, say, self.make), done, lambda why: (ready(), why and self.tell(why)), 'Looking for games that can be built (some minutes on a slow card) ...')
     def leave_recomps(self):
         self.ids = self.rlist.chosen()
         if not self.ids: return self.tell('No games are marked yet. Click the ones you want in the list.' if self.recomps else 'Add the folder with your arcade games first, or go back and take the mark off the recomps.')
-        free = __import__('shutil').disk_usage(self.card['mount']).free; need = packs.room(self.zips, self.ids) + sum(self.have[i]['room'] for i in self.wanted)
+        journal.write(', '.join(self.ids), 'CHOSEN: '); free = __import__('shutil').disk_usage(self.card['mount']).free; need = packs.room(self.zips, self.ids) + sum(self.have[i]['room'] for i in self.wanted)
         if need > free: return self.tell(f'The card is too full: about {gb(need)} are needed and {gb(free)} are free. Mark fewer games, or make room on the card.')
         self.permission(self.start)
     def page_update(self):
@@ -312,7 +325,7 @@ class App(tk.Tk):
         if back: ttk.Button(b, text='Go back to the versions before the last update', command=self.undo).pack(side='left', padx=(14, 0))
         self.usum.pack(anchor='w'); self.ulist.changed(); self.next.configure(text='Update')
     def undo(self):
-        if messagebox.askyesno('Kiwilaser Installer', 'Put the RetroArch versions from before the last update back on the card?', parent=self): self.back_ra = True; self.start()
+        if self.ask('Put the RetroArch versions from before the last update back on the card?'): self.back_ra = True; self.start()
     def leave_update(self):
         self.ids = self.ulist.chosen()
         if not self.ids: return self.tell('Nothing is marked.')
@@ -335,7 +348,7 @@ class App(tk.Tk):
         self.line = ttk.Label(self.body, foreground=GREY); self.line.pack(anchor='w', pady=2); f = ttk.Frame(self.body); f.pack(fill='both', expand=True, pady=6); s = ttk.Scrollbar(f); s.pack(side='right', fill='y'); self.text = tk.Text(f, height=10, wrap='word', state='disabled', relief='flat', bg='white', yscrollcommand=s.set); s.configure(command=self.text.yview); self.text.pack(fill='both', expand=True)
         self.next.pack_forget(); self.back.configure(text='Stop', command=self.halt)
     def halt(self):
-        if messagebox.askyesno('Kiwilaser Installer', 'Stop now? The card will not be finished.', default='no', parent=self): self.stop = True; self.back.state(['disabled']); self.head.configure(text='Stopping ...'); cards.WIN and threading.Thread(target=wsl.stop, daemon=True).start()
+        if self.ask('Stop now? The card will not be finished.', default='no'): self.stop = True; self.back.state(['disabled']); self.head.configure(text='Stopping ...'); cards.WIN and threading.Thread(target=wsl.stop, daemon=True).start()
     def start(self):
         self.show('work'); self.good = False; self.left = []; cache = I.CACHE
         def f(say):
@@ -381,7 +394,7 @@ class App(tk.Tk):
         if self.job == 'new': self.report('say', 'Take the card out of this PC with "Eject" first.\nPorts and recomps: "Store" on the first page adds them, now or later.')
     def broken(self, why):
         self.bar.configure(mode='determinate', value=0); self.percent.configure(text='')
-        t = 'The card is ready, but not everything was built.' if self.good else 'Stopped. The card is not finished.' if self.job == 'new' else 'Stopped.'; self.ended(t, '#a32020'); why and self.report('say', '\n' + why); self.report('say', f'The whole report is in {self.log}')
+        t = 'The card is ready, but not everything was built.' if self.good else 'Stopped. The card is not finished.' if self.job == 'new' else 'Stopped.'; self.ended(t, '#a32020'); why and self.report('say', '\n' + why); self.report('say', 'To report this, click "Report a problem" at the bottom of the window.')
 def main():
     if cards.WIN:
         import ctypes
@@ -389,7 +402,7 @@ def main():
         except Exception: pass
     c = os.path.join(HOME, 'changes'); e = os.environ.get; url = e('KIWILASER_URL') or (pathlib.Path(c).as_uri() if os.path.isdir(c) else '')
     a = App(e('KIWILASER_BASE') or os.path.join(HOME, 'base'), e('KIWILASER_CPS2') or os.path.join(HOME, 'packs'), e('KIWILASER_RA') or os.path.join(HOME, 'ra-kit'), url, e('KIWILASER_CRT'))
-    if not os.path.isdir(a.base) or not os.path.isdir(a.crt_files) or not url: a.withdraw(); messagebox.showerror('Kiwilaser Installer', 'The installer is not complete. Please unpack the whole zip file into a folder first, then start it from there.'); return 1
+    if not os.path.isdir(a.base) or not os.path.isdir(a.crt_files) or not url: a.withdraw(); a.tell('The installer is not complete. Please unpack the whole zip file into a folder first, then start it from there.'); return 1
     a.mainloop(); return 0
 if __name__ == '__main__':
     v = selfupdate.best()

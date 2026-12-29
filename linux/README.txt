@@ -18,3 +18,7 @@ Recomps are built from your own arcade games: give it the folder they are in. Fo
 and/or kinst2.zip + kinst2.chd. Building needs a compiler; when something is missing, it shows the command that installs it.
 
 Everything can also be given as options:    ./kiwilaser-installer --help
+
+Something went wrong? Choose "Report a problem" in the menu, or:    ./kiwilaser-installer --report
+It puts the file kiwilaser-report.txt on your desktop. Nothing is sent by itself, and your user name is not in the file. Please attach it to a
+report on https://github.com/Kiwi-Laser/installer/issues. The whole log is ~/.cache/kiwilaser/installer.log.

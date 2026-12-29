@@ -1,7 +1,7 @@
 """Windows: the building is done in a small Ubuntu of our own inside WSL (Windows' own Linux). Nobody has to choose a user name or password, other Linuxes on the PC are not touched, and it can be taken away again."""
 import hashlib, os, shutil, subprocess, sys, threading, urllib.request
 sys.dont_write_bytecode = True
-import cards
+import cards, journal
 NAME = 'kiwilaser-build'; H = os.path.dirname(os.path.abspath(__file__))
 HOME = os.path.join(os.environ.get('LOCALAPPDATA') or os.path.expanduser('~/.cache'), 'Kiwilaser')
 ROOT = 'https://cdimage.ubuntu.com/ubuntu-base/releases/24.04/release/ubuntu-base-24.04.5-base-amd64.tar.gz'; SHA = 'e77b6f10c2590cef872b33ee9f635a0e3fd1f57fb074c0e52b5c7f56147a0c86'
@@ -13,8 +13,8 @@ def decode(b):
     return (b.decode('utf-16-le', 'replace') if b.count(0) * 3 > len(b) else b.decode('utf-8', 'replace')).replace('\0', '').replace('\r', '')
 def wsl(*a): 
     try: r = subprocess.run(['wsl.exe', *a], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, env=os.environ | {'WSL_UTF8': '1'}, **HIDDEN)
-    except FileNotFoundError: return 127, ''
-    return r.returncode, decode(r.stdout).strip()
+    except FileNotFoundError: journal.write(f"{' '.join(a)} -> there is no wsl.exe", 'WSL: '); return 127, ''
+    t = decode(r.stdout).strip(); journal.write(f"{' '.join(a)} -> {r.returncode} {' / '.join(t.splitlines())[:300]}", 'WSL: '); return r.returncode, t
 def names(): c, t = wsl('-l', '-q'); return [l.strip() for l in t.split('\n') if l.strip()] if c == 0 else []
 def ready(): return NAME in names() and wsl('-d', NAME, '-u', 'root', '-e', 'test', '-e', '/root/tools-ok')[0] == 0
 def there(): return wsl('--status')[0] == 0
@@ -43,7 +43,7 @@ def setup(say=print):
     if ready(): return
     if not there():
         say('Turning on WSL (Windows Subsystem for Linux, from Microsoft). Windows now asks if this app may make changes: click Yes ...')
-        c = cards.wincards.elevated(['wsl.exe', '--install', '--no-distribution'])
+        c = cards.wincards.elevated(['wsl.exe', '--install', '--no-distribution']); journal.write(f"--install -> {'refused' if c is None else c}", 'WSL: ')
         if c is None: raise WslError('WSL was not turned on, because Windows got a "No" or no answer to its question. Nothing was changed. Games can only be built with it; everything else in this installer works without.')
         if not there(): raise Restart('WSL is installed now. Please restart Windows and start this installer again to build the games. The card itself is finished and can be used.')
     if NAME not in names():

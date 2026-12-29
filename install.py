@@ -11,9 +11,11 @@
                        install.py --repair CARD                       puts the kiwilaser files back into roms/"""
 import argparse, os, pathlib, shutil, sys, time
 sys.dont_write_bytecode = True
-import cards, cores, erase, firmware, games, packs, raupdate, updates
+import builtins, subprocess
+import journal, cards, cores, erase, firmware, games, packs, raupdate, updates
+def print(*a, **k): builtins.print(*a, **k); journal.write(' '.join(map(str, a)))      # (in the terminal; the window has its own way to the log)
 packs_ = packs      # (install() has a number called packs)
-H = os.environ.get('KIWILASER_HOME') or os.path.dirname(os.path.abspath(__file__)); BIOS = 'kiwilaser_bios'; SCREEN = 'kiwilaser/screen.txt'; CACHE = os.path.join(os.environ['LOCALAPPDATA'], 'Kiwilaser') if cards.WIN else os.path.join(os.path.expanduser('~'), '.cache', 'kiwilaser'); HIDE = cards.RO | cards.HIDDEN | cards.SYSTEM
+H = os.environ.get('KIWILASER_HOME') or os.path.dirname(os.path.abspath(__file__)); BIOS = 'kiwilaser_bios'; SCREEN = 'kiwilaser/screen.txt'; CACHE = packs.CACHE; HIDE = cards.RO | cards.HIDDEN | cards.SYSTEM
 def base_files(base):
     out = []
     for d, _, fs in os.walk(base):
@@ -138,20 +140,29 @@ def put_back(card, say=None, step=None):
         cards.write(os.path.join(b, n), t, h, step); os.path.exists(q) and cards.fat_attr(q, 0); cards.replace(t, q); cards.fat_attr(q, HIDE); say and say(f'{n}: put back')
     with open(os.path.join(b, 'checked'), 'w', newline='\n') as f: f.writelines(f'{n} new\n' for _, _, n in L)
     cards.flush(card)
+HINT = 'To report this: start the installer again and choose "Report a problem", or use --report.'
 def answer(q):
     """input() that forgets keys pressed before the question was on the screen"""
     try: import termios; termios.tcflush(sys.stdin, termios.TCIFLUSH)
     except Exception: pass        # not a terminal, or Windows
-    return input(q)
+    x = input(q); journal.write(f'{q.strip()} -> {x}', 'QUESTION: '); return x
+def shown(cmd, env=None):
+    """a build in the terminal: its lines are seen at once and go into the log"""
+    p = subprocess.Popen(cmd, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT); left = b''
+    try:
+        while b := os.read(p.stdout.fileno(), 1 << 16):
+            sys.stdout.flush(); sys.stdout.buffer.write(b); sys.stdout.buffer.flush(); *l, left = (left + b).split(b'\n'); l and journal.write(b'\n'.join(l).decode('utf-8', 'replace'), '  | ')
+        left and journal.write(left.decode('utf-8', 'replace'), '  | '); return p.wait()
+    except BaseException: p.terminate(); p.wait(); raise
 def main():
     try: os.getcwd()
     except OSError: os.chdir('/')      # the terminal stands in a folder that is gone, e.g. of a card that was taken out
     if hasattr(sys.stdout, 'reconfigure'): sys.stdout.reconfigure(line_buffering=True)
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument('--cores', help='RetroArch emulators on the new card: all, usual, none, or a list like snes9x,fceumm (asked when left out)')
+    p.add_argument('--report', action='store_true', help='makes the file for a problem report'); p.add_argument('--cores', help='RetroArch emulators on the new card: all, usual, none, or a list like snes9x,fceumm (asked when left out)')
     p.add_argument('--ra', choices=('ready', 'update', 'build'), help='RetroArch: the ready-made programs, update only RetroArch itself, or also the emulators (asked when left out)'); p.add_argument('--ra-kit', default=os.path.join(H, 'ra-kit'))
     p.add_argument('--crt', choices=('yes', 'no'), help='do you have a CRT machine (CRT TV or 15 kHz arcade monitor)? Chooses the versions of MAME 2010 and RetroArch (asked when left out)'); p.add_argument('--crt-files', default=os.path.join(H, 'crt'))
-    p.add_argument('--patched', choices=('yes', 'no'), help='has the original card been patched by Pandory? Then the untouched files are taken from its pandory_backups folder (asked when left out)'); p.add_argument('--original'); p.add_argument('--new'); p.add_argument('--repair'); p.add_argument('--update-ra', metavar='CARD'); p.add_argument('--ra-back', metavar='CARD'); p.add_argument('--add-games', metavar='CARD'); p.add_argument('--games', help="all, none, or a list of: arcade,nes,snes,megadrive,consoles,playstation (asked when left out). The preview videos of the games come along; add novideos to leave them out"); p.add_argument('--add-cps2', metavar='CARD'); p.add_argument('--roms', metavar='FOLDER', action='append', help='arcade games to build the recomps from (may be given more than once)'); p.add_argument('--store', '--update', metavar='CARD'); p.add_argument('--screen', metavar='CARD', help='changes a finished kiwilaser card between normal monitor and CRT TV (with --crt yes|no, else it asks)'); p.add_argument('--earlier', metavar='CARD'); p.add_argument('--ports', help='all, none, or a list like openjazz,sdlpop (asked when left out)'); p.add_argument('--cps2', help='recomps from the store: all, none, updates, or game ids (asked when left out)'); p.add_argument('--kit', default=os.path.join(H, 'packs'), help='the folder of the packs that came with the installer'); p.add_argument('--base', default=os.path.join(H, 'base')); p.add_argument('--url', default=os.environ.get('KIWILASER_URL') or (pathlib.Path(H, 'changes').as_uri() if os.path.isdir(os.path.join(H, 'changes')) else '')); p.add_argument('--cache', default=CACHE); p.add_argument('--yes', action='store_true', help=argparse.SUPPRESS); a = p.parse_args()
+    p.add_argument('--patched', choices=('yes', 'no'), help='has the original card been patched by Pandory? Then the untouched files are taken from its pandory_backups folder (asked when left out)'); p.add_argument('--original'); p.add_argument('--new'); p.add_argument('--repair'); p.add_argument('--update-ra', metavar='CARD'); p.add_argument('--ra-back', metavar='CARD'); p.add_argument('--add-games', metavar='CARD'); p.add_argument('--games', help="all, none, or a list of: arcade,nes,snes,megadrive,consoles,playstation (asked when left out). The preview videos of the games come along; add novideos to leave them out"); p.add_argument('--add-cps2', metavar='CARD'); p.add_argument('--roms', metavar='FOLDER', action='append', help='arcade games to build the recomps from (may be given more than once)'); p.add_argument('--store', '--update', metavar='CARD'); p.add_argument('--screen', metavar='CARD', help='changes a finished kiwilaser card between normal monitor and CRT TV (with --crt yes|no, else it asks)'); p.add_argument('--earlier', metavar='CARD'); p.add_argument('--ports', help='all, none, or a list like openjazz,sdlpop (asked when left out)'); p.add_argument('--cps2', help='recomps from the store: all, none, updates, or game ids (asked when left out)'); p.add_argument('--kit', default=os.path.join(H, 'packs'), help='the folder of the packs that came with the installer'); p.add_argument('--base', default=os.path.join(H, 'base')); p.add_argument('--url', default=os.environ.get('KIWILASER_URL') or (pathlib.Path(H, 'changes').as_uri() if os.path.isdir(os.path.join(H, 'changes')) else '')); p.add_argument('--cache', default=CACHE); p.add_argument('--yes', action='store_true', help=argparse.SUPPRESS); a = p.parse_args(); journal.start(a.cache, 'terminal', packs.VERSION, os.environ.get('KIWILASER_HOME_VERSION') or packs.VERSION); journal.hooks(); journal.write(' '.join(sys.argv[1:]) or 'none', 'OPTIONS: '); run = None if cards.WIN else shown
     def ask(title, new=False, other=None):
         while True:
             l = [c for c in cards.listing() if c['removable'] and (not new or (c['fs'] == 'vfat' and c['fsver'] == 'FAT32' and c['mount'] != other and not cards.content(c['mount'])))]     # only cards that can really be used
@@ -272,18 +283,20 @@ def main():
         add = pick_ports([e for i, e in sorted(have.items(), key=lambda x: x[1]['title'].lower()) if st[i][0] in ('absent', 'switch') and e['kind'] == 'port'])
         w = [have[i] for i in new + add]
         if w: print(f'{len(updates.install(w, card, a.cache))} of {len(w)} are on the card.')
-        if kind == 'kiwilaser' and not (a.yes and a.cps2 is None): f, ids = ask_cps2(card); ids and add_cps2(a.kit, f, ids, card, out)
+        if kind == 'kiwilaser' and not (a.yes and a.cps2 is None): f, ids = ask_cps2(card); ids and add_cps2(a.kit, f, ids, card, out, run=run)
     out = os.path.join(a.cache, 'cps2')
     def menu():
-        print("Kiwilaser Installer\n\n  1. Make a new kiwilaser card   (from your original card and an empty card or USB stick)\n  2. Store                       (add ports and recomps, get newer versions)\n  3. Add games                   (copies more games from the original card)\n  4. Build the newest RetroArch  (compiled on this PC)\n  5. Repair a kiwilaser card     (when the box starts its old menu again)\n  6. Normal monitor or CRT TV    (changes a finished card; the CRT versions are ALPHA, not tested on a real CRT)")
+        print("Kiwilaser Installer\n\n  1. Make a new kiwilaser card   (from your original card and an empty card or USB stick)\n  2. Store                       (add ports and recomps, get newer versions)\n  3. Add games                   (copies more games from the original card)\n  4. Build the newest RetroArch  (compiled on this PC)\n  5. Repair a kiwilaser card     (when the box starts its old menu again)\n  6. Normal monitor or CRT TV    (changes a finished card; the CRT versions are ALPHA, not tested on a real CRT)\n  7. Report a problem")
         while True:
             x = answer('Number (Enter = stop): ').strip()
             if not x: raise KeyboardInterrupt
-            if x in ('1', '2', '3', '4', '5', '6'): break
-            print('  Please type a number from 1 to 6.')
-        if x != '1': setattr(a, {'2': 'store', '3': 'add_games', '4': 'update_ra', '5': 'repair', '6': 'screen'}[x], ask('Which one is your kiwilaser card?' if x != '2' else 'Which one is your card? (kiwilaser or Pandory)'))
+            if x in ('1', '2', '3', '4', '5', '6', '7'): break
+            print('  Please type a number from 1 to 7.')
+        if x == '7': a.report = True
+        elif x != '1': setattr(a, {'2': 'store', '3': 'add_games', '4': 'update_ra', '5': 'repair', '6': 'screen'}[x], ask('Which one is your kiwilaser card?' if x != '2' else 'Which one is your card? (kiwilaser or Pandory)'))
     try:
         if len(sys.argv) == 1: menu()
+        if a.report: print(f'This file says what the installer did and what it told you. Your user name is not in it; names of folders, games and cards are:\n  {journal.report()}\nNothing was sent. Please attach it to a report on this public page, and say what went wrong:\n  {journal.ISSUES}'); return 0
         if a.store: store(a.store); return 0
         if a.earlier:
             for i in (a.ports or '').split(','): updates.go_back(i, a.earlier)
@@ -292,9 +305,9 @@ def main():
             print('This card is now for a ' + ('CRT TV.' if crt_card(a.screen) else 'normal monitor.')); c = ask_crt(); change_screen(a.screen, bool(c), a.base, a.crt_files, a.cache, home=a.kit); print('Done.'); return 0
         if a.repair: put_back(a.repair, print); print('The card is repaired.'); return 0
         if a.ra_back: raupdate.go_back(a.ra_back); return 0
-        if a.update_ra: update_ra(a.ra_kit, a.update_ra, os.path.join(a.cache, 'retroarch'), ids=None if a.cores in (None, 'all') else a.cores.split(',')); return 0
+        if a.update_ra: update_ra(a.ra_kit, a.update_ra, os.path.join(a.cache, 'retroarch'), ids=None if a.cores in (None, 'all') else a.cores.split(','), run=run); return 0
         if a.add_cps2:
-            f, ids = ask_cps2(a.add_cps2); ids and add_cps2(a.kit, f, ids, a.add_cps2, out); return 0
+            f, ids = ask_cps2(a.add_cps2); ids and add_cps2(a.kit, f, ids, a.add_cps2, out, run=run); return 0
         if a.add_games:
             o = a.original or ask('Which one is the ORIGINAL card of your box? (it is only read)'); add_games(o, a.add_games, ask_games(o)); return 0
         if a.patched is None:
@@ -312,9 +325,10 @@ def main():
             if x in ('n', 'no'): raise KeyboardInterrupt
             print('  Please type yes or no.')
         install(o, n, a.base, a.url, a.cache, copy=copy, ra=ra, crt=crt, patched=patched, have=have)
-        if newest is not None: update_ra(a.ra_kit, n, os.path.join(a.cache, 'retroarch'), ids=newest, original=o)
+        if newest is not None: update_ra(a.ra_kit, n, os.path.join(a.cache, 'retroarch'), ids=newest, original=o, run=run)
         print('Ports and recomps: "Store" in the menu adds them, now or later.'); return 0
-    except (cards.CardError, firmware.FirmwareError, packs.BuildError, cores.BuildError) as e: print(f'\nSTOPPED: {e}'); return 1
-    except OSError as e: print(f'\nSTOPPED: the card could not be read or written: {e}'); return 1
+    except (cards.CardError, firmware.FirmwareError, packs.BuildError, cores.BuildError) as e: print(f'\nSTOPPED: {e}'); print(HINT); return 1
+    except OSError as e: print(f'\nSTOPPED: the card could not be read or written: {e}'); print(HINT); return 1
     except (KeyboardInterrupt, EOFError): print('\nStopped. The original card was not changed.'); return 130
+    except Exception as e: journal.error(*sys.exc_info()); print(f'\nAn error in the installer: {type(e).__name__}: {e}'); print(HINT); return 1
 if __name__ == '__main__': sys.exit(main())

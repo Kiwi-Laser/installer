@@ -39,4 +39,7 @@ To remove it later, type this in a command window:   wsl --unregister kiwilaser-
 For Killer Instinct 1 and 2 choose the folder with MAME's kinst.zip + kinst.chd and/or kinst2.zip + kinst2.chd (a .chd inside a zip
 is fine). On the box recomps are in the Ports list; the first 15 seconds of a start of Killer Instinct are slow.
 
-The report of the last run is in  %LOCALAPPDATA%\Kiwilaser\installer.log
+SOMETHING WENT WRONG?
+Click "Report a problem" at the bottom of the window. It puts the file kiwilaser-report.txt on your desktop and opens the page for
+problem reports. Drag the file into the page and say what happened. Nothing is sent by itself, and your user name is not in the file.
+The whole log is in  %LOCALAPPDATA%\Kiwilaser\installer.log

@@ -14,8 +14,8 @@ STORE = 'Kiwi-Laser/catalog'
 RELEASED = 2026122903      # the newest part in the first installer that reads "packages" (pre-alpha 2), later: in the installer that people can download
 INSTALLER = 20261229       # its number (packs.VERSION in it): installers with a lower one say that a newer one is out
 HOME = 20261229            # the oldest installer whose files the current programs can work with: raise it when they need something new in base/, packs/ ...
-NEWS = ''                  # one line about the new programs, shown in the window
-APP = 'cards wincards fat32 changes firmware games cores packs erase raupdate updates selfupdate install wsl gui'.split()
+NEWS = 'a log that says what went wrong, and a button to report it'                  # one line about the new programs, shown in the window
+APP = 'journal cards wincards fat32 changes firmware games cores packs erase raupdate updates selfupdate install wsl gui'.split()
 sys.dont_write_bytecode = True; sys.path.insert(0, C + '/installer'); import packs, install as I, updates as U
 if len(sys.argv) < 2: sys.exit(__doc__)
 args = sys.argv[2:]; stable = {}
@@ -109,9 +109,9 @@ if packs.VERSION > max(INSTALLER, HOME):      # programs newer than in every rel
             with open(f'{C}/installer/{f}', 'rb') as h: z.writestr(zipfile.ZipInfo(f, (2026, 1, 1, 0, 0, 0)), h.read(), zipfile.ZIP_DEFLATED)
     app = {'app': {'version': packs.VERSION, 'home': HOME, 'news': NEWS} | file(q, n)}; os.remove(q); print(f'  the installer itself: {packs.VERSION}')
 with open(S + '/index.json') as f: builders = [pack(p) for p in json.load(f)['packs']]
-before = {}
+before, had = {}, None
 if os.path.isfile(D + '/index.json'):
-    with open(D + '/index.json') as f: d = json.load(f); before = {(p['id'], p.get('for')): p['version'] for p in d['packs'] + d['packages']}
+    with open(D + '/index.json') as f: d = json.load(f); had = d.get('app', {}).get('version'); before = {(p['id'], p.get('for')): p['version'] for p in d['packs'] + d['packages']}
 for n in os.listdir(D + '/files'):
     if n not in keep: os.remove(f'{D}/files/{n}')
 with open(D + '/index.json', 'w', newline='\n') as f: json.dump({'format': 1} | app | {'installer': {'version': INSTALLER, 'url': 'https://github.com/Kiwi-Laser/installer/releases'}, 'packs': builders, 'packages': packages}, f, indent=1)
@@ -130,6 +130,7 @@ with open(D + '/README.md', 'w', encoding='utf-8', newline='\n') as f: f.write(p
 # ---- what is new
 after = {(p['id'], p.get('for')): p['version'] for p in builders + packages}; name = lambda k: k[0] + (f' ({k[1]})' if k[1] else '')
 news = [f'{name(k)}: {U.day(before[k]) + " -> " if k in before else "new, "}{U.day(v)}' for k, v in after.items() if before.get(k) != v] + [f'{name(k)}: taken out' for k in before if k not in after]
+if app and packs.VERSION != had: news.insert(0, f'the installer itself: {U.day(packs.VERSION)}, offered to everybody who has {U.day(HOME)} or newer: "{NEWS}"')
 # ---- the store's own releases that are not there yet
 have = {r['tag_name']: {a['name']: a.get('digest') for a in r['assets']} for r in releases(STORE) if not r['draft']}; shutil.rmtree(NEWREL, ignore_errors=True); os.makedirs(NEWREL); todo = []
 for e in lines:

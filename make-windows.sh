@@ -5,7 +5,7 @@ set -e
 C=/opt/pandorydx/ports/cfw; H=$C/installer; D=$C/dist; W=$C/build/win; O="$D/installer-windows/Kiwilaser Installer"; A="$O/app"
 rm -rf "$D/installer-windows"; mkdir -p "$A/ra-kit"
 cp -r "$W/x/python" "$A/python"; (cd "$A/python"; rm -rf include libs Scripts Lib/{test,ensurepip,idlelib,turtledemo,pydoc_data,lib2to3} Lib/site-packages/* tcl/{nmake,tix*,*.lib,*.sh} DLLs/_test* DLLs/_ctypes_test* ; find . -name __pycache__ -prune -exec rm -rf {} +)
-python3 -B "$H/make-parts.py"; cp "$H/catalog.pub" "$H/parts.json" "$H/pack-build.sh" "$A/"; cp "$H"/{selfupdate,updates,cards,wincards,fat32,changes,firmware,games,cores,packs,erase,raupdate,install,wsl,gui}.py "$H/win-build.sh" "$H/known-games.txt" "$H/cores.txt" "$A/"; bash "$H/win/make-art.sh" "$A/art"
+python3 -B "$H/make-parts.py"; cp "$H/catalog.pub" "$H/parts.json" "$H/pack-build.sh" "$A/"; cp "$H"/{journal,selfupdate,updates,cards,wincards,fat32,changes,firmware,games,cores,packs,erase,raupdate,install,wsl,gui}.py "$H/win-build.sh" "$H/known-games.txt" "$H/cores.txt" "$A/"; bash "$H/win/make-art.sh" "$A/art"
 cp -r --reflink=auto "$D/installer-base" "$A/base"; cp -r --reflink=auto "$D/installer-crt" "$A/crt"
 # the builders travel as one packed file each: Windows cannot hold their links and same-but-for-capitals names
 (cd "$D/installer-ra"; tar -I "$(command -v pigz || echo gzip)" -cf "$A/ra-kit/kit.tar.gz" --owner=0 --group=0 builder sdk; mkdir "$A/ra-kit/builder"; cp builder/pandorydx-build.sh "$A/ra-kit/builder/")

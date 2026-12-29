@@ -58,6 +58,15 @@ WSL itself can be removed under Settings, Apps, "Windows Subsystem for Linux".
 
 On Linux no WSL is needed: the installer uses your own compiler and shows the command that installs what is missing. It never runs `sudo` for you.
 
+## Something went wrong?
+
+Click **Report a problem** at the bottom of the installer's window (Linux: number 7 in the menu). It puts the file `kiwilaser-report.txt` on your desktop and opens the
+[page for problem reports](https://github.com/Kiwi-Laser/installer/issues). Drag the file into the page and say what you did and what happened.
+
+- **Nothing is sent by itself.** You see the file first, and you decide.
+- The file says what the installer did and everything it told you, with the version of the installer and of Windows or Linux. **Your user name is not in it**; names of folders, games and cards are. The page is public.
+- Pre-alpha 2 without that button: on the first page, click "Update this installer". The older log is in `%LOCALAPPDATA%\Kiwilaser\installer.log`; it can have your user name in folder names, so look through it before you post it.
+
 ## Which boxes
 
 All of these are Linux boxes with the RK3128 chip whose SD card has `had.zip` and `hadc.zip` (or `hads.zip`) in its `roms` folder.
@@ -85,6 +94,6 @@ lines to send in an [issue](https://github.com/Kiwi-Laser/installer/issues), so 
 
 ## Files
 
-`gui.py` is the window, `install.py` the same in a terminal (the Linux version), `packs.py` the recomps, `updates.py` the store, `wsl.py` the building on Windows, `selfupdate.py` how the installer updates itself, [CATALOG.md](CATALOG.md) how to add or update them.
+`gui.py` is the window, `install.py` the same in a terminal (the Linux version), `packs.py` the recomps, `updates.py` the store, `wsl.py` the building on Windows, `journal.py` the log and the problem report, `selfupdate.py` how the installer updates itself, [CATALOG.md](CATALOG.md) how to add or update them.
 `make-windows.sh` and `make-linux.sh` put the two versions together. The build scripts expect the maintainer's folders (`/opt/pandorydx/ports/cfw`) and the finished
 packages of the ports; they do not run from this repository alone.
