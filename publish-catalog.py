@@ -83,7 +83,7 @@ with cf.ThreadPoolExecutor(8) as x: packages = [p for p in x.map(port, lines) if
 for a in packages:
     b = next((b for b in packages if b is not a and b['main'] == a['main']), None)
     if b: a['instead'] = b['id']; e, o = (next(l for l in lines if l['id'] == x['id']) for x in (a, b)); a['drop'] = sorted(set(o['names']) - set(e['names']))
-for a, b in [(a, next(b for b in packages if b['id'] == a['instead'])) for a in packages if 'instead' in a and a['id'] < a['instead']]: both = {f: sorted({*a['settings'].get(f, []), *b['settings'].get(f, [])}) for f in {*a['settings'], *b['settings']}}; a['settings'] = b['settings'] = both
+for a, b in [(a, next(b for b in packages if b['id'] == a['instead'])) for a in packages if 'instead' in a and a['id'] < a['instead']]: both = {f: sorted({*a['settings'].get(f, []), *b['settings'].get(f, [])}) for f in sorted({*a['settings'], *b['settings']})}; a['settings'] = b['settings'] = both
 if stable:      # remember them
     tags = {e['id']: e['tag'] for e in lines if e['id'] in stable}
     text = '\n'.join(' | '.join([*(c.strip() for c in l.split('|')[:-1]), tags[l.split('|')[0].strip()]]) if l.split('|')[0].strip() in tags else l for l in text.split('\n'))
