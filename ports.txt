@@ -9,7 +9,7 @@
 cannonball | cannonball | cannonball.zip | cannonball/cannonball | CannonBall (OutRun) | OutRun ROMs, see pandory/cannonball/README.txt | Enhanced OutRun engine | pandorydx-20261217
 hypseus | hypseus-singe-2.12.1 | hypseus.zip | hypseus/hypseus | Hypseus Singe (laserdisc games) | laserdisc games, see pandory/hypseus/README.txt | LaserDisc games (Daphne and Singe) | pandorydx-20261215
 mvc2 | mvc2-naomi-dc | mvc2.zip | mvc2/mvc2 | Marvel vs. Capcom 2 | your game files, see pandory/mvc2/README.txt | Native port, the arcade game and the Dreamcast version | pandorydx-20261228-2
-nbajam | NBA-JAM---Recompiled | nbajam.zip | nbajam/NBAJamRecomp | NBA Jam | nbajam.zip, nbajamte.zip, nbahangt.zip or nbamht.zip in pandory/nbajam/roms | NBA Jam, Tournament Edition and Hangtime; not at full speed yet | pandorydx-20261222
+nbajam | NBA-JAM---Recompiled | nbajam.zip | nbajam/NBAJamRecomp | NBA Jam | nbajam.zip, nbajamte.zip, nbahangt.zip or nbamht.zip in pandory/nbajam/roms | NBA Jam, Tournament Edition and Hangtime; NBA Jam at full speed since the version of 2026-12-30 | pandorydx-20261230
 outrunners | outrunners-port | outrunners.zip | outrunners/OutRunners | OutRunners | orunners.zip in pandory/outrunners | Native port of the Sega arcade game | pandorydx-20261222
 sfiii | sfIII-cps3-port | sfiii.zip | sfiii/sfiii | Street Fighter III | sfiiin.zip in pandory/sfiii/roms | New Generation, native port of the arcade program | pandorydx-20261226
 tmnt | tmnt-port | tmnt.zip | tmnt/TMNT | Teenage Mutant Ninja Turtles | the arcade ROMs, see pandory/tmnt/README.txt | The arcade game and the console version | pandorydx-20261216-2

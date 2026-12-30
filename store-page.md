@@ -23,7 +23,7 @@ choose **Store** and mark them. On Windows this needs WSL, Microsoft's Linux par
 [what Windows will ask, and why](https://github.com/Kiwi-Laser/installer#what-windows-will-ask-you-and-why). Ports need nothing of the kind.
 
 Measured on a Pandora Saga DX 5000: Killer Instinct 1 and 2 at 59.5 fps on all 24 stages with frameskip off, and 16 of the 96 Capcom games at 59.6 fps with every picture drawn.
-The other 80 can be built, but nobody has tried them on a box yet. [More measured games](https://github.com/Kiwi-Laser#measured-speed-on-a-real-box)
+The other 80 can be built, but nobody has tried them on a box yet. NBA Jam runs at its own 54.7 fps with every picture drawn (one player); its followers can be built, but are not tried yet. [More measured games](https://github.com/Kiwi-Laser#measured-speed-on-a-real-box)
 
 {recomps}
 ## Pandory cards
