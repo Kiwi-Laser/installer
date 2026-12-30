@@ -1,29 +1,45 @@
-# Kiwilaser Installer (pre-alpha)
+# Kiwilaser Installer: Custom Firmware (CFW) for Pandora Box DX, Saga DX and CX
+
+<p align="center"><img src="art/banner.png" alt="Kiwilaser custom firmware installer for Pandora Box arcade machines" width="820"></p>
 
 *Kiwi Laser is made by a Kiwi who is laser focused on improving Linux Pandora's boxes.*
 
-Makes a kiwilaser card for a Linux-based Pandora box from the box's own SD card. The original card is only read.
+**The Kiwilaser Installer puts custom firmware on a new SD card or USB stick for your Linux-based Pandora Box arcade machine (Rockchip RK3128).** You get EmulationStation, RetroArch, MAME 2010 and your own games.
+Some call that a Pandora Box jailbreak. The original card is only read, so you can always go back to it.
 
-**Pre-alpha.** For Windows 10 and 11 (a window) and for Linux (in the terminal). Making a card has worked on a real Windows PC; building recomps there has not been confirmed yet.
+### [Download for Windows and Linux](https://github.com/Kiwi-Laser/installer/releases)
+
+The newest version is at the top of that page: `Kiwilaser-Installer-Windows.zip` or `Kiwilaser-Installer-Linux.tar.gz`, about 650 MB each. Unpack the whole file into a folder first.
+
+**[Is my box supported?](#supported-pandoras-box-models)** · **[Help test](#testers-wanted)** · **[Measured speed, how to add games, FAQ](https://github.com/Kiwi-Laser)** · **[Ports and emulators](https://github.com/Kiwi-Laser/catalog)** · **[Discord](https://discord.gg/cmaTfVmf9S)**
+
+## Quick start
+
+1. Put your box's original SD card and an empty card or USB stick into a PC. The installer can format the new one for you.
+2. Start the installer, choose **Make a new kiwilaser card** and answer a few questions. It copies your games too.
+3. Take the original card out of the box, put the kiwilaser card in and switch on. With many games the first start shows a black screen for about a minute, while the menu reads them all.
+
+**Alpha.** For Windows 10 and 11 (a window) and for Linux (in the terminal; 64-bit, Ubuntu 24.04, Debian 13, Fedora 39, Arch/Manjaro or newer). Making a card has worked on a real Windows PC; building recomps there has not been confirmed yet.
 
 > **Good to know before you start (Windows):** building **recomps** needs **WSL**, Microsoft's Linux part of Windows. The installer sets it up for you and tells you
 > first what Windows is going to ask. Making a card, ports and updates work without it. [What Windows will ask you, and why](#what-windows-will-ask-you-and-why)
 
-## What it does
+## What the installer does
 
 - asks if the original card was already patched by Pandory, and then takes the untouched files from `pandory_backups/`
 - asks if you have a CRT TV or 15 kHz monitor. If yes, it installs the CRT versions of RetroArch and MAME 2010. These are **alpha versions, not tested on a real CRT**; testers are welcome.
-  A finished card can be changed to CRT, or back, later (from pre-alpha 2)
+  Never use a CRT card on a computer monitor. A finished card can be changed to CRT, or back, later
+- recognises your box by the checksums of its firmware files. It knows 28 different ones, from the boxes in [the list below](#supported-pandoras-box-models). If it does not know yours, it writes nothing
 - copies the games you choose
 
-**The Store**, for a finished card (from pre-alpha 2). It shows what is in the [Kiwi Laser Store](https://github.com/Kiwi-Laser/catalog), the versions we consider stable:
+**The Store**, for a finished card. It shows what is in the [Kiwi Laser Store](https://github.com/Kiwi-Laser/catalog), the versions we consider stable:
 
 - ready-made ports (OpenTyrian, Prince of Persia, DOSBox, Amiberry ...)
-- recomps, built from your own ROMs: CPS-1, CPS-2, Killer Instinct 1 and 2
+- recomps, built from your own ROMs: **Killer Instinct at 60 fps without frameskip**, Killer Instinct 2, CPS-1 and CPS-2
 - newer versions of the menu, RetroArch, MAME 2010 and the other emulators. Saves and settings stay, and the last update can be undone
 - also for cards that still run Pandory, only in `pandory/` and `roms_pandory/`
 
-The Windows version updates itself (about 100 KB instead of the whole download).
+The Windows version updates itself (about 2 MB instead of the whole download).
 
 No games are included. The box's firmware files are not included either: the installer holds only the changes and applies them to the files on your card.
 
@@ -44,7 +60,7 @@ Everything else needs no permission: adding ports, updating a card, copying game
 Recomps (Final Fight, Killer Instinct ...) are built on your PC from your own games. The building tools are Linux programs, and
 **WSL, "Windows Subsystem for Linux"**, is Microsoft's own way to run those inside Windows. If you do not want recomps, you do not need it.
 
-The first time, the installer shows these steps and waits for your OK (from pre-alpha 2; the first pre-alpha does the same without explaining it first):
+The first time, the installer shows these steps and waits for your OK:
 
 1. **Turn on WSL**, if your PC does not have it. This is the one question from Windows in the table above: click **Yes**. If Windows wants to restart, do that,
    start the installer again and choose the same games.
@@ -66,13 +82,18 @@ Click **Report a problem** at the bottom of the installer's window (Linux: numbe
 - **Nothing is sent by itself.** You see the file first, and you decide.
 - The file says what the installer did and everything it told you, with the version of the installer and of Windows or Linux. **Your user name is not in it**; names of folders, games and cards are. The page is public.
 
-## Which boxes
+<a id="which-boxes"></a>
+
+## Supported Pandora's Box models
+
+Shops sell these boxes under many names, often with a game count such as "2800 in 1", "3000 in 1" or "5000 in 1". The name and the count do not tell you for sure what is inside.
+**To check yours:** put its SD card into a PC and look in the `roms` folder. `had.zip` together with `hadc.zip` or `hads.zip` means it is the right kind of box.
 
 All of these are Linux boxes with the RK3128 chip whose SD card has `had.zip` and `hadc.zip` (or `hads.zip`) in its `roms` folder.
 
 | Box | Board / firmware date | State |
 |---|---|---|
-| Pandora Saga DX 5000 |  | **Works** (tested on a real box, with an earlier version) |
+| Pandora Saga DX 5000 |  | **Works** (tested on a real box) |
 | Pandora Saga DX Plus (v1) |  | **Should work**, not tested on a real box yet |
 | Pandora Saga DX Plus (v2) |  | **Should work**, not tested on a real box yet |
 | Pandora Saga DX 2 Plus | RK3128 V1.1 | **Should work**, not tested on a real box yet |
@@ -101,11 +122,28 @@ lines to send in an [issue](https://github.com/Kiwi-Laser/installer/issues), so 
 
 **Not supported**
 
-- Android boxes, and there are no plans to add them: 3D Saga, Saga EX2, Pandora Games 3D, 3D WiFi, Treasure 3D, Key 7, Heroes 5, Box 9H, 28S
-- Linux boxes with another system: Pandora 5S, 6S, 9, 9D, 11s Pro, 12, X Plus, 60S 3D, Saga 3333, Saga DX 3500, OS Austar L-01
+- Android Pandora boxes, and there are no plans to add them: 3D Saga, Saga EX2, Pandora Games 3D, 3D WiFi, Treasure 3D, Key 7, Heroes 5, Box 9H, 28S
+- Linux Pandora boxes with another system: Pandora 5S, 6S, 9, 9D, 11s Pro, 12, X Plus, 60S 3D, Saga 3333, Saga DX 3500, OS Austar L-01
+
+## Testers wanted
+
+Kiwilaser is in **alpha**. One box is confirmed so far, the Pandora Saga DX 5000. Every other model in the table above needs its first tester, and that can be you.
+
+**Most wanted:** any Pandora Box DX, CX or EX, the other Saga DX models, JAMMA boards, a CRT TV or 15 kHz arcade monitor, and anyone who can build recomps on Windows.
+
+1. Make a card with the [installer](https://github.com/Kiwi-Laser/installer/releases). Your original card is only read.
+2. Start the box with it. Try the menu, the buttons, the sound and a few games.
+3. In the menu press **Start**, choose **SAVE LOG FOR SUPPORT** and wait 10 seconds. Switch off and put the card into your PC.
+4. Post your box's name, what worked, what did not, and the file `kiwilaser/es/kiwilaser-report.txt` in an [issue](https://github.com/Kiwi-Laser/installer/issues) or on [Discord](https://discord.gg/cmaTfVmf9S).
+
+The report holds the names of the last games you played and no passwords. Issues are public. "It just works" is a useful report too: it moves your box from "should work" to "works".
 
 ## Files
 
 `gui.py` is the window, `install.py` the same in a terminal (the Linux version), `packs.py` the recomps, `updates.py` the store, `wsl.py` the building on Windows, `journal.py` the log and the problem report, `selfupdate.py` how the installer updates itself, [CATALOG.md](CATALOG.md) how to add or update them.
 `make-windows.sh` and `make-linux.sh` put the two versions together. The build scripts expect the maintainer's folders (`/opt/pandorydx/ports/cfw`) and the finished
 packages of the ports; they do not run from this repository alone.
+
+## License
+
+The installer's own code is licensed under the [GNU General Public License v3.0](LICENSE) (GPL-3.0). The emulators, ports and other third-party software keep their own licenses.
