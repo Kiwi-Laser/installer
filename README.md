@@ -115,7 +115,7 @@ All of these are Linux boxes with the RK3128 chip whose SD card has `had.zip` an
 | Pandora Box CX 1.2 |  | **Should work**, not tested on a real box yet |
 
 "Should work" means: the installer recognises the files on that box's card and can make a kiwilaser card from them. This was only checked on a PC. Your original card is not changed, so you can always go back.
-If you have one of these boxes, please [tell us](https://github.com/Kiwi-Laser/installer/issues) how it went. Boxes without a board number are named as Pandory names them.
+If you have one of these boxes, please [tell us](https://github.com/Kiwi-Laser/installer/issues) how it went.
 
 The same box can be sold with other firmware. The installer checks your card first: if it does not know the files, it writes nothing and shows a few
 lines to send in an [issue](https://github.com/Kiwi-Laser/installer/issues), so the box can be added.
