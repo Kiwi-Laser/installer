@@ -20,7 +20,7 @@ inthehunt | inthehunt | inthehunt.zip | inthehunt/InTheHunt | In the Hunt | inth
 amiberry | amiberry | amiberry.zip | amiberry/amiberry | Amiberry (Amiga) | Kickstart ROMs in roms_pandory/bios | Amiga (A500, A600, A1200) | pandorydx-20261230
 dosbox | dosbox-pandorydx | dosbox.zip | dosbox/dosbox | DOSBox | DOS games, each in a folder in pandory/dosbox/games | DOS, with a game list and an on-screen keyboard | pandorydx-20261218
 fceux | fceux | fceux.zip | fceux/fceux | FCEUX (NES) | NES games in roms_fc | NES / Famicom | pandorydx-20261217
-reicast | reicast-emulator | reicast.zip | reicast/Reicast | Reicast (Dreamcast) | your own Dreamcast games (.chd, .gdi or .cue) in pandory/reicast/games and your own BIOS files in pandory/reicast/data, see README.txt in pandory/reicast | Sega Dreamcast for one or two players; Marvel vs. Capcom 2, Soulcalibur, Crazy Taxi 2, Sonic Adventure 2 and Jet Set Radio run at the console's speed | pandorydx-20261230
+reicast | reicast-emulator | reicast.zip | reicast/Reicast | Reicast (Dreamcast) | your own Dreamcast games (.chd, .gdi or .cue) in pandory/reicast/games and your own BIOS files in pandory/reicast/data, see README.txt in pandory/reicast | Sega Dreamcast for one or two players; Marvel vs. Capcom 2, Soulcalibur, Space Channel 5, Crazy Taxi 2, Sonic Adventure 2 and Jet Set Radio run at the console's speed | pandorydx-20261230-2
 
 [Games and game engines]
 cgenius | Commander-Genius | cgenius.zip | cgenius/CGeniusExe | Commander Genius (Commander Keen) | Commander Keen game files, see pandory/cgenius/README.txt | Commander Keen 1 to 6 | pandorydx-20261230
