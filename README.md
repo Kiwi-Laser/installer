@@ -4,6 +4,8 @@
 
 *Kiwi Laser is made by a Kiwi who is laser focused on improving Linux Pandora's boxes.*
 
+**New to this? [Step-by-step walkthrough with pictures](WALKTHROUGH.md).**
+
 **The Kiwilaser Installer puts custom firmware on a new SD card or USB stick for your Linux-based Pandora Box arcade machine (Rockchip RK3128).** You get EmulationStation, RetroArch, MAME 2010 and your own games.
 Some call that a Pandora Box jailbreak. The original card is only read, so you can always go back to it.
 
