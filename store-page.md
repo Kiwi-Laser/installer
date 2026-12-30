@@ -1,7 +1,7 @@
 # Kiwi Laser Store: Ports, Emulators and Recomps for Pandora Box Arcade Machines
 
 Free downloads for Linux-based Pandora Box arcade machines (Pandora Box DX, Saga DX, CX): RetroArch, EmulationStation, MAME 2010, DOSBox, Amiga, and native ports such as OutRun, Mario Kart 64, Prince of Persia and Street Fighter III.
-Most ports need your own game files. They work with the [Kiwilaser custom firmware](https://github.com/Kiwi-Laser). [Is my box supported?](https://github.com/Kiwi-Laser/installer#supported-pandoras-box-models)
+Most ports need your own game files. They work with the [Kiwilaser custom firmware](https://github.com/Kiwi-Laser) and on cards that run Pandory. [Is my box supported?](https://github.com/Kiwi-Laser/installer#supported-pandoras-box-models)
 
 These are the versions we consider **stable**. Every file is on this store's own [releases page](https://github.com/Kiwi-Laser/catalog/releases). Newer versions that are still being tested are at [Poligraf](https://github.com/Poligraf/pandorydx-binaries).
 
@@ -10,7 +10,7 @@ These are the versions we consider **stable**. Every file is on this store's own
 ## How to get them
 
 - **With the [Kiwilaser Installer](https://github.com/Kiwi-Laser/installer)**: put your finished card into the PC and choose **Store**. It shows what is new for your card, copies what you mark
-  and keeps your saves and settings.
+  and keeps your saves and settings. It works for kiwilaser cards and for cards that still run Pandory.
 - **By hand:** unpack the zip and copy its folders `pandory` and `roms_pandory` onto the top level of the card.
 
 No commercial games are included. "What you add" says which files of your own a package needs.

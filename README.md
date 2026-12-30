@@ -36,6 +36,7 @@ The newest version is at the top of that page: `Kiwilaser-Installer-Windows.zip`
 - ready-made ports (OpenTyrian, Prince of Persia, DOSBox, Amiberry ...)
 - recomps, built from your own ROMs: **Killer Instinct at 60 fps without frameskip**, Killer Instinct 2, CPS-1 and CPS-2
 - newer versions of the menu, RetroArch, MAME 2010 and the other emulators. Saves and settings stay, and the last update can be undone
+- also for cards that still run Pandory, only in `pandory/` and `roms_pandory/`
 
 The Windows version updates itself (about 2 MB instead of the whole download).
 
