@@ -14,6 +14,7 @@ outrunners | outrunners-port | outrunners.zip | outrunners/OutRunners | OutRunne
 sfiii | sfIII-cps3-port | sfiii.zip | sfiii/sfiii | Street Fighter III | sfiiin.zip in pandory/sfiii/roms | New Generation, native port of the arcade program | pandorydx-20261226
 tmnt | tmnt-port | tmnt.zip | tmnt/TMNT | Teenage Mutant Ninja Turtles | the arcade ROMs, see pandory/tmnt/README.txt | The arcade game and the console version | pandorydx-20261216-2
 simpsons | simpsons-port | simpsons.zip | simpsons/Simpsons | The Simpsons | simpsons.zip in pandory/simpsons | The arcade game | pandorydx-20261216
+inthehunt | inthehunt | inthehunt.zip | inthehunt/InTheHunt | In the Hunt | inthunt.zip (MAME ROM) in pandory/inthehunt, see pandory/inthehunt/README.txt | Native port of the Irem arcade game, imports your own ROM on first start | pandorydx-20261228
 
 [Emulators]
 amiberry | amiberry | amiberry.zip | amiberry/amiberry | Amiberry (Amiga) | Kickstart ROMs in roms_pandory/bios | Amiga (A500, A600, A1200) | pandorydx-20261226-2
