@@ -26,7 +26,6 @@ The newest version is at the top of that page: `Kiwilaser-Installer-Windows.zip`
 
 ## What the installer does
 
-- asks if the original card was already patched by Pandory, and then takes the untouched files from `pandory_backups/`
 - asks if you have a CRT TV or 15 kHz monitor. If yes, it installs the CRT versions of RetroArch and MAME 2010. These are **alpha versions, not tested on a real CRT**; testers are welcome.
   Never use a CRT card on a computer monitor. A finished card can be changed to CRT, or back, later
 - recognises your box by the checksums of its firmware files. It knows 28 different ones, from the boxes in [the list below](#supported-pandoras-box-models). If it does not know yours, it writes nothing
@@ -37,7 +36,6 @@ The newest version is at the top of that page: `Kiwilaser-Installer-Windows.zip`
 - ready-made ports (OpenTyrian, Prince of Persia, DOSBox, Amiberry ...)
 - recomps, built from your own ROMs: **Killer Instinct at 60 fps without frameskip**, Killer Instinct 2, CPS-1 and CPS-2
 - newer versions of the menu, RetroArch, MAME 2010 and the other emulators. Saves and settings stay, and the last update can be undone
-- also for cards that still run Pandory, only in `pandory/` and `roms_pandory/`
 
 The Windows version updates itself (about 2 MB instead of the whole download).
 
