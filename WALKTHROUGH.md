@@ -203,13 +203,13 @@ The file does not contain your user name. Nothing is sent by itself: you see the
 
 ## Checklist
 
-- [ ] I unpacked the whole zip into a folder, then started "Kiwilaser Installer".
-- [ ] I chose the original card (only read) and the new card (will be erased).
-- [ ] I checked the name and size of the new card.
-- [ ] I typed the new card's name exactly to allow the erase.
-- [ ] I waited for "The kiwilaser card is ready."
-- [ ] I ejected the card with Eject before taking it out.
+- [ ] Unpack the whole zip into a folder, then start "Kiwilaser Installer".
+- [ ] Choose the original card (only read) and the new card (it will be erased).
+- [ ] Check the name and size of the new card.
+- [ ] Type the new card's name exactly, to allow the erase.
+- [ ] Wait for "The kiwilaser card is ready."
+- [ ] Eject the card with Eject before taking it out.
 
 ---
 
-*The pictures on this page are from the installer's own window. The pictures after the first page show test cards, so the names and sizes on your screen will be your own cards.*
+*Some pictures show test cards. The names and sizes on your screen will be your own cards.*
