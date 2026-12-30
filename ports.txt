@@ -47,7 +47,7 @@ pandory-openbor6297 | openbor-6297 | openbor6297.zip | openbor/OpenBOR | OpenBOR
 pandory-openbor6391 | openbor-6391 | openbor-6391.zip | openbor/openbor-6391/OpenBOR | OpenBOR 6391 | paks in pandory/openbor/openbor-6391/Paks | Beat-'em-up engine, newer version | openbor-6391-pandorydx-20261215
 pandory-geolith | geolith-pandorydx | geolith.zip | geolith/geolith | Geolith (Neo Geo) | Neo Geo games as .neo files, see pandory/geolith/README.txt | The accurate Neo Geo emulator | pandorydx-20261225
 pandory-nestopia | nestopia-pandorydx | nestopia.zip | nestopia/nestopia | Nestopia (NES) | NES games in roms_fc | The accurate NES emulator | pandorydx-20261221-2
-pandory-snes9x | snes9x | snes9x.zip | snes9x/snes9x | Snes9x (SNES) | SNES games in roms_sfc | Super Nintendo | pandorydx-20261216
+pandory-snes9x | snes9x | snes9x.zip | snes9x/snes9x | Snes9x (SNES) | SNES games in roms_sfc | Super Nintendo | pandorydx-20261230
 pandory-genesis | Genesis-Plus-GX | genesis.zip | genesis/genesis_plus_gx | Genesis Plus GX (Mega Drive) | Mega Drive games in roms_md | Mega Drive, Master System, Game Gear, Sega CD | pandorydx-20261217
 pandory-vice | vice-3.10-pandorydx | vice_c64.zip | vice/x64sc | VICE (C64) | C64 games, see pandory/vice/README.txt | Commodore 64 | pandorydx-20261216
 pandory-mpv | pandorydx-toolchain | mpv.zip | mpv/mpv | mpv (videos and music) | your videos and music | Media player with a file browser | pandorydx-mpv-20261216
