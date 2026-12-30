@@ -1,3 +1,5 @@
+[**English**](WALKTHROUGH.md) · [Español](WALKTHROUGH.es.md) · [中文](WALKTHROUGH.zh-CN.md) · [Русский](WALKTHROUGH.ru.md)
+
 # Kiwilaser Installer: step by step, for Windows
 
 This guide is for people who are not used to computers. Take your time. Every step says what you will see, what to click, and what not to do.
