@@ -38,11 +38,7 @@ Use the Store for a card that is already finished.
 
 1. Put the kiwilaser card into the PC.
 2. Choose **Store** on the first page.
-3. In the list, choose your card. (The picture below is the list as it was when it was taken: no card was in it.)
-
-![Store: choose the kiwilaser card](screenshots/windows-installer-store-cards.png)
-
-   Choose your card. The installer shows it as a kiwilaser card, with its size and kind.
+3. In the list, choose your card. Your card should appear there with its size and kind. *(A picture of this list with a card in it is still to come.)* The installer shows it as a kiwilaser card, with its size and kind.
 4. The Store then lists what is new for that card: ports, recomps and newer versions of the menu, RetroArch and MAME 2010. Tick what you want and continue.
 5. Saves and settings stay on the card. The last update can be undone.
 
