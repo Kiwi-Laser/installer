@@ -4,7 +4,7 @@ This guide is for people who are not used to computers. Take your time. Every st
 
 **Your original card is only read. It is never changed.** Keep it safe: it is the one that came with your box.
 
-Kiwilaser is in **alpha**. Making a card has worked on a real Windows PC. Building recomps on Windows (see step 3 below) has not been confirmed on a real Windows PC yet.
+Kiwilaser is in **alpha**. Making a card has worked on a real Windows PC. Building recomps on Windows (see step 9) has not been confirmed on a real Windows PC yet.
 
 ---
 
@@ -40,12 +40,12 @@ The first page has six big buttons and one button at the bottom left.
 | Button | What it is for |
 |---|---|
 | **Make a new kiwilaser card** | Makes a new card for your box, from your original card. Use this first. |
-| **Store** | Adds ports and games, and gets newer versions, for a card you already have. See step 6. |
+| **Store** | Adds ports and games, and gets newer versions, for a card you already have. See step 9. |
 | **Add games to a kiwilaser card** | Copies more games from your original card onto a card you already made. |
 | **Build the newest RetroArch** | Builds the newest RetroArch on this PC. It takes some time. |
 | **Repair a kiwilaser card** | For a card that starts the box's old menu again. |
 | **Normal monitor or CRT TV** | Changes a finished card between the normal and the CRT (TV) version. |
-| **Report a problem** (bottom left) | Makes a file for us if something goes wrong. See step 9. |
+| **Report a problem** (bottom left) | Makes a file for us if something goes wrong. See step 10. |
 
 At the bottom it always says: **"Your original card is only read, never changed."**
 
@@ -164,7 +164,7 @@ Then:
 2. **Put the original card back into the box?** No. Put the **new** kiwilaser card into the box. If you start the box from a USB stick instead, take the original SD card out of the box first: the box reads the SD slot first.
 3. Switch the box on. The first start with many games can show a black screen for about a minute while the menu reads them all. That is normal.
 
-The last messages on the page also say: "Ports and recomps: **Store** on the first page adds them, now or later."
+The last line on that page says: "Ports and recomps: **Store** on the first page adds them, now or later."
 
 ---
 
