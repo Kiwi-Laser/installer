@@ -2,6 +2,8 @@
 
 # Kiwilaser Installer: step by step, for Windows
 
+Pandora Box custom firmware (CFW) for DX, Saga DX and CX boxes on Windows: a step-by-step guide with pictures.
+
 This guide is for people who are not used to computers. Take your time. Every step says what you will see, what to click, and what not to do.
 
 **Your original card is only read. It is never changed.** Keep it safe: it is the one that came with your box.
