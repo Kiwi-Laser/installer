@@ -7,7 +7,7 @@
 
 [Arcade]
 cannonball | cannonball | cannonball.zip | cannonball/cannonball | CannonBall (OutRun) | OutRun ROMs, see pandory/cannonball/README.txt | Enhanced OutRun engine | pandorydx-20261217
-hypseus | hypseus-singe-2.12.1 | hypseus.zip | hypseus/hypseus | Hypseus Singe (laserdisc games) | laserdisc games, see pandory/hypseus/README.txt | LaserDisc games (Daphne and Singe) | pandorydx-20261215
+hypseus | hypseus-singe-2.12.1 | hypseus.zip | hypseus/hypseus | Hypseus Singe (laserdisc games) | laserdisc games, see pandory/hypseus/README.txt | LaserDisc games (Daphne and Singe) | pandorydx-20261230
 mvc2 | mvc2-naomi-dc | mvc2.zip | mvc2/mvc2 | Marvel vs. Capcom 2 | your game files, see pandory/mvc2/README.txt | Native port, the arcade game and the Dreamcast version | pandorydx-20261228-2
 nbajam | NBA-JAM---Recompiled | nbajam.zip | nbajam/NBAJamRecomp | NBA Jam | nbajam.zip, nbajamte.zip, nbahangt.zip or nbamht.zip in pandory/nbajam/roms | NBA Jam, Tournament Edition and Hangtime; NBA Jam at full speed since the version of 2026-12-30 | pandorydx-20261230
 outrunners | outrunners-port | outrunners.zip | outrunners/OutRunners | OutRunners | orunners.zip in pandory/outrunners | Native port of the Sega arcade game | pandorydx-20261222
@@ -17,21 +17,21 @@ simpsons | simpsons-port | simpsons.zip | simpsons/Simpsons | The Simpsons | sim
 inthehunt | inthehunt | inthehunt.zip | inthehunt/InTheHunt | In the Hunt | inthunt.zip (MAME ROM) in pandory/inthehunt, see pandory/inthehunt/README.txt | Native port of the Irem arcade game, imports your own ROM on first start | pandorydx-20261228
 
 [Emulators]
-amiberry | amiberry | amiberry.zip | amiberry/amiberry | Amiberry (Amiga) | Kickstart ROMs in roms_pandory/bios | Amiga (A500, A600, A1200) | pandorydx-20261226-2
+amiberry | amiberry | amiberry.zip | amiberry/amiberry | Amiberry (Amiga) | Kickstart ROMs in roms_pandory/bios | Amiga (A500, A600, A1200) | pandorydx-20261230
 dosbox | dosbox-pandorydx | dosbox.zip | dosbox/dosbox | DOSBox | DOS games, each in a folder in pandory/dosbox/games | DOS, with a game list and an on-screen keyboard | pandorydx-20261218
 fceux | fceux | fceux.zip | fceux/fceux | FCEUX (NES) | NES games in roms_fc | NES / Famicom | pandorydx-20261217
 reicast | reicast-emulator | reicast.zip | reicast/Reicast | Reicast (Dreamcast) | your own Dreamcast games (.chd, .gdi or .cue) in pandory/reicast/games and your own BIOS files in pandory/reicast/data, see README.txt in pandory/reicast | Sega Dreamcast for one or two players; Marvel vs. Capcom 2, Soulcalibur, Crazy Taxi 2, Sonic Adventure 2 and Jet Set Radio run at the console's speed | pandorydx-20261230
 
 [Games and game engines]
-cgenius | Commander-Genius | cgenius.zip | cgenius/CGeniusExe | Commander Genius (Commander Keen) | Commander Keen game files, see pandory/cgenius/README.txt | Commander Keen 1 to 6 | pandorydx-20261225
+cgenius | Commander-Genius | cgenius.zip | cgenius/CGeniusExe | Commander Genius (Commander Keen) | Commander Keen game files, see pandory/cgenius/README.txt | Commander Keen 1 to 6 | pandorydx-20261230
 fs2open | fs2open.github.com | fs2open.zip | fs2open/fs2_open | FreeSpace 2 Open | a USB keyboard and a USB mouse, and all .vp files of FreeSpace 2 in pandory/fs2open | Space combat | pandorydx-20261225
 issd | issd-native | issd.zip | issd/ISSDNative | International Superstar Soccer Deluxe | your ROM, see pandory/issd/README.txt | Native port of the Super Nintendo game | pandorydx-20261216
 jazz2 | jazz2-native | jazz2.zip | jazz2/jazz2 | Jazz Jackrabbit 2 | the original game's files in pandory/jazz2/Source | Engine for Jazz Jackrabbit 2 | pandorydx-20261221
 nhl94 | ninety-four | nhl94.zip | nhl94/nhl94 | NHL '94 | your cartridge ROM, see pandory/nhl94/README.txt | Native port of the Mega Drive game | pandorydx-20261222
-openclaw | OpenClaw | openclaw.zip | openclaw/openclaw | OpenClaw (Captain Claw) | CLAW.REZ from your own CD in pandory/openclaw | Engine for Captain Claw | pandorydx-20261225
+openclaw | OpenClaw | openclaw.zip | openclaw/openclaw | OpenClaw (Captain Claw) | CLAW.REZ from your own CD in pandory/openclaw | Engine for Captain Claw | pandorydx-20261230
 openjazz | openjazz | openjazz.zip | openjazz/OpenJazz | OpenJazz (Jazz Jackrabbit) | the original game's files in pandory/openjazz/data | Engine for Jazz Jackrabbit 1 | pandorydx-20261222-3
 opentyrian | opentyrian | opentyrian.zip | opentyrian/opentyrian | OpenTyrian |  | The shoot-em-up Tyrian, free game files included | pandorydx-20261222
-sdlpop | SDLPoP | sdlpop.zip | sdlpop/prince | Prince of Persia (SDLPoP) |  | The first Prince of Persia, ready to play | pandorydx-20261215-4
+sdlpop | SDLPoP | sdlpop.zip | sdlpop/prince | Prince of Persia (SDLPoP) |  | The first Prince of Persia, ready to play | pandorydx-20261230
 spaghettikart | SpaghettiKart | spaghettikart.zip | spaghettikart/Spaghettify | SpaghettiKart (Mario Kart 64) | mk64.o2r in pandory/spaghettikart: SpaghettiKart 1.0.0 on a PC makes it from your own US ROM, see README.txt there | Native port of the Nintendo 64 game, full speed with one and two players | pandorydx-20261229
 ssb64 | miyoo64 | ssb64.zip | ssb64/SmashBros | Super Smash Bros. (Nintendo 64) | your own US ROM as rom.z64 (not zipped) in pandory/ssb64, see README.txt there | Native port of the Nintendo 64 game, full speed, for one and two players | pandorydx-20261230
 vulture | vulture-pandorydx | vulture.zip | vulture/vulture-nethack | Vulture (NetHack) |  | NetHack with isometric graphics; needs a keyboard and a mouse | pandorydx-20261225
@@ -50,5 +50,5 @@ pandory-geolith | geolith-pandorydx | geolith.zip | geolith/geolith | Geolith (N
 pandory-nestopia | nestopia-pandorydx | nestopia.zip | nestopia/nestopia | Nestopia (NES) | NES games in roms_fc | The accurate NES emulator | pandorydx-20261221-2
 pandory-snes9x | snes9x | snes9x.zip | snes9x/snes9x | Snes9x (SNES) | SNES games in roms_sfc | Super Nintendo | pandorydx-20261230
 pandory-genesis | Genesis-Plus-GX | genesis.zip | genesis/genesis_plus_gx | Genesis Plus GX (Mega Drive) | Mega Drive games in roms_md | Mega Drive, Master System, Game Gear, Sega CD | pandorydx-20261217
-pandory-vice | vice-3.10-pandorydx | vice_c64.zip | vice/x64sc | VICE (C64) | C64 games, see pandory/vice/README.txt | Commodore 64 | pandorydx-20261216
+pandory-vice | vice-3.10-pandorydx | vice_c64.zip | vice/x64sc | VICE (C64) | C64 games, see pandory/vice/README.txt | Commodore 64 | pandorydx-20261230
 pandory-mpv | pandorydx-toolchain | mpv.zip | mpv/mpv | mpv (videos and music) | your videos and music | Media player with a file browser | pandorydx-mpv-20261216
