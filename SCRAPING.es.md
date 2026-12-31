@@ -15,7 +15,12 @@ En esta guía la tarjeta es la unidad `E:`. **Use la letra de su propia tarjeta.
 **Nota sobre el idioma:** Skraper se muestra en inglés en las imágenes. Los nombres de los botones se escriben en inglés, en negrita, para que coincidan con lo que ve en la pantalla.
 
 > [!WARNING]
-> **Haga scraping de los juegos que están en la tarjeta, no de una copia en su PC.** Después del scraping, Skraper borra las carpetas que no conoce junto a su carpeta de salida. Si sus juegos están en el PC y la salida es `E:\movies`, puede borrar carpetas de juegos de la tarjeta. Con los juegos y `movies` en la misma tarjeta, como en esta guía, los deja en paz.
+> **En Skraper, elija siempre las carpetas de juegos de su tarjeta (`E:`), nunca carpetas de juegos de su PC.**
+>
+> - **Bien:** juegos en la tarjeta, vídeos en la tarjeta.
+> - **Mal:** juegos en el PC, vídeos en la tarjeta. En ese caso Skraper puede **borrar juegos de su tarjeta**.
+>
+> Siga los pasos de abajo y sus juegos estarán a salvo.
 
 ## Paso 1: Consiga Skraper
 
@@ -137,7 +142,7 @@ for %f in (E:\movies\*.mp4) do ffmpeg -n -loglevel error -i "%f" -an -vf "scale=
 5. Espere hasta que vuelva el cursor. Con muchos juegos tarda mucho: deje el PC encendido. Si lo interrumpe, ejecute la misma línea otra vez: los vídeos ya hechos se saltan.
 6. Abra `E:\movies320`, reproduzca un vídeo y compruébelo. Si se ve bien, **borre la carpeta `E:\movies` (solo tiene los vídeos de Skraper)** y **cambie el nombre de `E:\movies320` a `movies`**.
 
-No deje `movies320` en la tarjeta cuando vuelva a iniciar Skraper: borra las carpetas que no conoce junto a su carpeta de salida (vea la advertencia al principio).
+No deje `movies320` en la tarjeta cuando vuelva a iniciar Skraper: Skraper puede borrarla, con sus vídeos pequeños dentro.
 
 Haga esto después de todas sus ejecuciones de Skraper. Si más tarde hace scraping de más juegos, Skraper vuelve a poner en `movies` los vídeos nuevos a tamaño completo; redúzcalos de la misma manera.
 

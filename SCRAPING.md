@@ -13,7 +13,12 @@ The start menu can play a short video of each game while you browse. This guide 
 In this guide the card is drive `E:`. **Use the letter of your own card.** You can see it in the Windows Explorer.
 
 > [!WARNING]
-> **Scrape the games that are on the card, not a copy on your PC.** After scraping, Skraper deletes folders it does not know next to its output folder. If your games are on the PC and the output is `E:\movies`, it can delete game folders from the card. With the games and `movies` on the same card, as in this guide, it leaves them alone.
+> **In Skraper, always choose the game folders on your card (`E:`), never game folders on your PC.**
+>
+> - **Right:** games on the card, videos on the card.
+> - **Wrong:** games on the PC, videos on the card. Skraper can then **delete games from your card**.
+>
+> Follow the steps below and your games are safe.
 
 ## Step 1: Get Skraper
 
@@ -135,7 +140,7 @@ for %f in (E:\movies\*.mp4) do ffmpeg -n -loglevel error -i "%f" -an -vf "scale=
 5. Wait until the prompt comes back. With many games this takes a long time: leave the PC on. If you stop it, run the same line again: videos that are already done are skipped.
 6. Open `E:\movies320`, play one video and check it. If it looks right, **delete the folder `E:\movies` (only the videos of Skraper are in it)** and **rename `E:\movies320` to `movies`**.
 
-Do not leave `movies320` on the card when you start Skraper again: it deletes folders it does not know next to its output folder (see the warning at the top).
+Do not leave `movies320` on the card when you start Skraper again: Skraper can delete it, with your small videos in it.
 
 Do this after all your Skraper runs. If you scrape more games later, Skraper puts the new full-size videos into `movies` again; shrink those the same way.
 
