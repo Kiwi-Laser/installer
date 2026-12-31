@@ -109,7 +109,9 @@ Ahora abra `movies` en la tarjeta. Cada vídeo debe tener el mismo nombre que su
 
 Skraper también deja un archivo pequeño acabado en `.dat` en cada carpeta de juegos. Puede borrarlo.
 
-## Paso 8: Haga los vídeos más pequeños (320x240)
+## Paso 8 (opcional): Haga los vídeos más pequeños (320x240)
+
+**Este paso es opcional. Puede saltarlo e ir al paso 9.** Hágalo solo si quiere ahorrar espacio en la tarjeta.
 
 Los vídeos son solo una vista previa, así que una imagen de 320x240 basta. Ocupa mucho menos espacio en la tarjeta que los vídeos que descarga Skraper (unos 640x480). **Skraper no tiene ningún ajuste para el tamaño de un vídeo**, así que este paso los reduce después de la descarga. Es opcional: sáltelo si le sobra espacio en la tarjeta.
 

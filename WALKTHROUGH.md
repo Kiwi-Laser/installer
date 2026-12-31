@@ -49,7 +49,7 @@ The first page has six big buttons and one button at the bottom left.
 | **Build the newest RetroArch** | Builds the newest RetroArch on this PC. It takes some time. |
 | **Repair a kiwilaser card** | For a card that starts the box's old menu again. |
 | **Normal monitor or CRT TV** | Changes a finished card between the normal and the CRT (TV) version. |
-| **Report a problem** (bottom left) | Makes a file for us if something goes wrong. See step 10. |
+| **Report a problem** (bottom left) | Makes a file for us if something goes wrong. See step 11. |
 
 At the bottom it always says: **"Your original card is only read, never changed."**
 
@@ -194,7 +194,19 @@ Your saves and settings stay on the card. The last update can be undone.
 
 ---
 
-## Step 10: If something goes wrong
+## Step 10: Preview videos in the menu (scraping)
+
+*Do this after the card works. It is optional.*
+
+The start menu can play a short video of each game. The free program **Skraper** downloads them (this is called scraping) into the `movies` folder of your finished Kiwilaser card.
+
+Full guide with pictures: **[Add preview videos with Skraper](SCRAPING.md)**
+
+Short version: put the Kiwilaser card in the PC, start Skraper, add your game folders, choose videos, and let it run. A video is about 3 MB; the guide has a step that makes them much smaller.
+
+---
+
+## Step 11: If something goes wrong
 
 1. Do not panic. The installer only reads your original card.
 2. Click **Report a problem** at the bottom left of the window.

@@ -107,7 +107,9 @@ Now open `movies` on the card. Each video must have the same name as its game:
 
 Skraper also leaves a small file ending in `.dat` in each game folder. You can delete it.
 
-## Step 8: Make the videos smaller (320x240)
+## Step 8 (optional): Make the videos smaller (320x240)
+
+**This step is optional. You can skip it and go on to step 9.** Do it only if you want to save space on the card.
 
 The videos are only a preview, so a picture of 320x240 is enough. It takes far less space on the card than the videos Skraper downloads (about 640x480). **Skraper has no setting for the size of a video**, so this step shrinks them after the download. It is optional: skip it if you have plenty of space on the card.
 

@@ -51,7 +51,7 @@ Kiwilaser 目前处于 **alpha（测试）阶段**。在真正的 Windows 电脑
 | **Build the newest RetroArch**（构建最新的 RetroArch） | 在这台电脑上构建最新版的 RetroArch。需要一些时间。 |
 | **Repair a kiwilaser card**（修复 kiwilaser 卡） | 用于盒子又开始显示旧菜单的卡。 |
 | **Normal monitor or CRT TV**（普通显示器或 CRT 电视） | 在普通版和 CRT（电视）版之间切换已完成的卡。 |
-| **Report a problem**（报告问题），左下角 | 出现问题时，生成一个文件发给我们。见第 10 步。 |
+| **Report a problem**（报告问题），左下角 | 出现问题时，生成一个文件发给我们。见第 11 步。 |
 
 底部始终显示：**"Your original card is only read, never changed."**（您的原始卡只会被读取，绝不会被修改。）
 
@@ -196,7 +196,19 @@ RetroArch 是播放大多数游戏的程序。其中的每个模拟器都称为 
 
 ---
 
-## 第 10 步：如果出现问题
+## 第 10 步：菜单中的预览视频（抓取）
+
+*卡片能正常使用后再做。这一步是可选的。*
+
+开始菜单可以播放每个游戏的短视频。免费程序 **Skraper** 会把它们下载（这叫抓取）到已做好的 Kiwilaser 卡的 `movies` 文件夹里。
+
+带图片的完整指南：**[用 Skraper 添加预览视频](SCRAPING.zh-CN.md)**
+
+简要：把 Kiwilaser 卡插入电脑，启动 Skraper，添加游戏文件夹，选择视频，然后让它运行。一个视频约 3 MB；指南里有一步可以让它们小很多。
+
+---
+
+## 第 11 步：如果出现问题
 
 1. 不必慌张。安装程序只会读取您的原始卡。
 2. 点击窗口左下角的 **Report a problem**（报告问题）。
