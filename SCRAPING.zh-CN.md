@@ -146,29 +146,9 @@ for %f in (E:\movies\*.mp4) do ffmpeg -n -loglevel error -i "%f" -an -vf "scale=
 
 请在所有 Skraper 运行结束之后再做这一步。如果以后抓取更多游戏，Skraper 会把新的原尺寸视频再次放进 `movies`；用同样的方法缩小它们。
 
-## 第 9 步：让菜单播放 `roms_kiwilaser` 里的视频
+## 第 9 步：在盒子上看看效果
 
-视频现在已经在您的卡上了。您不再需要 Skraper。
-
-对大多数文件夹来说到此为止：菜单会自动播放 `roms`、`roms_fc`、`roms_sfc`、`roms_md`、`romsp`、`mame2010`、`roms_fba2012` 和 `roms_mame2003` 的视频，以及 **Ports** 列表（例如 SDLPoP）的视频。**如果您的游戏只在这些文件夹里，请直接跳到第 10 步。**
-
-对于 `roms_kiwilaser` 中的模拟器系统，例如 Game Boy，菜单**关闭**了视频，即使卡上有视频也一样。需要为每个系统各开启一次。下面以 Game Boy Advance 为例：
-
-1. 在卡上复制一份 `kiwilaser\es\systems.txt`，以便以后可以恢复。
-2. 用文本编辑器（例如 Notepad++）打开 `systems.txt`。
-3. 找到该系统的那一行。它以系统的简称开头，这里是 `gba`。
-4. 在这一行的最末尾，输入一个空格，然后输入 `videos=yes`：
-
-```
-gba  ; Game Boy Advance ; roms_kiwilaser/gba ; .gba .zip ; retroarch mgba gpsp vba_next ; platform=gba theme=gba videos=yes
-```
-
-5. 对您想要的其他系统做同样的事，例如 `gb`（Game Boy）和 `gbc`（Game Boy Color）。每个系统有自己的一行。
-6. 保存文件。
-
-更新可能会替换这个文件。如果更新后视频不见了，请重做这一步。
-
-## 第 10 步：在盒子上看看效果
+视频已经在您的卡上，您不再需要 Skraper。菜单会在所有系统中自动播放它们。
 
 在 Windows 中弹出卡，把它插入盒子，开机。打开一个系统，在某款游戏上停留片刻。视频会自动开始播放，没有声音。
 
@@ -177,7 +157,7 @@ gba  ; Game Boy Advance ; roms_kiwilaser/gba ; .gba .zip ; retroarch mgba gpsp v
 | 您看到的情况 | 该怎么做 |
 |---|---|
 | 完全没有视频 | 文件夹是否叫 `movies`，并且位于卡的根目录？ |
-| 某个系统没有视频 | 它是否在 `roms_kiwilaser` 中？请做第 9 步 |
+| `roms_kiwilaser` 中的系统（例如 Game Boy）没有视频 | 这张卡是用早于 2027-01-01 的安装程序制作的，当时这些视频是关闭的。请用最新的安装程序重新制作卡 |
 | 文件名里有一长串代码，如 `kof97 3F2A….mp4` | 勾选了 **Optimize media storage**。取消勾选，删除这些文件，重新开始 |
 | 视频不是 320x240 | 它是在第 8 步之后添加的。对新视频再运行一次第 8 步的命令 |
 | 某款游戏没有视频 | ScreenScraper 可能没有，或者不认识您的文件名 |

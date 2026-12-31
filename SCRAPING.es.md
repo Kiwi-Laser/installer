@@ -146,29 +146,9 @@ No deje `movies320` en la tarjeta cuando vuelva a iniciar Skraper: Skraper puede
 
 Haga esto después de todas sus ejecuciones de Skraper. Si más tarde hace scraping de más juegos, Skraper vuelve a poner en `movies` los vídeos nuevos a tamaño completo; redúzcalos de la misma manera.
 
-## Paso 9: Deje que el menú reproduzca los vídeos de `roms_kiwilaser`
+## Paso 9: Mírelo en la caja
 
-Los vídeos ya están en su tarjeta. Ya no necesita Skraper.
-
-Para la mayoría de las carpetas ya está: el menú reproduce por sí solo los vídeos de `roms`, `roms_fc`, `roms_sfc`, `roms_md`, `romsp`, `mame2010`, `roms_fba2012` y `roms_mame2003`, y los de la lista **Ports**, como SDLPoP. **Si solo tiene juegos ahí, vaya al paso 10.**
-
-Para los sistemas de emulador de `roms_kiwilaser`, como Game Boy, el menú tiene los vídeos **desactivados**, aunque el vídeo esté en la tarjeta. Los activa una vez por sistema. Así se hace, con Game Boy Advance como ejemplo:
-
-1. En la tarjeta, haga una copia de `kiwilaser\es\systems.txt`, para poder volver atrás.
-2. Abra `systems.txt` con un editor de texto como Notepad++.
-3. Busque la línea del sistema. Empieza con el nombre corto del sistema, aquí `gba`.
-4. Al final de esa línea, escriba un espacio y luego `videos=yes`:
-
-```
-gba  ; Game Boy Advance ; roms_kiwilaser/gba ; .gba .zip ; retroarch mgba gpsp vba_next ; platform=gba theme=gba videos=yes
-```
-
-5. Haga lo mismo con cada otro sistema que quiera, por ejemplo `gb` (Game Boy) y `gbc` (Game Boy Color). Cada uno tiene su propia línea.
-6. Guarde el archivo.
-
-Una actualización puede reemplazar este archivo. Si los vídeos desaparecen después de una actualización, repita este paso.
-
-## Paso 10: Mírelo en la caja
+Los vídeos ya están en su tarjeta y ya no necesita Skraper. El menú los reproduce por sí solo en todos los sistemas.
 
 Expulse la tarjeta en Windows, póngala en la caja y encienda. Abra un sistema y quédese un momento en un juego. El vídeo empieza solo, sin sonido.
 
@@ -177,7 +157,7 @@ Expulse la tarjeta en Windows, póngala en la caja y encienda. Abra un sistema y
 | Qué ve | Qué hacer |
 |---|---|
 | Ningún vídeo | ¿La carpeta se llama `movies` y está en la raíz de la tarjeta? |
-| Sin vídeos en un sistema | ¿Está en `roms_kiwilaser`? Haga el paso 9 |
+| Sin vídeos en los sistemas de `roms_kiwilaser`, como Game Boy | La tarjeta se hizo con un instalador anterior al 2027-01-01, que los tenía desactivados. Haga la tarjeta de nuevo con el instalador más reciente |
 | Los archivos tienen un código largo en el nombre, como `kof97 3F2A….mp4` | **Optimize media storage** estaba marcada. Desmárquela, borre esos archivos y empiece de nuevo |
 | Un vídeo no es de 320x240 | Se añadió después del paso 8. Ejecute otra vez la línea del paso 8 para los nuevos |
 | Sin vídeo para un juego | Puede que ScreenScraper no tenga uno, o no conozca el nombre de su archivo |

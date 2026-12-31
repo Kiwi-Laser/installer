@@ -144,29 +144,9 @@ Do not leave `movies320` on the card when you start Skraper again: Skraper can d
 
 Do this after all your Skraper runs. If you scrape more games later, Skraper puts the new full-size videos into `movies` again; shrink those the same way.
 
-## Step 9: Let the menu play the videos in `roms_kiwilaser`
+## Step 9: Look at it on the box
 
-The videos are now on your card. You do not need Skraper any more.
-
-For most folders you are done: the menu plays the videos of `roms`, `roms_fc`, `roms_sfc`, `roms_md`, `romsp`, `mame2010`, `roms_fba2012` and `roms_mame2003` by itself, and those of the **Ports** list, such as SDLPoP. **If you only have games there, go to step 10.**
-
-For the emulator systems in `roms_kiwilaser`, such as Game Boy, the menu has videos **switched off**, even when the video is on the card. You switch them on once for each system. Here is how, with Game Boy Advance as the example:
-
-1. On the card, make a copy of `kiwilaser\es\systems.txt`, so you can go back.
-2. Open `systems.txt` with a text editor such as Notepad++.
-3. Find the line of the system. It starts with the short name of the system, here `gba`.
-4. At the very end of that line, type a space and then `videos=yes`:
-
-```
-gba  ; Game Boy Advance ; roms_kiwilaser/gba ; .gba .zip ; retroarch mgba gpsp vba_next ; platform=gba theme=gba videos=yes
-```
-
-5. Do the same for each other system you want, for example `gb` (Game Boy) and `gbc` (Game Boy Color). Each has its own line.
-6. Save the file.
-
-An update can replace this file. If the videos are gone after an update, do this step again.
-
-## Step 10: Look at it on the box
+The videos are now on your card, and you do not need Skraper any more. The menu plays them for every system by itself.
 
 Eject the card in Windows, put it into the box and switch on. Open a system and stay on a game for a moment. The video starts by itself, without sound.
 
@@ -175,7 +155,7 @@ Eject the card in Windows, put it into the box and switch on. Open a system and 
 | What you see | What to do |
 |---|---|
 | No videos at all | Is the folder called `movies`, and is it at the top of the card? |
-| No videos for one system | Is it in `roms_kiwilaser`? Do step 9 |
+| No videos for the systems in `roms_kiwilaser`, such as Game Boy | The card was made with an installer older than 2027-01-01, which had them switched off. Make the card again with the newest installer |
 | The files have a long code in the name, like `kof97 3F2A….mp4` | **Optimize media storage** was ticked. Turn it off, delete those files and start again |
 | A video is not 320x240 | It was added after step 8. Run the line of step 8 again for the new ones |
 | No video for one game | ScreenScraper may not have one, or does not know the name of your file |

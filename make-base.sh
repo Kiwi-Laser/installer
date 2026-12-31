@@ -13,7 +13,7 @@ import sys
 p = sys.argv[1]; s = open(p).read(); a = '[ -f es/noboot ] &&'; assert s.count(a) == 1
 open(p, 'w').write(s.replace(a, 'sh bios.sh "$(pwd)/.." >> "$L" 2>&1; say "box files checked"\n' + a))
 P
-python3 "$H/card/psx.py" "$O/kiwilaser/es"; python3 "$H/card/ports.py" "$O/kiwilaser/es"; sh -n "$O/kiwilaser/es/mksystems.sh"
+python3 "$H/card/psx.py" "$O/kiwilaser/es"; python3 "$H/card/ports.py" "$O/kiwilaser/es"; python3 "$H/card/videos.py" "$O/kiwilaser/es"; sh -n "$O/kiwilaser/es/mksystems.sh"
 sh -n "$O/kiwilaser/bios.sh"; bash -n "$O/kiwilaser/boot.sh"
 BAD=$(cd "$O"; find . \( -iname '*devlink*' -o -name authorized_keys -o -iname '*hostkey*' -o -name '*.log' \); find . -type f -print0 | xargs -0 grep -lIi 'devlink'; find . -type f -print0 | xargs -0 grep -laE 'BEGIN [A-Z ]*PRIVATE KEY' | grep -vE '\.pem$'; find . -regextype posix-extended -regex '.*/(had|hadc|hads|rade|rads)\.zip')
 [ -z "$BAD" ] || { echo "NOT CLEAN:"; echo "$BAD"; exit 1; }
