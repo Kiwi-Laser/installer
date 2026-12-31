@@ -1,9 +1,9 @@
 {
  "start": {
-  "normal": 2026122701
+  "normal": 2027010101
  },
  "menu": {
-  "normal": 2026122803
+  "normal": 2027010102
  },
  "retroarch": {
   "normal": 2026122902,
@@ -20,13 +20,13 @@
   "normal": 2026122701
  },
  "snes9x": {
-  "normal": 2026122701
+  "normal": 2026123001
  },
  "genesis": {
   "normal": 2026122701
  },
  "vice": {
-  "normal": 2026122701
+  "normal": 2026123001
  },
  "openbor": {
   "normal": 2026122701

@@ -39,7 +39,7 @@ Kiwilaser is in **alpha**. Making a card has worked on a real Windows PC. Buildi
 
 ![The installer's first page](screenshots/guide-01-first-page.png)
 
-The first page has six big buttons and one button at the bottom left.
+The first page has six big buttons and two small buttons at the bottom left.
 
 | Button | What it is for |
 |---|---|
@@ -50,6 +50,7 @@ The first page has six big buttons and one button at the bottom left.
 | **Repair a kiwilaser card** | For a card that starts the box's old menu again. |
 | **Normal monitor or CRT TV** | Changes a finished card between the normal and the CRT (TV) version. |
 | **Report a problem** (bottom left) | Makes a file for us if something goes wrong. See step 11. |
+| **Preview videos** (bottom left) | Opens the guide for adding preview videos with Skraper. See step 10. |
 
 At the bottom it always says: **"Your original card is only read, never changed."**
 

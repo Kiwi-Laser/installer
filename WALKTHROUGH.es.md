@@ -41,7 +41,7 @@ Kiwilaser está en **alfa**. Hacer una tarjeta ya ha funcionado en un PC real co
 
 ![La primera pantalla del instalador](screenshots/guide-01-first-page.png)
 
-La primera pantalla tiene seis botones grandes y un botón abajo a la izquierda.
+La primera pantalla tiene seis botones grandes y dos botones pequeños abajo a la izquierda.
 
 | Botón | Para qué sirve |
 |---|---|
@@ -52,6 +52,7 @@ La primera pantalla tiene seis botones grandes y un botón abajo a la izquierda.
 | **Repair a kiwilaser card** (Reparar una tarjeta kiwilaser) | Para una tarjeta que vuelve a iniciar el menú antiguo de la caja. |
 | **Normal monitor or CRT TV** (Monitor normal o TV CRT) | Cambia una tarjeta terminada entre la versión normal y la versión CRT (TV). |
 | **Report a problem** (Informar de un problema), abajo a la izquierda | Crea un archivo para nosotros si algo sale mal. Vea el paso 11. |
+| **Preview videos** (abajo a la izquierda) | Abre la guía para añadir vídeos de vista previa con Skraper. Vea el paso 10. |
 
 Abajo siempre dice: **"Your original card is only read, never changed."** (Su tarjeta original solo se lee, nunca se modifica.)
 

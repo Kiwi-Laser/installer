@@ -12,8 +12,8 @@ It only writes files: store.sh shows what is new, asks, and publishes. The compi
 import concurrent.futures as cf, fnmatch, hashlib, json, os, re, shutil, subprocess, sys, zipfile
 C = '/opt/pandorydx/ports/cfw'; S = C + '/dist/installer-packs'; KEY = os.path.expanduser('~/.config/kiwilaser/catalog-key.pem'); DL = C + '/build/ports-dl'; NEWREL = os.environ.get('KIWILASER_NEWREL') or C + '/build/store-releases'
 STORE = 'Kiwi-Laser/catalog'
-INSTALLER = 20261229       # its number (packs.VERSION in it): installers with a lower one say that a newer one is out
-HOME = 20261229            # the oldest installer whose files the current programs can work with: raise it when they need something new in base/, packs/ ...
+INSTALLER = 20270101       # its number (packs.VERSION in it): installers with a lower one say that a newer one is out
+HOME = 20270101            # the oldest installer whose files the current programs can work with: raise it when they need something new in base/, packs/ ...
 NEWS = 'more boxes are known, and a button to report problems'                  # one line about the new programs, shown in the window
 APP = 'journal cards wincards fat32 changes firmware games cores packs erase raupdate updates selfupdate install wsl gui'.split()
 sys.dont_write_bytecode = True; sys.path.insert(0, C + '/installer'); import packs, install as I, updates as U
@@ -102,18 +102,28 @@ with open(C + '/installer/parts.json') as f: parts = json.load(f)
 with open(C + '/installer/home-parts.json') as f: home = json.load(f)
 SP = os.environ.get('KIWILASER_STOREPARTS') or C + '/installer/store-parts.json'
 with open(SP) as f: cleared = json.load(f)
+# .unpublished: a newer full installer is built here, but its release is not public yet. Until that file is gone, everything about the installer and the
+# card stays in the store as it is there now (entries and files unchanged); only ports and recomps can be brought up to date.
+frozen = None
+if os.path.isfile(C + '/installer/.unpublished'):
+    with open(D + '/index.json') as f: frozen = json.load(f)
+    if set(stable) & set(parts): sys.exit('a new installer is waiting to be published (installer/.unpublished): parts of the card cannot go into the store now')
+    for i in frozen['packages']:
+        if i['kind'] == 'part' and i['id'] in U.PARTS: packages.append(i); keep.add(i['url'].split('/')[-1])
+    INSTALLER = frozen['installer']['version']; print(f'  the installer and the card stay as they are in the store ({INSTALLER}): installer/.unpublished')
 for i in set(stable) & set(parts):
     if stable[i]: sys.exit(f'{i}: a part of the card goes into the store as it is now, without a release name')
     cleared[i] = max(e['version'] for e in parts[i].values())
-for i, k in parts.items():
+for i, k in ({} if frozen else parts).items():
     for kind, e in k.items():
         if e['version'] <= home.get(i, {}).get(kind, 0): continue
         if cleared.get(i, 0) >= e['version']: packages.append(part(i, kind, e) | {'for': kind if len(k) > 1 else 'any'})
         else: waiting.append(f"{i} {U.day(e['version'])}")
 if set(stable) & set(parts):
     with open(SP, 'w') as f: json.dump(cleared, f, indent=1)
-app = {}
-if packs.VERSION > max(INSTALLER, HOME):      # programs newer than in every released installer: installers fetch them by themselves
+app = {'app': frozen['app']} if frozen and 'app' in frozen else {}
+if app: keep.add(app['app']['url'].split('/')[-1])
+if not frozen and packs.VERSION > max(INSTALLER, HOME):      # programs newer than in every released installer: installers fetch them by themselves
     n = f'app-{packs.VERSION}.zip'; q = f'{C}/build/{n}'
     with zipfile.ZipFile(q, 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as z:
         for f in [a + '.py' for a in APP] + ['win-build.sh', 'pack-build.sh', 'cores.txt', 'known-games.txt']:
@@ -150,7 +160,7 @@ with open(D + '/README.md', 'w', encoding='utf-8', newline='\n') as f: f.write(p
 # ---- what is new
 after = {(p['id'], p.get('for')): p['version'] for p in builders + packages}; name = lambda k: k[0] + (f' ({k[1]})' if k[1] else '')
 news = [f'{name(k)}: {U.day(before[k]) + " -> " if k in before else "new, "}{U.day(v)}' for k, v in after.items() if before.get(k) != v] + [f'{name(k)}: taken out' for k in before if k not in after]
-if app and packs.VERSION != had: news.insert(0, f'the installer itself: {U.day(packs.VERSION)}, offered to everybody who has {U.day(HOME)} or newer: "{NEWS}"')
+if app and not frozen and packs.VERSION != had: news.insert(0, f'the installer itself: {U.day(packs.VERSION)}, offered to everybody who has {U.day(HOME)} or newer: "{NEWS}"')
 # ---- the store's own releases that are not there yet
 have = {r['tag_name']: {a['name']: a.get('digest') for a in r['assets']} for r in releases(STORE) if not r['draft']}; shutil.rmtree(NEWREL, ignore_errors=True); os.makedirs(NEWREL); todo = []
 for e in lines:
