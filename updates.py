@@ -30,7 +30,7 @@ PARTS = {
     'vice': ('VICE (C64)', ('kiwilaser/vice/', S + 'vice.sh'), 'kiwilaser/vice/x64sc'),
     'openbor': ('OpenBOR', ('kiwilaser/openbor/', S + 'ob6297.sh', S + 'ob6391.sh'), 'kiwilaser/openbor/openbor-6391/OpenBOR'),
     'mpv': ('mpv (videos and music)', ('kiwilaser/mpv/', S + 'mpv-launch.sh'), 'kiwilaser/mpv/mpv')}
-LAUNCHER = tuple(f'kiwilaser/es/{d}/dxnative-boothook.patch' for d in ('patches', 'licenses'))
+LAUNCHER = tuple(f'kiwilaser/es/{d}/dxnative-boothook.patch' for d in ('patches', 'licenses'))      # cards until 2026-12-30 had the program dxnative as launcher; now it is a script and has no such file
 SCREEN_PARTS = ('mame', 'retroarch')      # these two exist in a version for normal monitors and one for CRT TVs
 TOPS = {'part': ('kiwilaser', 'roms_kiwilaser'), 'port': ('pandory', 'roms_pandory')}
 class UpdateError(cards.CardError): pass

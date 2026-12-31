@@ -6,6 +6,9 @@ NAME = 'kiwilaser-build'; H = os.path.dirname(os.path.abspath(__file__))
 HOME = os.path.join(os.environ.get('LOCALAPPDATA') or os.path.expanduser('~/.cache'), 'Kiwilaser')
 ROOT = 'https://cdimage.ubuntu.com/ubuntu-base/releases/24.04/release/ubuntu-base-24.04.5-base-amd64.tar.gz'; SHA = 'e77b6f10c2590cef872b33ee9f635a0e3fd1f57fb074c0e52b5c7f56147a0c86'
 HIDDEN = {'creationflags': 0x08000000} if cards.WIN else {}
+WSL1_WARNING = ('NOTE: virtualization is switched off on this PC (BIOS/UEFI: Intel VT-x or AMD SVM), so Windows can only use its older Linux layer, WSL1. '
+                'Building works with it, but it is slower and not every program runs. If a game fails to build, switch virtualization on in the BIOS/UEFI, restart, '
+                'type  wsl --unregister kiwilaser-build  in a command window, and run this installer again.')
 class WslError(cards.CardError): pass
 class Restart(WslError): pass
 def decode(b):
@@ -54,7 +57,9 @@ def setup(say=print):
         except OSError as e: raise WslError(f'The small Linux could not be downloaded: {e}') from e
         if h.hexdigest() != SHA: os.remove(q); raise WslError('The download of the small Linux is damaged. Please try again.')
         d = os.path.join(HOME, 'linux'); os.makedirs(d, exist_ok=True); c, t = wsl('--import', NAME, d, q, '--version', '2')
-        if c: c, t = wsl('--import', NAME, d, q, '--version', '1')      # a PC without virtualization
+        if c:      # a PC without virtualization: WSL1 builds most things, but cannot run every program (Killer Instinct's game reader)
+            c, t = wsl('--import', NAME, d, q, '--version', '1')
+            if c == 0: say(WSL1_WARNING)
         os.remove(q)
         if c: raise WslError('Windows could not start the small Linux: ' + t[-400:])
     say('Installing the building tools in it (about 1 GB, once) ...')

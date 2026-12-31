@@ -50,7 +50,7 @@ class App(tk.Tk):
         except tk.TclError: pass
         top = tk.Frame(self, bg=DARK); top.pack(fill='x'); self.top = top; self.bird = tk.PhotoImage(file=os.path.join(ART, 'bar.png')); self.bird = self.bird if self.k >= 1.75 else self.bird.subsample(2); tk.Label(top, image=self.bird, bg=DARK).pack(side='left', padx=(12, 0), pady=5); [tk.Label(top, text=t, bg=DARK, fg=c, font=('TkDefaultFont', 14)).pack(side='left', padx=(0, 12)) for t, c in (('K I W I', '#6dfb3f'), ('L A S E R', 'white'))]; self.trail = tk.Label(top, bg=DARK, fg='#9fd68a'); self.trail.pack(side='right', padx=18)
         foot = ttk.Frame(self, padding=(16, 10)); foot.pack(side='bottom', fill='x'); self.next = ttk.Button(foot, text='Next', command=self.forward, style='Go.TButton'); self.next.pack(side='right'); self.back = ttk.Button(foot, text='Back', command=self.backward); self.back.pack(side='right', padx=8)
-        ttk.Button(foot, text='Report a problem', command=self.problem).pack(side='left', padx=(0, 12)); self.note = ttk.Label(foot, foreground=GREY, wraplength=int(370 * k), justify='left'); self.note.pack(side='left'); self.wheel = ttk.Progressbar(foot, length=int(150 * k), mode='indeterminate')
+        ttk.Button(foot, text='Report a problem', command=self.problem).pack(side='left', padx=(0, 12)); ttk.Button(foot, text='Preview videos', command=self.videos_guide).pack(side='left', padx=(0, 12)); self.note = ttk.Label(foot, foreground=GREY, wraplength=int(370 * k), justify='left'); self.note.pack(side='left'); self.wheel = ttk.Progressbar(foot, length=int(150 * k), mode='indeterminate')
         self.body = ttk.Frame(self, padding=(18, 12)); self.body.pack(fill='both', expand=True); self.protocol('WM_DELETE_WINDOW', self.close); self.after(50, self.pump); self.newer = None; self.show('start'); self.after(1000, selfupdate.opened); threading.Thread(target=self.ask_newer, daemon=True).start()
     def reset(self): self.have = None; self.states = {}; self.marked = None; self.wanted = []; self.make = []; self.patched = None; self.crt = None; self.original = self.target = None; self.found = None; self.known = None; self.pack = None; self.copy = []; self.ra = None; self.build_ra = None; self.news = None; self.ids = []; self.folders = None; self.recomps = None; self.said = []; self.zips = {}
     def style(self):
@@ -93,6 +93,9 @@ class App(tk.Tk):
         try: q = journal.report()
         except OSError as e: return self.tell(str(e))
         if not __import__('webbrowser').open(journal.address()): messagebox.showinfo('Report a problem', f'The file is ready: {q}\n\nThe page for reports is {journal.ISSUES}', parent=self)
+    def videos_guide(self):
+        u = 'https://github.com/Kiwi-Laser/installer/blob/main/SCRAPING.md'
+        if not __import__('webbrowser').open(u): messagebox.showinfo('Preview videos', f'The guide for preview videos (scraping with Skraper) is at:\n\n{u}', parent=self)
     def report(self, what, t):
         if what in ('say', 'detail'):
             journal.write(t, '  | ' if what == 'detail' else '')
@@ -391,7 +394,7 @@ class App(tk.Tk):
     def ended(self, t, colour): self.bar.stop(); self.head.configure(text=t, foreground=colour, font=('TkDefaultFont', 12, 'bold')); self.line.configure(text=''); self.back.configure(text='Back to the start', command=lambda: self.show('start')); self.next.configure(text='Close', command=self.destroy); self.back.pack_forget(); self.next.pack(side='right'); self.back.pack(side='right', padx=8)
     def finished(self, t):
         self.bar.configure(mode='determinate', value=100); self.percent.configure(text='100%'); self.ended(t + (' Without: ' + ', '.join(self.left) + ' (the reason is below).' if self.left else ''), '#3d7a12')
-        if self.job == 'new': self.report('say', 'Take the card out of this PC with "Eject" first.\nPorts and recomps: "Store" on the first page adds them, now or later.')
+        if self.job == 'new': self.report('say', 'Take the card out of this PC with "Eject" first.\nPorts and recomps: "Store" on the first page adds them, now or later.\nPreview videos in the menu: click "Preview videos" at the bottom left.')
     def broken(self, why):
         self.bar.configure(mode='determinate', value=0); self.percent.configure(text='')
         t = 'The card is ready, but not everything was built.' if self.good else 'Stopped. The card is not finished.' if self.job == 'new' else 'Stopped.'; self.ended(t, '#a32020'); why and self.report('say', '\n' + why); self.report('say', 'To report this, click "Report a problem" at the bottom of the window.')

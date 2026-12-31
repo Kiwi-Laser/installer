@@ -7,8 +7,6 @@ rm -rf "$O/kiwilaser/devlink" "$O/roms_kiwilaser/scripts/devlink.sh"; rm -f "$O"
 sed -i 's/, devlink//' "$O/kiwilaser/firmware-version.txt"
 # plain .nes, not a zip: the stock RetroArch unpacks a zip beside itself and the game was listed twice (seen on the DX 5000)
 rm -f "$O"/roms_fc/*.zip; cp "$C"/files/rom/roms_fc/*.nes "$O/roms_fc/"
-# the launcher that also lists roms_pandory/scripts (kiwi/both_scripts.py), and its source patch
-cat "$C/kiwi/bin/kiwilaser" > "$O/kiwilaser/kiwilaser"; for X in patches licenses; do cp "$C/kiwi/launcher.patch" "$O/kiwilaser/es/$X/dxnative-boothook.patch"; done
 cp "$H/card/bios.sh" "$O/kiwilaser/bios.sh"; chmod 755 "$O/kiwilaser/bios.sh"
 python3 - "$O/kiwilaser/boot.sh" <<'P'
 import sys

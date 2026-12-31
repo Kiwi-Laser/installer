@@ -6,7 +6,7 @@ sys.dont_write_bytecode = True
 import cards, games
 H = os.path.dirname(os.path.abspath(__file__))
 URL = 'https://raw.githubusercontent.com/Kiwi-Laser/catalog/main/index.json'
-VERSION = 20261230      # of the installer itself: the catalogue can say that a newer one is out
+VERSION = 20270101      # of the installer itself: the catalogue can say that a newer one is out
 CACHE = os.environ.get('KIWILASER_CACHE') or (os.path.join(os.environ['LOCALAPPDATA'], 'Kiwilaser') if os.name == 'nt' else os.path.join(os.path.expanduser('~'), '.cache', 'kiwilaser'))
 RECORD = 'kiwilaser/packs.json'      # on the card: which game was made by which version of which pack
 SUBS = [(b'Pandory DX', b'Kiwilaser'), (b'roms_pandory', b'roms_kiwilaser'), (b'/pandory/', b'/kiwilaser/'), (b'Pandory', b'Kiwilaser'), (b'pandory/', b'kiwilaser/')]
