@@ -28,8 +28,12 @@ def file(path, n):
 def pack(p):
     n = p['url'].split('/')[-1]; v = as_.get(p['id'], p['version']); return {k: p[k] for k in ('id', 'type', 'title', 'tools', 'games', 'needs', 'about', 'source') if k in p} | {'version': v} | file(f"{S}/{p['url']}", n.replace(str(p['version']), str(v)))
 # ---- ports
-def when(tag, published):
-    m = re.search(r'(20\d{6})(?:-(\d+))?$', tag); return int(m[1]) * 100 + int(m[2] or 1) if m else int(published[:10].replace('-', '')) * 100 + 1
+DATED = re.compile(r'(20\d{6})(?:-(\d+))?$')
+def when(r, all_):
+    """its number: the date in the tag; tags that end in something else (-v82): the day it came out, counted 1, 2 ... when several came out that day"""
+    m = DATED.search(r['tag_name'])
+    if m: return int(m[1]) * 100 + int(m[2] or 1)
+    day = r['published_at'][:10]; return int(day.replace('-', '')) * 100 + sum(1 for x in all_ if not x['draft'] and not DATED.search(x['tag_name']) and x['published_at'][:10] == day and x['published_at'] <= r['published_at'])
 def releases(repo): return json.loads('[' + subprocess.run(['gh', 'api', '--paginate', f"repos/{repo if '/' in repo else 'Poligraf/' + repo}/releases?per_page=100", '--jq', '.[]'], capture_output=True, text=True, check=True).stdout.strip().replace('}\n{', '},{') + ']')
 def fetch(repo, r, a):
     q = f"{DL}/{repo}~{r['tag_name']}~{a['name']}"
@@ -48,10 +52,11 @@ def asset(r, name): return next((a for a in r['assets'] if a['name'] == name or 
 def port(e):
     """the entry of the store for a line of ports.txt, or None when no release of it is called stable yet; e['testing'] = a newer release that is not in the store"""
     i, repo, name, title, needs, once = (e[k] for k in ('id', 'repo', 'zip', 'title', 'needs', 'once')); main = 'pandory/' + e['main']; known, settings, l = {}, {}, []
-    for r in releases(repo) + [x for x in OLD if asset(x, name)]:
+    mine = releases(repo)
+    for r in mine + [x for x in OLD if asset(x, name)]:
         a = asset(r, name)
         if r['draft'] or not a: continue
-        q = fetch(repo, r, a); have, h = inside(q); v = when(r['tag_name'], r['published_at'])
+        q = fetch(repo, r, a); have, h = inside(q); v = when(r, OLD if r in OLD else mine)
         if main not in h: continue      # an older package with other folders
         known[h[main]] = min(v, known.get(h[main], v))
         for f in h:

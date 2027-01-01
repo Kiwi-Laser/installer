@@ -15,6 +15,8 @@ open(p, 'w').write(s.replace(a, 'sh bios.sh "$(pwd)/.." >> "$L" 2>&1; say "box f
 P
 python3 "$H/card/psx.py" "$O/kiwilaser/es"; python3 "$H/card/ports.py" "$O/kiwilaser/es"; python3 "$H/card/videos.py" "$O/kiwilaser/es"; sh -n "$O/kiwilaser/es/mksystems.sh"
 sh -n "$O/kiwilaser/bios.sh"; bash -n "$O/kiwilaser/boot.sh"
-BAD=$(cd "$O"; find . \( -iname '*devlink*' -o -name authorized_keys -o -iname '*hostkey*' -o -name '*.log' \); find . -type f -print0 | xargs -0 grep -lIi 'devlink'; find . -type f -print0 | xargs -0 grep -laE 'BEGIN [A-Z ]*PRIVATE KEY' | grep -vE '\.pem$'; find . -regextype posix-extended -regex '.*/(had|hadc|hads|rade|rads)\.zip')
+# this very libgnutls.so.30 holds only the published self-test keys of its source (lib/crypto-selftests-pk.c), compared 2027-01-01
+GNUTLS=876cd03972f14d142fa9664b40fdfd9b3aaeec9494b88188687dd8021e8cc66a
+BAD=$(cd "$O"; find . \( -iname '*devlink*' -o -name authorized_keys -o -iname '*hostkey*' -o -name '*.log' \); find . -type f -print0 | xargs -0 grep -lIi 'devlink'; find . -type f -print0 | xargs -0 grep -laE 'BEGIN [A-Z ]*PRIVATE KEY' | grep -vE '\.pem$' | while read -r f; do [ "$(sha256sum < "$f" | cut -c1-64)" = $GNUTLS ] || echo "$f"; done; find . -regextype posix-extended -regex '.*/(had|hadc|hads|rade|rads)\.zip')
 [ -z "$BAD" ] || { echo "NOT CLEAN:"; echo "$BAD"; exit 1; }
 (cd "$O" && find . -type f -print0 | sort -z | xargs -0 sha256sum) > "$C/dist/installer-base.sha256"; du -sh "$O"; wc -l < "$C/dist/installer-base.sha256"
