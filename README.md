@@ -8,6 +8,8 @@
 
 **Want preview videos in the menu? [Add them with Skraper](SCRAPING.md)** ([Español](SCRAPING.es.md) · [中文](SCRAPING.zh-CN.md) · [Русский](SCRAPING.ru.md)).
 
+**Want to copy games without taking the card out? [Open the card from Windows over your network](NETWORK-FOLDER.md)** ([Español](NETWORK-FOLDER.es.md) · [中文](NETWORK-FOLDER.zh-CN.md) · [Русский](NETWORK-FOLDER.ru.md)).
+
 **The Kiwilaser Installer puts custom firmware on a new SD card or USB stick for your Linux-based Pandora Box arcade machine (Rockchip RK3128).** You get EmulationStation, RetroArch, MAME 2010 and your own games.
 Some call that a Pandora Box jailbreak. The original card is only read, so you can always go back to it.
 

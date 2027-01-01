@@ -51,7 +51,7 @@ La primera pantalla tiene seis botones grandes y dos botones pequeños abajo a l
 | **Build the newest RetroArch** (Compilar el RetroArch más nuevo) | Compila en este PC la versión más nueva de RetroArch. Tarda un rato. |
 | **Repair a kiwilaser card** (Reparar una tarjeta kiwilaser) | Para una tarjeta que vuelve a iniciar el menú antiguo de la caja. |
 | **Normal monitor or CRT TV** (Monitor normal o TV CRT) | Cambia una tarjeta terminada entre la versión normal y la versión CRT (TV). |
-| **Report a problem** (Informar de un problema), abajo a la izquierda | Crea un archivo para nosotros si algo sale mal. Vea el paso 11. |
+| **Report a problem** (Informar de un problema), abajo a la izquierda | Crea un archivo para nosotros si algo sale mal. Vea el paso 12. |
 | **Preview videos** (abajo a la izquierda) | Abre la guía para añadir vídeos de vista previa con Skraper. Vea el paso 10. |
 
 Abajo siempre dice: **"Your original card is only read, never changed."** (Su tarjeta original solo se lee, nunca se modifica.)
@@ -211,7 +211,17 @@ Versión corta: ponga la tarjeta Kiwilaser en el PC, inicie Skraper, añada las 
 
 ---
 
-## Paso 11: Si algo sale mal
+## Paso 11: Copie juegos por la red
+
+*Opcional. Necesita el menú EmulationStation v82 o posterior y un adaptador de red en la caja.*
+
+Su PC con Windows puede abrir la tarjeta mientras está en la caja, y usted puede copiar juegos en ella.
+
+Guía completa con imágenes: **[Copie juegos desde su PC con Windows por la red](NETWORK-FOLDER.es.md)**
+
+---
+
+## Paso 12: Si algo sale mal
 
 1. No se preocupe. El instalador solo lee su tarjeta original.
 2. Haga clic en **Report a problem** abajo a la izquierda de la ventana.
