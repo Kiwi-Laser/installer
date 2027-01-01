@@ -12,8 +12,8 @@ It only writes files: store.sh shows what is new, asks, and publishes. The compi
 import concurrent.futures as cf, fnmatch, hashlib, json, os, re, shutil, subprocess, sys, zipfile
 C = '/opt/pandorydx/ports/cfw'; S = C + '/dist/installer-packs'; KEY = os.path.expanduser('~/.config/kiwilaser/catalog-key.pem'); DL = C + '/build/ports-dl'; NEWREL = os.environ.get('KIWILASER_NEWREL') or C + '/build/store-releases'
 STORE = 'Kiwi-Laser/catalog'
-INSTALLER = 20270101       # its number (packs.VERSION in it): installers with a lower one say that a newer one is out
-HOME = 20270101            # the oldest installer whose files the current programs can work with: raise it when they need something new in base/, packs/ ...
+INSTALLER = 20270102       # its number (packs.VERSION in it): installers with a lower one say that a newer one is out
+HOME = 20270102            # the oldest installer whose files the current programs can work with: raise it when they need something new in base/, packs/ ...
 NEWS = 'more boxes are known, and a button to report problems'                  # one line about the new programs, shown in the window
 APP = 'journal cards wincards fat32 changes firmware games cores packs erase raupdate updates selfupdate install wsl gui'.split()
 sys.dont_write_bytecode = True; sys.path.insert(0, C + '/installer'); import packs, install as I, updates as U
