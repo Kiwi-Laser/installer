@@ -14,6 +14,8 @@ C = '/opt/pandorydx/ports/cfw'; S = C + '/dist/installer-packs'; KEY = os.path.e
 STORE = 'Kiwi-Laser/catalog'
 INSTALLER = 20270103       # its number (packs.VERSION in it): installers with a lower one say that a newer one is out
 HOME = 20270102            # the oldest installer whose files the current programs can work with: raise it when they need something new in base/, packs/ ... Left at 20270102 on purpose (2027-01-03): owners of older installers get the menu, MAME and RetroArch of 2027-01-01 from the store
+# home-parts.json: 'start' is left at 2027010101 on purpose (2027-01-02), so that owners of older installers get the card slot fix from the store too
+TITLES = {'start': 'Kiwilaser start-up: starts from the card slot too (install the menu with it)'}      # shown in the store instead of the name in updates.py
 NEWS = 'more boxes are known, and a button to report problems'                  # one line about the new programs, shown in the window
 APP = 'journal cards wincards fat32 changes firmware games cores packs erase raupdate updates selfupdate install wsl gui'.split()
 sys.dont_write_bytecode = True; sys.path.insert(0, C + '/installer'); import packs, install as I, updates as U
@@ -102,7 +104,7 @@ def part(i, kind, e):
         for f, p in l:
             x = zipfile.ZipInfo(f, (2026, 1, 1, 0, 0, 0)); x.compress_type = zipfile.ZIP_DEFLATED; x.external_attr = 0o755 << 16
             with open(p, 'rb') as h: z.writestr(x, h.read())
-    out = {'id': i, 'kind': 'part', 'title': U.PARTS[i][0], 'main': U.PARTS[i][2], 'room': sum(os.path.getsize(p) for _, p in l)} | {k: e[k] for k in ('version', 'main_sha', 'known', 'settings', 'lock') if k in e} | file(q, n); os.remove(q); return out
+    out = {'id': i, 'kind': 'part', 'title': TITLES.get(i, U.PARTS[i][0]), 'main': U.PARTS[i][2], 'room': sum(os.path.getsize(p) for _, p in l)} | {k: e[k] for k in ('version', 'main_sha', 'known', 'settings', 'lock') if k in e} | file(q, n); os.remove(q); return out
 with open(C + '/installer/parts.json') as f: parts = json.load(f)
 with open(C + '/installer/home-parts.json') as f: home = json.load(f)
 SP = os.environ.get('KIWILASER_STOREPARTS') or C + '/installer/store-parts.json'
