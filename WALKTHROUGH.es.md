@@ -4,11 +4,11 @@
 
 Cómo instalar el firmware personalizado (CFW) Kiwilaser en una caja Pandora Box DX, Saga DX o CX con Windows: guía paso a paso con imágenes.
 
-Esta guía es para personas que no están acostumbradas a usar computadoras. Tómese su tiempo. Cada paso dice qué verá, en qué debe hacer clic y qué no debe hacer.
+Esta guía es para personas que no están acostumbradas a usar el ordenador. Tómese su tiempo. Cada paso dice qué verá, en qué debe hacer clic y qué no debe hacer.
 
 **La tarjeta original solo se lee. Nunca se modifica.** Guárdela bien: es la que vino con su caja.
 
-**Nota sobre el idioma:** el programa instalador muestra sus botones y pantallas en inglés. En esta guía los nombres de los botones se escriben en inglés, en negrita, para que coincidan exactamente con lo que ve en pantalla.
+**Nota sobre el idioma:** el programa instalador muestra sus botones y pantallas en inglés. En esta guía los nombres de los botones se escriben en inglés, en negrita, para que coincidan exactamente con lo que ve en pantalla. Los botones del propio Windows aparecen en el idioma de su Windows.
 
 Kiwilaser está en **alfa**. Hacer una tarjeta ya ha funcionado en un PC real con Windows. Crear recomps en Windows (vea el paso 9) todavía no se ha confirmado en un PC real con Windows.
 
@@ -17,7 +17,7 @@ Kiwilaser está en **alfa**. Hacer una tarjeta ya ha funcionado en un PC real co
 ## Lo que necesita
 
 - Un PC con Windows 10 o Windows 11.
-- La **tarjeta SD original** de su caja Pandora, y una segunda tarjeta vacía o una memoria USB. Una memoria USB se borra al crear la tarjeta, así que use una que no necesite.
+- La **tarjeta SD original** de su caja Pandora, y una segunda tarjeta SD o una memoria USB con espacio suficiente para sus juegos. Es posible que se borre, así que use una que no contenga nada que necesite.
 - Un lector de tarjetas para el PC, si el PC no tiene ranura para tarjetas SD.
 - Una buena conexión a internet para la descarga.
 
@@ -28,12 +28,12 @@ Kiwilaser está en **alfa**. Hacer una tarjeta ya ha funcionado en un PC real co
 1. Abra la [página de descargas del instalador](https://github.com/Kiwi-Laser/installer/releases/latest).
 2. Haga clic en **Kiwilaser-Installer-Windows.zip**. Pesa unos 650 MB.
 3. Cuando termine la descarga, busque el archivo. Normalmente está en la carpeta **Descargas**.
-4. Haga **clic derecho** sobre el archivo zip y elija **Extract All...** (Extraer todo). Haga clic en **Extract** (Extraer).
+4. Haga **clic derecho** sobre el archivo zip y elija **Extraer todo...** (Extract All). Haga clic en **Extraer** (Extract).
 
    Use la carpeta completa que se crea. No ejecute el programa desde dentro del archivo zip.
 5. Abra la carpeta nueva y **haga doble clic en "Kiwilaser Installer"**.
 
-**Si Windows dice "Windows protected your PC" (Windows protegió su PC):** es normal. El instalador es nuevo y no lo firma una empresa, así que Windows todavía no lo conoce. Haga clic en **More info** (Más información) y luego en **Run anyway** (Ejecutar de todas formas).
+**Si Windows dice "Windows protegió su PC" (Windows protected your PC):** es normal. El instalador es nuevo y no lo firma una empresa, así que Windows todavía no lo conoce. Haga clic en **Más información** (More info) y luego en **Ejecutar de todas formas** (Run anyway).
 
 ---
 
@@ -41,20 +41,20 @@ Kiwilaser está en **alfa**. Hacer una tarjeta ya ha funcionado en un PC real co
 
 ![La primera pantalla del instalador](screenshots/guide-01-first-page.png)
 
-La primera pantalla tiene seis botones grandes y dos botones pequeños abajo a la izquierda.
+La primera pantalla tiene seis botones grandes y dos botones pequeños abajo a la izquierda. (La imagen es un poco más antigua: **Preview videos** todavía no aparece en ella.)
 
 | Botón | Para qué sirve |
 |---|---|
 | **Make a new kiwilaser card** (Crear una tarjeta kiwilaser nueva) | Crea una tarjeta nueva para su caja, a partir de su tarjeta original. Use este primero. |
-| **Store** (Tienda) | Añade puertos y juegos, y consigue versiones nuevas, para una tarjeta que ya tiene. Vea el paso 9. |
+| **Store** (Tienda) | Añade ports y recomps, y trae versiones nuevas, para una tarjeta que ya tiene. Vea el paso 9. |
 | **Add games to a kiwilaser card** (Añadir juegos a una tarjeta kiwilaser) | Copia más juegos de su tarjeta original a una tarjeta que ya creó. |
 | **Build the newest RetroArch** (Compilar el RetroArch más nuevo) | Compila en este PC la versión más nueva de RetroArch. Tarda un rato. |
 | **Repair a kiwilaser card** (Reparar una tarjeta kiwilaser) | Para una tarjeta que vuelve a iniciar el menú antiguo de la caja. |
 | **Normal monitor or CRT TV** (Monitor normal o TV CRT) | Cambia una tarjeta terminada entre la versión normal y la versión CRT (TV). |
 | **Report a problem** (Informar de un problema), abajo a la izquierda | Crea un archivo para nosotros si algo sale mal. Vea el paso 12. |
-| **Preview videos** (abajo a la izquierda) | Abre la guía para añadir vídeos de vista previa con Skraper. Vea el paso 10. |
+| **Preview videos** (Vídeos de vista previa), abajo a la izquierda | Abre la guía para añadir vídeos de vista previa con Skraper. Vea el paso 10. |
 
-Abajo siempre dice: **"Your original card is only read, never changed."** (Su tarjeta original solo se lee, nunca se modifica.)
+Abajo dice: **"Your original card is only read, never changed."** (Su tarjeta original solo se lee, nunca se modifica.)
 
 Para una primera tarjeta, haga clic en **Make a new kiwilaser card**.
 
@@ -66,7 +66,7 @@ Para una primera tarjeta, haga clic en **Make a new kiwilaser card**.
 
 Esta pantalla tiene tres partes.
 
-**a) "Has your original card already been patched by Pandory?"** (¿Ya le ha puesto Pandory un parche a su tarjeta original?)
+**a) "Has your original card already been patched by Pandory?"** (¿Su tarjeta original ya fue modificada por Pandory?)
 - Elija **No, it is as it came with the box** (No, está como vino con la caja) si su tarjeta es la de la caja, sin cambios. La mayoría de las personas elige esto.
 - Elija **Yes** (Sí) solo si alguien ya puso un programa de Pandory en su tarjeta. Entonces el instalador toma los archivos originales de la carpeta llamada `pandory_backups` que está en esa tarjeta. Si esa carpeta no está en la tarjeta, el instalador se lo dice y no continúa.
 
@@ -76,8 +76,10 @@ Esta pantalla tiene tres partes.
 
 **c) La tarjeta NUEVA para kiwilaser.**
 - Ponga la segunda tarjeta en el PC y haga clic en ella en esta lista.
-- Dice **"empty, ready to use"** (vacía, lista para usar) si la tarjeta está vacía, o **"will be ERASED first"** (se BORRARÁ antes) si es una memoria USB.
-- **Revise el nombre y el tamaño antes de seguir.** Todo lo que haya en la tarjeta nueva se borra cuando se escribe.
+- **"empty, ready to use"** (vacía, lista para usar): la tarjeta está vacía y tiene el formato correcto (FAT32). Se usa tal como está.
+- **"will be ERASED first"** (antes se BORRARÁ): el instalador formatea esta tarjeta o memoria. **Se perderá todo lo que contenga.**
+- **"ORIGINAL CARD?"** (¿tarjeta original?): parece la tarjeta que vino con su caja. No la elija aquí.
+- **Revise el nombre y el tamaño antes de seguir.**
 
 Cuando estén seleccionadas la tarjeta original y la nueva, haga clic en **Next** (Siguiente), abajo a la derecha.
 
@@ -87,10 +89,10 @@ Cuando estén seleccionadas la tarjeta original y la nueva, haga clic en **Next*
 
 ## Paso 4: Monitor normal o TV CRT
 
-Esta pantalla pregunta: **"Do you have a CRT machine?"** (¿Tiene una máquina CRT?)
+Esta pantalla pregunta: **"Do you have a CRT machine?"** (¿Tiene una pantalla CRT, es decir, de tubo?)
 
-- **No, a computer monitor (VGA) or an HDMI screen** (No, un monitor de computadora (VGA) o una pantalla HDMI). Elija esta opción para un televisor normal, un monitor o una pantalla con cable HDMI. Es la respuesta habitual.
-- **Yes, a CRT TV or a 15 kHz arcade monitor** (Sí, un televisor CRT o un monitor de arcade de 15 kHz). Es un televisor de tubo antiguo o un monitor de arcade. Estas versiones están en **alfa, no probadas en un CRT real**. Antes, ponga la caja en 384x224 con el botón de su parte trasera. Nunca use una tarjeta CRT en un monitor de computadora.
+- **No, a computer monitor (VGA) or an HDMI screen** (No, un monitor de ordenador (VGA) o una pantalla HDMI). Elija esta opción para un televisor normal, un monitor o una pantalla con cable HDMI. Es la respuesta habitual.
+- **Yes, a CRT TV or a 15 kHz arcade monitor** (Sí, un televisor CRT o un monitor de arcade de 15 kHz). Es un televisor de tubo antiguo o un monitor de arcade. Estas versiones están en **alfa, no probadas en un CRT real**. Antes, ponga la caja en 384x224 con el botón de su parte trasera. Nunca use una tarjeta CRT en un monitor de ordenador.
 
 Haga clic en **Next**.
 
@@ -103,7 +105,7 @@ Haga clic en **Next**.
 Sus juegos vienen de su tarjeta original. Esta pantalla los muestra por sistema (por ejemplo **Arcade** o **NES / Famicom**).
 
 - Haga clic en una línea para activarla o desactivarla. Una marca significa que se copiará.
-- La línea **"Also the preview videos of these games"** (También los videos de vista previa de estos juegos) copia también los videos. Desactívela para ahorrar espacio.
+- La línea **"Also the preview videos of these games"** (También los vídeos de vista previa de estos juegos) copia también los vídeos. Desactívela para ahorrar espacio.
 - Abajo ve **"Chosen: ... files, ... MB"** (Elegidos: ... archivos, ... MB). Compruebe que la tarjeta tenga espacio suficiente.
 
 Haga clic en **Next**.
@@ -114,10 +116,12 @@ Haga clic en **Next**.
 
 ![Qué emuladores debe tener RetroArch](screenshots/guide-05-retroarch.png)
 
-RetroArch es el programa que reproduce la mayoría de los juegos. Cada emulador dentro de él se llama **core** (núcleo).
+RetroArch es el programa con el que funcionan la mayoría de los juegos. Cada emulador dentro de él se llama **core** (núcleo).
 
-- **All 5 (30 MB)** (Los 5, 30 MB) o **The usual 5** (Los 5 habituales): la opción más sencilla. Elija una de estas si no está seguro.
+- **All ...** (Todos): todos los emuladores. Ya está elegida; déjela así si no está seguro.
+- **The usual ...** (Los habituales): solo los emuladores de los sistemas más conocidos. Ocupa menos espacio.
 - **Only the ones marked here** (Solo los marcados aquí): elija usted los emuladores, de la lista.
+- Los números y tamaños de su pantalla serán distintos de los de la imagen, que muestra una versión de prueba pequeña.
 - Las dos casillas de abajo actualizan RetroArch y los emuladores con versiones nuevas. Tardan horas, porque se compilan en este PC. Para una primera tarjeta, déjelas desactivadas.
 
 Haga clic en **Next**.
@@ -133,18 +137,20 @@ Esta pantalla muestra todo lo que se va a hacer, antes de escribir nada. Dice **
 Léala:
 
 - **Original card** (Tarjeta original): la tarjeta que solo se lee.
-- **New card** (Tarjeta nueva): la tarjeta que se borrará y en la que se escribirá. **Revise el nombre y el tamaño.**
+- **New card** (Tarjeta nueva): la tarjeta en la que se escribirá. **Revise el nombre y el tamaño.**
 - **Firmware**: muestra qué archivos de firmware se encontraron.
 - **Screen** (Pantalla): normal o CRT.
 - **Games** (Juegos): cuántos archivos se copiarán.
+- **RetroArch**: cuántos emuladores tendrá.
 - **Space** (Espacio): cuánto espacio se necesita y cuánto hay en la tarjeta nueva.
 
-**Para permitir el borrado, debe escribir el nombre de la tarjeta nueva** en la casilla de abajo, exactamente como aparece en la línea roja. El nombre aparece en la línea roja (en la imagen de arriba es un nombre de prueba). Solo entonces se activa el botón **Write the card** (Escribir la tarjeta).
+**Si hay que borrar la tarjeta nueva, abajo aparece una línea roja.** Escriba en la casilla de al lado el nombre de la tarjeta que figura en la línea roja (en la imagen de arriba es un nombre de prueba). Solo entonces se activa el botón **Write the card** (Escribir la tarjeta).
 
 - Si el nombre no coincide, el botón sigue gris. No se borra nada.
+- ¿No hay línea roja? Entonces la tarjeta estaba vacía y no hay que borrar nada. No tiene que escribir nada.
 - Si no está seguro de cuál tarjeta es cuál, haga clic en **Back** (Atrás) y revise el paso 3 otra vez.
 
-Cuando esté seguro, escriba el nombre y haga clic en **Write the card**.
+Cuando esté seguro, haga clic en **Write the card**.
 
 ---
 
@@ -152,14 +158,16 @@ Cuando esté seguro, escriba el nombre y haga clic en **Write the card**.
 
 ![Escribir la tarjeta](screenshots/guide-07-writing.png)
 
+**Si hay que borrar la tarjeta, Windows pregunta antes** si quiere permitir que esta aplicación haga cambios en el dispositivo. La aplicación es **python.exe**, de editor desconocido. Es una parte del instalador, y Windows solo permite formatear una tarjeta a un administrador. Haga clic en **Sí**. Si hace clic en **No**, no se borra nada.
+
 El instalador ahora:
 
-1. formatea la tarjeta nueva,
+1. formatea la tarjeta nueva, si hay que borrarla,
 2. lee la tarjeta original (solo se lee),
 3. escribe los archivos nuevos,
 4. vuelve a leer cada archivo de la tarjeta nueva para comprobarlo.
 
-Una barra de progreso muestra cuánto falta, y el cuadro de abajo le dice qué está haciendo. **No saque las tarjetas mientras trabaja.** Tarda unos minutos, según cuántos juegos haya elegido.
+Una barra de progreso muestra cuánto se ha hecho, y el cuadro de abajo le dice qué está haciendo. **No saque las tarjetas mientras trabaja.** Tarda unos minutos, según cuántos juegos haya elegido.
 
 Cuando termine verá **"The kiwilaser card is ready."** (La tarjeta kiwilaser está lista.)
 
@@ -167,15 +175,15 @@ Cuando termine verá **"The kiwilaser card is ready."** (La tarjeta kiwilaser es
 
 Después:
 
-1. En Windows, abra el **Explorador de archivos**, haga clic derecho en la unidad de la tarjeta nueva y haga clic en **Eject** (Expulsar). Espere hasta que Windows diga que ya se puede quitar, y luego saque la tarjeta.
-2. **¿Hay que volver a poner la tarjeta original en la caja?** No. Ponga la tarjeta kiwilaser **nueva** en la caja. Si va a iniciar la caja desde una memoria USB, saque antes la tarjeta SD original de la caja: la caja lee primero la ranura SD.
+1. En Windows, abra el **Explorador de archivos**, haga clic derecho en la unidad de la tarjeta nueva y haga clic en **Expulsar** (Eject). Espere hasta que Windows diga que ya se puede quitar, y luego saque la tarjeta.
+2. **Apague** la caja. Ponga en ella la tarjeta kiwilaser **nueva** y guarde la original en un lugar seguro. Si creó una memoria USB, la ranura SD de la caja debe estar **vacía**: la caja mira ahí primero.
 3. Encienda la caja. El primer inicio con muchos juegos puede mostrar una pantalla negra durante un minuto, mientras el menú los lee todos. Es normal.
 
-La última línea de esa pantalla dice: "Ports and recomps: **Store** on the first page adds them, now or later." (Puertos y recomps: **Store** en la primera pantalla los añade, ahora o más adelante.)
+**Los ports y recomps** todavía no están en la tarjeta. Puede añadirlos ahora o más adelante: vea el paso 9.
 
 ---
 
-## Paso 9: Store: añadir puertos y versiones nuevas más adelante
+## Paso 9: Añadir ports y versiones nuevas (Store)
 
 Use Store para una tarjeta que ya creó. Puede hacerlo cuando quiera.
 
@@ -184,7 +192,7 @@ Use Store para una tarjeta que ya creó. Puede hacerlo cuando quiera.
 3. Elija la tarjeta en la lista y haga clic en **Next**.
 4. La página Store muestra lo que hay en la tienda, con una casilla junto a cada elemento y su versión:
    ![La página Store](screenshots/guide-store-list.png)
-   - **Ports** (Puertos): juegos y programas que funcionan en la caja (por ejemplo Prince of Persia u OpenTyrian). La mayoría necesita sus propios archivos de juego, y la página dice cuáles.
+   - **Ports**: juegos y programas adaptados para funcionar en la caja (por ejemplo Prince of Persia u OpenTyrian). La mayoría necesita sus propios archivos de juego, y la página dice cuáles.
    - **Recomps**: juegos de arcade que se compilan en este PC a partir de sus propias ROM.
    - **On the card** (En la tarjeta): versiones nuevas del menú, RetroArch, MAME 2010 y otros emuladores.
 5. Marque lo que quiera y haga clic en **Copy to the card** (Copiar a la tarjeta).
@@ -193,7 +201,7 @@ Si dice **"Everything on this card is up to date"** (Todo lo de esta tarjeta est
 
 Sus partidas guardadas y sus ajustes se quedan en la tarjeta. La última actualización se puede deshacer.
 
-**Los recomps necesitan WSL.** La primera vez que compile un recomp, Windows pide permiso para activar "Windows Subsystem for Linux". Es la parte de Linux de Windows, de Microsoft. Haga clic en **Yes** (Sí) si quiere recomps. Si Windows quiere reiniciar, hágalo y luego vuelva a iniciar el instalador. Los puertos no necesitan WSL.
+**Los recomps necesitan WSL.** La primera vez que compile un recomp, Windows pide permiso para activar "Windows Subsystem for Linux". Es una función de Microsoft para usar programas de Linux en Windows. Haga clic en **Sí** si quiere recomps. Si Windows quiere reiniciar, hágalo y luego vuelva a iniciar el instalador. Los ports no necesitan WSL.
 
 ---
 
@@ -201,13 +209,12 @@ Sus partidas guardadas y sus ajustes se quedan en la tarjeta. La última actuali
 
 *Hágalo cuando la tarjeta ya funcione. Es opcional.*
 
-El menú de inicio puede reproducir un vídeo corto de cada juego. El programa gratuito **Skraper** los descarga (esto se llama scraping) a la carpeta `movies` de su tarjeta Kiwilaser terminada.
+El menú de inicio puede reproducir un vídeo corto de cada juego. Descargar esos vídeos se llama scraping. Hay dos maneras:
 
-**Lo más fácil, desde la versión 2027-01-02:** conecte a la caja un adaptador USB Ethernet y elija **Start > SCRAPER > SCRAPE NOW > START**. La caja descarga sola los nombres, las imágenes y los vídeos.
+- **En la caja (lo más fácil, desde la versión 2027-01-02):** conecte a la caja un adaptador USB Ethernet con un cable de red y elija **Start > SCRAPER > SCRAPE NOW > START**. La caja descarga sola los nombres, las imágenes y los vídeos.
+- **En un PC:** el programa gratuito **Skraper** descarga los vídeos en su tarjeta.
 
-Guía completa con imágenes: **[Añadir vídeos de vista previa con Skraper](SCRAPING.es.md)**
-
-Versión corta: ponga la tarjeta Kiwilaser en el PC, inicie Skraper, añada las carpetas de juegos, elija vídeos y déjelo trabajar. Un vídeo ocupa unos 3 MB; la guía tiene un paso que los hace mucho más pequeños.
+Guía completa con imágenes, para las dos maneras: **[Añadir vídeos de vista previa](SCRAPING.es.md)**
 
 ---
 
@@ -223,7 +230,7 @@ Guía completa con imágenes: **[Copie juegos desde su PC con Windows por la red
 
 ## Paso 12: Si algo sale mal
 
-1. No se preocupe. El instalador solo lee su tarjeta original.
+1. Su tarjeta original está a salvo: el instalador solo la lee. Vuelva a ponerla en la caja y la caja funcionará como antes.
 2. Haga clic en **Report a problem** abajo a la izquierda de la ventana.
 3. El instalador escribe un archivo llamado **kiwilaser-report.txt** en el escritorio y abre en su navegador la página para informar de problemas.
 4. Arrastre ese archivo a la página y escriba qué hizo y qué pasó.

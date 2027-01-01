@@ -2,17 +2,17 @@
 
 # Add preview videos to your Kiwilaser card
 
-The start menu can play a short video of each game while you browse. This guide shows how to download those videos with **Skraper**, a free program, straight into the `movies` folder of your card.
+The start menu can play a short video of each game while you browse. There are two ways to get the videos: the box downloads them by itself, or you use **Skraper**, a free program, on a PC.
 
 > [!TIP]
-> **New: the box can do this by itself, without a PC.** On cards made with version 2027-01-02 or newer:
+> **Easiest: the box does it by itself, without a PC.** On cards made with version 2027-01-02 or newer:
 >
 > 1. Plug a USB Ethernet adapter with a network cable into the box.
 > 2. In the start menu press **Start**, then **SCRAPER**, **SCRAPE NOW**, **START**.
 >
 > The box downloads the same videos as Skraper, and names and pictures too. It takes about 10 seconds and 3 MB per game. You can stop and go on another day. An account at [screenscraper.fr](https://www.screenscraper.fr) is not needed; if you have one, you can type it in under **SCREENSCRAPER ACCOUNT**.
 >
-> The guide below is for doing it on a PC, for example when the box has no network.
+> The rest of this guide is for doing it on a PC, for example when the box has no network.
 
 **You need:**
 
@@ -20,7 +20,7 @@ The start menu can play a short video of each game while you browse. This guide 
 - a Windows PC with internet and a card reader
 - free space on the card: a video from Skraper is about 3 MB, so 1000 games need about 3 GB. Step 8 makes them much smaller
 
-In this guide the card is drive `E:`. **Use the letter of your own card.** You can see it in the Windows Explorer.
+In this guide the card is drive `E:`. **Use the letter of your own card.** You can see it in the File Explorer.
 
 > [!WARNING]
 > **In Skraper, always choose the game folders on your card (`E:`), never game folders on your PC.**
@@ -126,7 +126,7 @@ Skraper also leaves a small file ending in `.dat` in each game folder. You can d
 
 **This step is optional. You can skip it and go on to step 9.** Do it only if you want to save space on the card.
 
-The videos are only a preview, so a picture of 320x240 is enough. It takes far less space on the card than the videos Skraper downloads (about 640x480). **Skraper has no setting for the size of a video**, so this step shrinks them after the download. It is optional: skip it if you have plenty of space on the card.
+The videos are only a preview, so a picture of 320x240 is enough. It takes far less space on the card than the videos Skraper downloads (about 640x480). Skraper has no setting for the size of a video, so this step shrinks them after the download.
 
 1. Install **FFmpeg**, a free program. Open **Command Prompt** (press the Windows key, type `cmd`, press Enter) and type:
 
@@ -148,7 +148,9 @@ for %f in (E:\movies\*.mp4) do ffmpeg -n -loglevel error -i "%f" -an -vf "scale=
 ```
 
 5. Wait until the prompt comes back. With many games this takes a long time: leave the PC on. If you stop it, run the same line again: videos that are already done are skipped.
-6. Open `E:\movies320`, play one video and check it. If it looks right, **delete the folder `E:\movies` (only the videos of Skraper are in it)** and **rename `E:\movies320` to `movies`**.
+6. Open `E:\movies320`, play one video and check it. If it looks right, put the small videos in place of the big ones: select everything in `E:\movies320` (**Ctrl + A**), cut it (**Ctrl + X**), open `E:\movies`, paste (**Ctrl + V**) and choose **Replace the files in the destination**. Then delete the empty folder `movies320`.
+
+**Do not delete the folder `movies` itself.** The box's own preview videos and pictures can be in it too.
 
 Do not leave `movies320` on the card when you start Skraper again: Skraper can delete it, with your small videos in it.
 

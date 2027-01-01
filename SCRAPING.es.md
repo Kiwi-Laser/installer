@@ -2,17 +2,17 @@
 
 # Añada vídeos de vista previa a su tarjeta Kiwilaser
 
-El menú de inicio puede reproducir un vídeo corto de cada juego mientras usted navega. Esta guía muestra cómo descargar esos vídeos con **Skraper**, un programa gratuito, directamente en la carpeta `movies` de su tarjeta.
+El menú de inicio puede reproducir un vídeo corto de cada juego mientras usted recorre la lista. Hay dos maneras de conseguir los vídeos: la caja los descarga sola, o usted usa **Skraper**, un programa gratuito, en un PC.
 
 > [!TIP]
-> **Nuevo: la caja puede hacerlo sola, sin PC.** En tarjetas hechas con la versión 2027-01-02 o posterior:
+> **Lo más fácil: la caja lo hace sola, sin PC.** En tarjetas hechas con la versión 2027-01-02 o posterior:
 >
 > 1. Conecte a la caja un adaptador USB Ethernet con un cable de red.
 > 2. En el menú de inicio pulse **Start** y luego **SCRAPER**, **SCRAPE NOW**, **START**.
 >
 > La caja descarga los mismos vídeos que Skraper, y también los nombres y las imágenes. Tarda unos 10 segundos y ocupa unos 3 MB por juego. Puede parar y seguir otro día. No hace falta una cuenta en [screenscraper.fr](https://www.screenscraper.fr); si tiene una, puede escribirla en **SCREENSCRAPER ACCOUNT**.
 >
-> La guía de abajo es para hacerlo en un PC, por ejemplo si la caja no tiene red.
+> El resto de esta guía es para hacerlo en un PC, por ejemplo si la caja no tiene red.
 
 **Necesita:**
 
@@ -20,7 +20,7 @@ El menú de inicio puede reproducir un vídeo corto de cada juego mientras usted
 - un PC con Windows, internet y un lector de tarjetas
 - espacio libre en la tarjeta: un vídeo de Skraper ocupa unos 3 MB, así que 1000 juegos necesitan unos 3 GB. El paso 8 los hace mucho más pequeños
 
-En esta guía la tarjeta es la unidad `E:`. **Use la letra de su propia tarjeta.** La ve en el Explorador de Windows.
+En esta guía la tarjeta es la unidad `E:`. **Use la letra de su propia tarjeta.** La ve en el Explorador de archivos.
 
 **Nota sobre el idioma:** Skraper se muestra en inglés en las imágenes. Los nombres de los botones se escriben en inglés, en negrita, para que coincidan con lo que ve en la pantalla.
 
@@ -128,7 +128,7 @@ Skraper también deja un archivo pequeño acabado en `.dat` en cada carpeta de j
 
 **Este paso es opcional. Puede saltarlo e ir al paso 9.** Hágalo solo si quiere ahorrar espacio en la tarjeta.
 
-Los vídeos son solo una vista previa, así que una imagen de 320x240 basta. Ocupa mucho menos espacio en la tarjeta que los vídeos que descarga Skraper (unos 640x480). **Skraper no tiene ningún ajuste para el tamaño de un vídeo**, así que este paso los reduce después de la descarga. Es opcional: sáltelo si le sobra espacio en la tarjeta.
+Los vídeos son solo una vista previa, así que una imagen de 320x240 basta. Ocupa mucho menos espacio en la tarjeta que los vídeos que descarga Skraper (unos 640x480). Skraper no tiene ningún ajuste para el tamaño de un vídeo, así que este paso los reduce después de la descarga.
 
 1. Instale **FFmpeg**, un programa gratuito. Abra el **Símbolo del sistema** (pulse la tecla Windows, escriba `cmd` y pulse Intro) y escriba:
 
@@ -150,7 +150,9 @@ for %f in (E:\movies\*.mp4) do ffmpeg -n -loglevel error -i "%f" -an -vf "scale=
 ```
 
 5. Espere hasta que vuelva el cursor. Con muchos juegos tarda mucho: deje el PC encendido. Si lo interrumpe, ejecute la misma línea otra vez: los vídeos ya hechos se saltan.
-6. Abra `E:\movies320`, reproduzca un vídeo y compruébelo. Si se ve bien, **borre la carpeta `E:\movies` (solo tiene los vídeos de Skraper)** y **cambie el nombre de `E:\movies320` a `movies`**.
+6. Abra `E:\movies320`, reproduzca un vídeo y compruébelo. Si se ve bien, ponga los vídeos pequeños en lugar de los grandes: seleccione todo en `E:\movies320` (**Ctrl + E**, o **Ctrl + A** en algunos Windows), córtelo (**Ctrl + X**), abra `E:\movies`, péguelo (**Ctrl + V**) y elija **Reemplazar los archivos en el destino**. Después borre la carpeta vacía `movies320`.
+
+**No borre la carpeta `movies`.** También puede contener los vídeos y las imágenes propios de la caja.
 
 No deje `movies320` en la tarjeta cuando vuelva a iniciar Skraper: Skraper puede borrarla, con sus vídeos pequeños dentro.
 

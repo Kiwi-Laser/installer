@@ -15,7 +15,7 @@ Kiwilaser is in **alpha**. Making a card has worked on a real Windows PC. Buildi
 ## What you need
 
 - A Windows 10 or Windows 11 PC.
-- Your Pandora box's **original SD card**, and a second, empty card or a USB stick. A USB stick is erased when you make the card, so use one you do not need.
+- Your Pandora box's **original SD card**, and a second SD card or a USB stick with enough room for your games. It may be erased, so use one with nothing on it that you need.
 - A card reader for the PC, if the PC has no slot for SD cards.
 - A good internet connection for the download.
 
@@ -39,7 +39,7 @@ Kiwilaser is in **alpha**. Making a card has worked on a real Windows PC. Buildi
 
 ![The installer's first page](screenshots/guide-01-first-page.png)
 
-The first page has six big buttons and two small buttons at the bottom left.
+The first page has six big buttons and two small buttons at the bottom left. (The picture is a little older: **Preview videos** is not in it yet.)
 
 | Button | What it is for |
 |---|---|
@@ -52,7 +52,7 @@ The first page has six big buttons and two small buttons at the bottom left.
 | **Report a problem** (bottom left) | Makes a file for us if something goes wrong. See step 12. |
 | **Preview videos** (bottom left) | Opens the guide for adding preview videos with Skraper. See step 10. |
 
-At the bottom it always says: **"Your original card is only read, never changed."**
+At the bottom it says: **"Your original card is only read, never changed."**
 
 For a first card, click **Make a new kiwilaser card**.
 
@@ -74,8 +74,10 @@ This page has three parts.
 
 **c) The NEW card for kiwilaser.**
 - Put the second card into the PC and click it in this list.
-- It says **"empty, ready to use"** for an empty card, or **"will be ERASED first"** for a USB stick.
-- **Check the name and size before you continue.** Everything on the new card is erased when the card is written.
+- **"empty, ready to use"**: the card is empty and has the right format (FAT32). It is used as it is.
+- **"will be ERASED first"**: the installer formats this card or stick. **Everything on it will be lost.**
+- **"ORIGINAL CARD?"**: this looks like the card that came with your box. Do not choose it here.
+- **Check the name and size before you continue.**
 
 When the original card and the new card are selected, click **Next** at the bottom right.
 
@@ -114,8 +116,10 @@ Click **Next**.
 
 RetroArch is the program that plays most of the games. Each emulator in it is called a **core**.
 
-- **All 5 (30 MB)** or **The usual 5**: the simplest choice. Choose one of these if you are not sure.
+- **All ...**: every emulator. This is already chosen; leave it if you are not sure.
+- **The usual ...**: only the emulators for the best-known systems. Takes less space.
 - **Only the ones marked here**: pick the emulators yourself, from the list below.
+- The numbers and sizes on your screen are different from the picture, which shows a small test version.
 - The two check boxes at the bottom update RetroArch and the emulators with newer versions. They take hours, because they are built on this PC. Leave them off for a first card.
 
 Click **Next**.
@@ -131,18 +135,20 @@ This page shows everything that will be done, before anything is written. It say
 Read it:
 
 - **Original card:** the card that is only read.
-- **New card:** the card that will be erased and written. **Check the name and size.**
+- **New card:** the card that will be written. **Check the name and size.**
 - **Firmware:** shows which firmware files were found.
 - **Screen:** normal or CRT.
 - **Games:** how many files will be copied.
+- **RetroArch:** how many emulators it gets.
 - **Space:** how much room is needed, and how much is on the new card.
 
-**To allow the erase, you must type the name of the new card** in the box at the bottom, exactly as it is written in the red line. The name is shown in the red line (in the picture above it is a test name). Only then does the **Write the card** button turn on.
+**If the new card has to be erased, a red line appears at the bottom.** Type the name of the card from the red line into the box next to it (in the picture above it is a test name). Only then does the **Write the card** button turn on.
 
 - If the name does not match, the button stays grey. Nothing is erased.
+- No red line? Then the card was empty and nothing has to be erased. You do not need to type anything.
 - If you are not sure which card is which, click **Back** and check step 3 again.
 
-When you are sure, type the name and click **Write the card**.
+When you are sure, click **Write the card**.
 
 ---
 
@@ -150,9 +156,11 @@ When you are sure, type the name and click **Write the card**.
 
 ![Writing the card](screenshots/guide-07-writing.png)
 
+**If the card has to be erased, Windows asks first:** "Do you want to allow this app to make changes to your device?" The app is **python.exe**, unknown publisher. It is a part of the installer, and Windows only lets an administrator format a card. Click **Yes**. If you click **No**, nothing is erased.
+
 The installer now:
 
-1. formats the new card,
+1. formats the new card, if it has to be erased,
 2. reads the original card (it is only read),
 3. writes the new files,
 4. reads every file back from the new card to check it.
@@ -166,14 +174,14 @@ When it is ready you see **"The kiwilaser card is ready."**
 Then:
 
 1. In Windows, open **File Explorer**, right-click the new card's drive, and click **Eject**. Wait until Windows says it is safe to remove it, then take the card out.
-2. **Put the original card back into the box?** No. Put the **new** kiwilaser card into the box. If you start the box from a USB stick instead, take the original SD card out of the box first: the box reads the SD slot first.
+2. Switch the box **off**. Put the **new** kiwilaser card into it, and keep the original card in a safe place. If you made a USB stick, the SD slot of the box must be **empty**: the box looks there first.
 3. Switch the box on. The first start with many games can show a black screen for about a minute while the menu reads them all. That is normal.
 
-The last line on that page says: "Ports and recomps: **Store** on the first page adds them, now or later."
+**Ports and recomps** are not on the card yet. You can add them now or later: see step 9.
 
 ---
 
-## Step 9: Store: add ports and newer versions later
+## Step 9: Add ports and newer versions (Store)
 
 Use the Store for a card you have already made. You can do this any time.
 
@@ -199,13 +207,12 @@ Your saves and settings stay on the card. The last update can be undone.
 
 *Do this after the card works. It is optional.*
 
-The start menu can play a short video of each game. The free program **Skraper** downloads them (this is called scraping) into the `movies` folder of your finished Kiwilaser card.
+The start menu can play a short video of each game. Downloading these videos is called scraping. There are two ways:
 
-Full guide with pictures: **[Add preview videos with Skraper](SCRAPING.md)**
+- **On the box (easiest, from version 2027-01-02):** plug a USB Ethernet adapter with a network cable into the box, then choose **Start > SCRAPER > SCRAPE NOW > START**. The box downloads names, pictures and videos by itself.
+- **On a PC:** the free program **Skraper** downloads the videos onto your card.
 
-**Easiest, from version 2027-01-02:** plug a USB Ethernet adapter into the box, then **Start > SCRAPER > SCRAPE NOW > START**. The box downloads names, pictures and videos by itself.
-
-Or on a PC: put the Kiwilaser card in the PC, start Skraper, add your game folders, choose videos, and let it run. A video is about 3 MB; the guide has a step that makes them much smaller.
+Full guide with pictures, for both ways: **[Add preview videos](SCRAPING.md)**
 
 ---
 
@@ -221,7 +228,7 @@ Full guide with pictures: **[Copy games from your Windows PC over the network](N
 
 ## Step 12: If something goes wrong
 
-1. Do not panic. The installer only reads your original card.
+1. Your original card is safe: the installer only reads it. Put it back into the box, and the box works as before.
 2. Click **Report a problem** at the bottom left of the window.
 3. The installer writes a file called **kiwilaser-report.txt** on your desktop and opens the page for problem reports in your web browser.
 4. Drag that file into the page, and write what you did and what happened.

@@ -2,7 +2,7 @@
 
 # Copy games from your Windows PC over the network
 
-Your box can share its card with your PC. The card then opens in Windows like a USB stick, and you can copy games without taking the card out.
+Your box can share its card with your PC over your home network. The card then opens in Windows like a USB stick, and you can copy games to it while it stays in the box.
 
 **You need:**
 
