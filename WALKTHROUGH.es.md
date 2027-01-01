@@ -203,6 +203,8 @@ Sus partidas guardadas y sus ajustes se quedan en la tarjeta. La última actuali
 
 El menú de inicio puede reproducir un vídeo corto de cada juego. El programa gratuito **Skraper** los descarga (esto se llama scraping) a la carpeta `movies` de su tarjeta Kiwilaser terminada.
 
+**Lo más fácil, desde la versión 2027-01-02:** conecte a la caja un adaptador USB Ethernet y elija **Start > SCRAPER > SCRAPE NOW > START**. La caja descarga sola los nombres, las imágenes y los vídeos.
+
 Guía completa con imágenes: **[Añadir vídeos de vista previa con Skraper](SCRAPING.es.md)**
 
 Versión corta: ponga la tarjeta Kiwilaser en el PC, inicie Skraper, añada las carpetas de juegos, elija vídeos y déjelo trabajar. Un vídeo ocupa unos 3 MB; la guía tiene un paso que los hace mucho más pequeños.

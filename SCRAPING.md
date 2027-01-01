@@ -4,6 +4,16 @@
 
 The start menu can play a short video of each game while you browse. This guide shows how to download those videos with **Skraper**, a free program, straight into the `movies` folder of your card.
 
+> [!TIP]
+> **New: the box can do this by itself, without a PC.** On cards made with version 2027-01-02 or newer:
+>
+> 1. Plug a USB Ethernet adapter with a network cable into the box.
+> 2. In the start menu press **Start**, then **SCRAPER**, **SCRAPE NOW**, **START**.
+>
+> The box downloads the same videos as Skraper, and names and pictures too. It takes about 10 seconds and 3 MB per game. You can stop and go on another day. An account at [screenscraper.fr](https://www.screenscraper.fr) is not needed; if you have one, you can type it in under **SCREENSCRAPER ACCOUNT**.
+>
+> The guide below is for doing it on a PC, for example when the box has no network.
+
 **You need:**
 
 - your finished Kiwilaser card, with your games on it (**not** the original card of the box)

@@ -203,7 +203,9 @@ The start menu can play a short video of each game. The free program **Skraper**
 
 Full guide with pictures: **[Add preview videos with Skraper](SCRAPING.md)**
 
-Short version: put the Kiwilaser card in the PC, start Skraper, add your game folders, choose videos, and let it run. A video is about 3 MB; the guide has a step that makes them much smaller.
+**Easiest, from version 2027-01-02:** plug a USB Ethernet adapter into the box, then **Start > SCRAPER > SCRAPE NOW > START**. The box downloads names, pictures and videos by itself.
+
+Or on a PC: put the Kiwilaser card in the PC, start Skraper, add your game folders, choose videos, and let it run. A video is about 3 MB; the guide has a step that makes them much smaller.
 
 ---
 

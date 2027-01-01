@@ -4,6 +4,16 @@
 
 El menú de inicio puede reproducir un vídeo corto de cada juego mientras usted navega. Esta guía muestra cómo descargar esos vídeos con **Skraper**, un programa gratuito, directamente en la carpeta `movies` de su tarjeta.
 
+> [!TIP]
+> **Nuevo: la caja puede hacerlo sola, sin PC.** En tarjetas hechas con la versión 2027-01-02 o posterior:
+>
+> 1. Conecte a la caja un adaptador USB Ethernet con un cable de red.
+> 2. En el menú de inicio pulse **Start** y luego **SCRAPER**, **SCRAPE NOW**, **START**.
+>
+> La caja descarga los mismos vídeos que Skraper, y también los nombres y las imágenes. Tarda unos 10 segundos y ocupa unos 3 MB por juego. Puede parar y seguir otro día. No hace falta una cuenta en [screenscraper.fr](https://www.screenscraper.fr); si tiene una, puede escribirla en **SCREENSCRAPER ACCOUNT**.
+>
+> La guía de abajo es para hacerlo en un PC, por ejemplo si la caja no tiene red.
+
 **Necesita:**
 
 - su tarjeta Kiwilaser terminada, con sus juegos (**no** la tarjeta original de la caja)
