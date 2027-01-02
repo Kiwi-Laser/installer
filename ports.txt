@@ -40,13 +40,13 @@ vulture | vulture-pandorydx | vulture.zip | vulture/vulture-nethack | Vulture (N
 # Only for cards that still run Pandory (kiwilaser has its own copies of these). Lines starting with "once" name files of the package before that are
 # only written when they are missing: the ES zip has launchers of other packages in it.
 [pandory]
-pandory-es | es-pandorydx | es-pandory-*.zip | es/es | EmulationStation, the menu |  | Front end for the whole card | es-pandorydx-20270102-v87
+pandory-es | es-pandorydx | es-pandory-*.zip | es/es | EmulationStation, the menu |  | Front end for the whole card | es-pandorydx-20270102-v88
 once | roms_pandory/scripts/mame.sh | roms_pandory/scripts/cgenius_launcher.sh | roms_pandory/scripts/hypseus.sh | roms_pandory/scripts/ob6297.sh | roms_pandory/scripts/ob6391.sh | pandory/hypseus/
 pandory-retroarch | retroarch-pandorydx-builder | retroarch.zip | retroarch/retroarch | RetroArch |  | RetroArch 1.22.2 with 128 cores | retroarch-pandorydx-20270101
 pandory-retroarch-crt | retroarch-pandorydx-builder | retroarch-crt.zip | retroarch/retroarch | RetroArch for CRT TVs (ALPHA, not tested on a real CRT) | a CRT TV or 15 kHz monitor: never use it on a computer monitor. Set the box to 384x224 first | RetroArch with a TV resolution for every game, in place of the normal one | retroarch-crt-20261229
 pandory-mame | mame | mame.zip | mame/mame | MAME 2010 | MAME 0.139 games in roms/mame2010 | Arcade emulator, about 8,800 sets | pandorydx-20270102
 pandory-mame-crt | mame | mame_crt.zip | mame_crt/mame | MAME 2010 for CRT TVs (ALPHA, not tested on a real CRT) | a CRT TV or 15 kHz monitor: never use it on a computer monitor. Set the box to 384x224 first. MAME 0.139 games in roms/mame2010 | Arcade emulator with a TV resolution for every game, next to the normal one | pandorydx-crt-20270102
-pandory-openbor6297 | openbor-6297 | openbor6297.zip | openbor/OpenBOR | OpenBOR 6297 | paks in pandory/openbor/Paks | Beat-'em-up engine | pandorydx-20270102
+pandory-openbor6297 | openbor-6297 | openbor6297.zip | openbor/OpenBOR | OpenBOR 6297 | paks in pandory/openbor/Paks | Beat-'em-up engine | pandorydx-20270102-2
 pandory-openbor6391 | openbor-6391 | openbor-6391.zip | openbor/openbor-6391/OpenBOR | OpenBOR 6391 | paks in pandory/openbor/openbor-6391/Paks | Beat-'em-up engine, newer version | openbor-6391-pandorydx-20270102
 pandory-geolith | geolith-pandorydx | geolith.zip | geolith/geolith | Geolith (Neo Geo) | Neo Geo games as .neo files, see pandory/geolith/README.txt | The accurate Neo Geo emulator | pandorydx-20270102
 pandory-nestopia | nestopia-pandorydx | nestopia.zip | nestopia/nestopia | Nestopia (NES) | NES games in roms_fc | The accurate NES emulator | pandorydx-20270102
