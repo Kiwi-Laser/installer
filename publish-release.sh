@@ -8,9 +8,15 @@ for F in "$NOTES" "$@"; do [ -s "$F" ] || { echo "not there: $F"; exit 1; }; don
 draft() { gh api "repos/$R/releases" --jq ".[] | select(.tag_name==\"$TAG\") | .draft" 2>/dev/null | head -n 1; }
 there() { gh api "repos/$R/releases" --jq ".[] | select(.tag_name==\"$TAG\") | .assets[] | select(.name==\"${1##*/}\" and .state==\"uploaded\") | \"\\(.size) \\(.digest)\"" 2>/dev/null | head -n 1; }
 again() { local N=1; until "$@"; do [ $N -ge $TRIES ] && return 1; N=$((N + 1)); echo "  did not work, try $N of $TRIES in $WAIT s"; sleep $WAIT; done; }
+# Two releases with one tag (a creation tried again while GitHub's list did not show the first one yet) make every check here read the wrong one.
+one() { local I; I=$(gh api "repos/$R/releases" --jq ".[] | select(.tag_name==\"$TAG\") | .id" 2>/dev/null); [ "$(echo "$I" | wc -w)" -le 1 ] && return
+    echo "STOPPED: more than one release has the tag $TAG (ids: $(echo $I)). Delete the empty one: gh api -X DELETE repos/$R/releases/ID"; exit 1; }
+one
 D=$(draft); [ "$D" != false ] || { echo "$TAG is public already."; exit 0; }
-new() { gh release create "$TAG" --repo "$R" --draft --title "$TITLE" --notes-file "$NOTES" > /dev/null; [ -n "$(draft)" ]; }
+# made once: after GitHub said yes, only wait for the draft to be listed, never make it a second time.
+MADE=; new() { [ -n "$MADE" ] || [ -n "$(draft)" ] || { gh release create "$TAG" --repo "$R" --draft --title "$TITLE" --notes-file "$NOTES" > /dev/null && MADE=1; }; [ -n "$(draft)" ]; }
 [ -n "$D" ] || again new || { echo "GitHub did not make the draft. Start the same command again."; exit 1; }
+one
 send() { gh release upload "$TAG" "$1" --repo "$R" --clobber; [ "$(there "$1")" = "$WANT" ]; }
 for F in "$@"; do
     WANT="$(stat -c %s "$F") sha256:$(sha256sum "$F" | cut -d' ' -f1)"
