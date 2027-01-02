@@ -12,7 +12,7 @@ It only writes files: store.sh shows what is new, asks, and publishes. The compi
 import concurrent.futures as cf, fnmatch, hashlib, json, os, re, shutil, subprocess, sys, zipfile
 C = '/opt/pandorydx/ports/cfw'; S = C + '/dist/installer-packs'; KEY = os.path.expanduser('~/.config/kiwilaser/catalog-key.pem'); DL = C + '/build/ports-dl'; NEWREL = os.environ.get('KIWILASER_NEWREL') or C + '/build/store-releases'
 STORE = 'Kiwi-Laser/catalog'
-INSTALLER = 20270103       # its number (packs.VERSION in it): installers with a lower one say that a newer one is out
+INSTALLER = 20270105       # its number (packs.VERSION in it): installers with a lower one say that a newer one is out
 HOME = 20270102            # the oldest installer whose files the current programs can work with: raise it when they need something new in base/, packs/ ... Left at 20270102 on purpose (2027-01-03): owners of older installers get the menu, MAME and RetroArch of 2027-01-01 from the store
 # home-parts.json: 'start' is left at 2027010101 on purpose (2027-01-02), so that owners of older installers get the card slot fix from the store too
 TITLES = {'start': 'Kiwilaser start-up: starts from the card slot too (install the menu with it)'}      # shown in the store instead of the name in updates.py
